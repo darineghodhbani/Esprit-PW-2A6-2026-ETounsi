@@ -5,15 +5,19 @@
 <link rel="icon" type="image/svg+xml" href="assets/frontoffice/img/brand/e-tounsi-mark.svg">
 <title><?= htmlspecialchars($title ?? 'E-Tounsi') ?></title>
 <?php if (($currentPage ?? '') === 'home'): ?>
-<link rel="preload" as="image" href="assets/frontoffice/img/street/street-desktop.webp"
-      imagesrcset="assets/frontoffice/img/street/street-mobile.webp 900w, assets/frontoffice/img/street/street-desktop.webp 1678w"
-      imagesizes="(max-width: 700px) 100vw, 96vw">
+<link rel="preload" as="image" type="image/avif"
+      imagesrcset="assets/frontoffice/img/street/v2/street-back-2560.avif 2560w, assets/frontoffice/img/street/v2/street-back.avif 5120w"
+      imagesizes="(max-width: 700px) 320vw, 290vw" fetchpriority="high">
+<?php endif; ?>
+<?php if (in_array($currentPage ?? '', ['home', 'administrations'], true)): ?>
+<style>@view-transition { navigation: auto; }</style>
 <?php endif; ?>
 <link rel="stylesheet" href="assets/frontoffice/css/tokens.css">
 <link rel="stylesheet" href="assets/frontoffice/css/base.css">
 <link rel="stylesheet" href="assets/frontoffice/css/components.css">
 <link rel="stylesheet" href="assets/frontoffice/css/layouts.css">
 <link rel="stylesheet" href="assets/frontoffice/css/etounsi.css">
+<link rel="stylesheet" href="assets/frontoffice/css/glass.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/home.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/auth.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/module.css">

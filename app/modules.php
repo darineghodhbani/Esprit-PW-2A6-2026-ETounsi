@@ -18,6 +18,11 @@ return [
         'pages'        => ['mon-dossier', 'beneficiaire-form', 'remboursement-form', 'mes-remboursements'],
         'route'        => 'mon-dossier',
         'ready'        => true,
+        // Présentation uniquement (rue animée, façade HD, porte)
+        'stop'         => ['u' => 0.235, 'v' => 0.62, 'scale' => 1.45],
+        'facade'       => 'assets/frontoffice/img/facades/cnam',
+        'door'         => ['x0' => 0.4126, 'x1' => 0.5833, 'y0' => 0.548, 'y1' => 0.9164],
+        'interiorHd'   => 'assets/frontoffice/img/interiors/v2/cnam',
     ],
     'transport' => [
         'id'           => 'transport',
@@ -36,6 +41,11 @@ return [
         'pages'        => ['lignes-transport', 'stations-transport'],
         'route'        => 'lignes-transport',
         'ready'        => true,
+        // Présentation uniquement (rue animée, façade HD, porte)
+        'stop'         => ['u' => 0.362, 'v' => 0.585, 'scale' => 2.05],
+        'facade'       => 'assets/frontoffice/img/facades/transport',
+        'door'         => ['x0' => 0.3765, 'x1' => 0.5733, 'y0' => 0.5776, 'y1' => 0.9434],
+        'interiorHd'   => 'assets/frontoffice/img/interiors/v2/transport',
     ],
     'finances' => [
         'id'           => 'finances',
@@ -54,6 +64,11 @@ return [
         'pages'        => ['declarer-propriete', 'payer-impot', 'mes-recus'],
         'route'        => 'declarer-propriete',
         'ready'        => true,
+        // Présentation uniquement (rue animée, façade HD, porte)
+        'stop'         => ['u' => 0.478, 'v' => 0.565, 'scale' => 2.25],
+        'facade'       => 'assets/frontoffice/img/facades/finances',
+        'door'         => ['x0' => 0.4085, 'x1' => 0.5833, 'y0' => 0.5895, 'y1' => 0.8987],
+        'interiorHd'   => 'assets/frontoffice/img/interiors/v2/finances',
     ],
     'poste' => [
         'id'           => 'poste',
@@ -72,6 +87,11 @@ return [
         'pages'        => ['bureaux-poste', 'declarer-envoi', 'suivi-colis', 'mes-colis'],
         'route'        => 'bureaux-poste',
         'ready'        => true,
+        // Présentation uniquement (rue animée, façade HD, porte)
+        'stop'         => ['u' => 0.62, 'v' => 0.57, 'scale' => 2.6],
+        'facade'       => 'assets/frontoffice/img/facades/poste',
+        'door'         => ['x0' => 0.3932, 'x1' => 0.5867, 'y0' => 0.575, 'y1' => 0.9474],
+        'interiorHd'   => 'assets/frontoffice/img/interiors/v2/poste',
     ],
     'municipalite' => [
         'id'           => 'municipalite',
@@ -89,5 +109,10 @@ return [
         'services'     => ['service.municipalite.services', 'service.municipalite.suivi'],
         'route'        => 'services',
         'ready'        => false,
+        // Présentation uniquement (rue animée, façade HD, porte)
+        'stop'         => ['u' => 0.703, 'v' => 0.54, 'scale' => 2.9],
+        'facade'       => 'assets/frontoffice/img/facades/municipalite',
+        'door'         => ['x0' => 0.4208, 'x1' => 0.5792, 'y0' => 0.5967, 'y1' => 0.9316],
+        'interiorHd'   => 'assets/frontoffice/img/interiors/v2/municipalite',
     ],
 ];

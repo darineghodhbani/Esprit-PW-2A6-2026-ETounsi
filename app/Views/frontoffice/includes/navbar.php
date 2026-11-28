@@ -8,7 +8,7 @@ $lienCompte  = $estConnecte ? ($estStaff ? 'dashboard' : 'profile') : 'login';
 $autreLangue = et_lang() === 'fr' ? 'ar' : 'fr';
 ?>
 <a class="skip-link" href="#main"><?= e(t('nav.skip')) ?></a>
-<header class="site-header">
+<header class="site-header" data-glass data-glass-type="pill" data-glass-tint="0.2">
     <a class="wordmark" dir="ltr" href="index.php?page=home" aria-label="E-Tounsi — <?= e(t('nav.home')) ?>">
         <img class="brand-logo" src="assets/frontoffice/img/brand/e-tounsi-mark.svg" width="34" height="43" alt="">
         <span>E-Tounsi</span>
@@ -24,7 +24,7 @@ $autreLangue = et_lang() === 'fr' ? 'ar' : 'fr';
     </nav>
 
     <div class="header-actions">
-        <a class="language-switch"
+        <a class="language-switch" data-glass-nested
            href="index.php?page=lang&to=<?= $autreLangue ?>"
            lang="<?= $autreLangue ?>" hreflang="<?= $autreLangue ?>"
            aria-label="<?= e(t('nav.language')) ?>">
