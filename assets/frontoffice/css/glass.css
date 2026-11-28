@@ -1,0 +1,127 @@
+/*
+ * Liquid Glass — shared look.
+ * CSS glass (backdrop blur, rim highlight, specular top edge) everywhere;
+ * where glass.js mounts real WebGL glass (.has-liquid) the CSS fill steps
+ * back and the refracting canvas (.liquid-layer) shows through.
+ */
+.glass-pill,
+.glass-panel {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+}
+.glass-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--dur-base) var(--ease-out-expo),
+    box-shadow var(--dur-base) var(--ease-out-expo),
+    background-color var(--dur-base) var(--ease-out-expo);
+}
+.glass-pill .icon {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--dur-base) var(--ease-out-expo);
+}
+.glass-pill:hover {
+  transform: translateY(-1px);
+  background: var(--glass-fill-strong);
+}
+.glass-pill:hover .icon:last-child {
+  transform: translateX(3px);
+}
+[dir="rtl"] .glass-pill .icon {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .glass-pill:hover .icon:last-child {
+  transform: scaleX(-1) translateX(3px);
+}
+.glass-pill:active {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+.glass-pill:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+  box-shadow: var(--glass-shadow), 0 0 0 6px rgb(23 40 61 / 55%);
+}
+.glass-pill--solid {
+  color: #fff;
+  border-color: rgb(255 255 255 / 30%);
+  background: var(--glass-ink);
+}
+.glass-pill--solid:hover {
+  background: rgb(23 40 61 / 84%);
+}
+.glass-panel {
+  border-radius: 28px;
+}
+
+/* WebGL glass mounted: let the refraction carry the surface */
+.liquid-on .has-liquid {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(255 250 242 / 6%);
+}
+.liquid-on .glass-pill--solid.has-liquid {
+  background: rgb(23 40 61 / 46%);
+}
+.liquid-on .glass-pill--solid.has-liquid:hover {
+  background: rgb(23 40 61 / 60%);
+}
+.liquid-layer {
+  position: absolute !important;
+  inset: 0;
+  z-index: -1;
+  padding: 0 !important;
+  border-radius: inherit !important;
+  pointer-events: none;
+  overflow: visible;
+}
+.liquid-layer > canvas {
+  border-radius: inherit;
+}
+.liquid-nested {
+  box-shadow: none !important;
+  pointer-events: none;
+}
+.liquid-nested .glass-button-text {
+  display: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-pill,
+  .glass-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #fffaf2;
+  }
+  .glass-pill--solid {
+    background: var(--color-ink);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-pill,
+  .glass-panel {
+    background: rgb(255 250 242 / 88%);
+  }
+  .glass-pill--solid {
+    background: rgb(23 40 61 / 92%);
+  }
+}

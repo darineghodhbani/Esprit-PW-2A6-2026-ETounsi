@@ -48,4 +48,25 @@
   --font-arabic: "Noto Sans Arabic", Tahoma, sans-serif;
   --container: 1280px;
   --shadow-soft: 0 8px 32px rgb(23 40 61 / 5%);
+  /* Late-afternoon Tunis — motion, glass, depth */
+  --color-ink: #17283d;
+  --color-sand: #f3e8d8;
+  --color-stone: #e9d9c4;
+  --color-dusk: #1b140e;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-camera: cubic-bezier(0.65, 0, 0.15, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 700ms;
+  --glass-fill: rgb(255 250 242 / 30%);
+  --glass-fill-strong: rgb(255 250 242 / 62%);
+  --glass-ink: rgb(23 40 61 / 72%);
+  --glass-edge: rgb(255 255 255 / 58%);
+  --glass-blur: 18px;
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 75%), inset 0 -1px 0 rgb(255 255 255 / 18%),
+    0 18px 40px -18px rgb(43 26 10 / 45%), 0 2px 6px -2px rgb(43 26 10 / 18%);
+  --z-street: 1;
+  --z-header: 40;
+  --z-scene: 60;
 }

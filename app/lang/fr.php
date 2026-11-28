@@ -380,4 +380,13 @@ return [
     'profil.confirmer_mot_de_passe' => 'Confirmer le mot de passe',
     'profil.aide_mot_de_passe' => 'Laissez les nouveaux mots de passe vides pour conserver le vôtre. Le mot de passe actuel est nécessaire pour modifier vos identifiants.',
     'profil.enregistrer' => 'Enregistrer mon profil',
+    // Rue animée (accueil)
+    'street.lead' => 'Une rue, cinq administrations. Faites défiler pour la parcourir, puis entrez là où vous avez à faire.',
+    'street.enter' => 'Entrer',
+    'street.walk' => 'Parcourir la rue',
+    'street.skip' => 'Passer la visite',
+    'street.rail' => 'Les administrations de la rue',
+    'street.goto' => 'Aller à {label}',
+    'street.of' => 'sur',
+    'scene.entering' => 'Vous entrez · {label}',
 ];

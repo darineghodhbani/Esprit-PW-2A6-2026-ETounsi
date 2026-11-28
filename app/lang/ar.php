@@ -371,4 +371,13 @@ return [
     'profil.confirmer_mot_de_passe' => 'تأكيد كلمة المرور',
     'profil.aide_mot_de_passe' => 'اترك كلمة المرور الجديدة فارغة للاحتفاظ بكلمتك الحالية.',
     'profil.enregistrer' => 'حفظ ملفّي الشخصي',
+    // Rue animée (accueil)
+    'street.lead' => 'شارع واحد وخمس إدارات. مرّر للتجوّل فيه، ثم ادخل حيث لديك إجراء.',
+    'street.enter' => 'ادخل',
+    'street.walk' => 'تجوّل في الشارع',
+    'street.skip' => 'تخطّي الجولة',
+    'street.rail' => 'إدارات الشارع',
+    'street.goto' => 'الذهاب إلى {label}',
+    'street.of' => 'من',
+    'scene.entering' => 'أنت تدخل · {label}',
 ];
