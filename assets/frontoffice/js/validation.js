@@ -34,6 +34,9 @@
         number: function (v) {
             return /^[0-9]+$/.test(v.trim()) ? null : 'Entrez un nombre entier positif.';
         },
+        positive: function (v) {
+            return parseInt(v, 10) > 0 ? null : 'Le nombre doit être supérieur à 0.';
+        },
         date: function (v) {
             return !isNaN(Date.parse(v)) ? null : "La date n'est pas valide.";
         },

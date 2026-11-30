@@ -34,6 +34,13 @@
         number: function (v) {
             return /^[0-9]+$/.test(v.trim()) ? null : 'Entrez un nombre entier positif.';
         },
+        positive: function (v) {
+            return parseInt(v, 10) > 0 ? null : 'Le nombre doit être supérieur à 0.';
+        },
+        year: function (v) {
+            var annee = parseInt(v, 10);
+            return annee >= 2000 && annee <= 2100 ? null : "L'année doit être comprise entre 2000 et 2100.";
+        },
         date: function (v) {
             return !isNaN(Date.parse(v)) ? null : "La date n'est pas valide.";
         },

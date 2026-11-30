@@ -58,7 +58,7 @@
                             <div class="field">
                                 <label for="valeur">Valeur (DT)</label>
                                 <input type="text" id="valeur" name="valeur" value="<?php echo e($old['valeur']); ?>"
-                                       placeholder="250000" data-validate="required|number">
+                                       placeholder="250000" data-validate="required|number|positive">
                                 <?php if (isset($erreurs['valeur'])): ?>
                                     <p class="field-error server-error"><?php echo $erreurs['valeur']; ?></p>
                                 <?php endif; ?>
