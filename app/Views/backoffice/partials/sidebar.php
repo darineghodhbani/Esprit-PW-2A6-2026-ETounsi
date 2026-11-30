@@ -18,11 +18,13 @@ $menu = [
         ['page' => 'admin-demandes-municipales', 'label' => 'Demandes', 'icone' => 'bi-inbox'],
     ]],
     ['section' => 'CNAM',         'module' => 'cnam', 'items' => [
-        ['page' => 'admin-assures', 'label' => 'Assurés', 'icone' => 'bi-heart-pulse'],
+        ['page' => 'admin-cnam', 'label' => 'Suivi', 'icone' => 'bi-activity'],
+        ['page' => 'admin-assures', 'label' => 'Assurés', 'icone' => 'bi-person-vcard'],
         ['page' => 'admin-beneficiaires', 'label' => 'Bénéficiaires', 'icone' => 'bi-people'],
         ['page' => 'admin-demandes-cnam', 'label' => 'Demandes de remboursement', 'icone' => 'bi-file-earmark-medical'],
     ]],
     ['section' => 'Poste',        'module' => 'poste', 'items' => [
+        ['page' => 'admin-poste', 'label' => 'Activité', 'icone' => 'bi-activity'],
         ['page' => 'admin-bureaux', 'label' => 'Bureaux postaux', 'icone' => 'bi-envelope'],
         ['page' => 'admin-colis', 'label' => 'Colis', 'icone' => 'bi-box-seam'],
     ]],

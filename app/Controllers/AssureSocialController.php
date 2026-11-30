@@ -51,8 +51,12 @@ class AssureSocialController extends CnamController {
             catch (Throwable $e) { error_log('Dossier CNAM indisponible : ' . get_class($e)); $erreurs[] = tr('Le dossier n’a pas pu être enregistré. Réessayez plus tard.','تعذّر حفظ الملف. حاول مجددًا لاحقًا.'); http_response_code(503); }
             $dossier = $this->citoyen($user['id']);
         }
+        // lecture seule : le résumé affiché en tête du dossier
+        require_once __DIR__ . '/DemandeRemboursementController.php';
+        $beneficiaires = $dossier ? (new BeneficiaireController())->duCitoyen($user['id']) : [];
+        $demandes = $dossier ? (new DemandeRemboursementController())->duCitoyen($user['id']) : [];
         $this->renderFront('cnam/monDossier',['title'=>tr('Mon dossier CNAM','ملفي لدى الصندوق'),'currentPage'=>'mon-dossier',
-            'dossier'=>$dossier,'old'=>$old,'erreurs'=>$erreurs]);
+            'dossier'=>$dossier,'old'=>$old,'erreurs'=>$erreurs,'resumeBeneficiaires'=>$beneficiaires,'resumeDemandes'=>$demandes]);
     }
 
     public function assures(): void {

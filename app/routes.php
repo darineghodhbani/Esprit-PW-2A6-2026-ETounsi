@@ -14,6 +14,8 @@ $routes = [
 
     'home'      => ['HomeController', 'index'],
     'dashboard' => ['DashboardController', 'index'],
+    'admin-poste' => ['DashboardController', 'poste'],
+    'admin-cnam'  => ['DashboardController', 'cnam'],
 
     'administrations' => ['PagesController', 'administrations'],
     'module'          => ['PagesController', 'module'],
