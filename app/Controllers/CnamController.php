@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/Controller.php';
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/CnamValidation.php';
+require_once __DIR__ . '/../cnam_ui.php';
 
 abstract class CnamController extends Controller {
     protected PDO $db;

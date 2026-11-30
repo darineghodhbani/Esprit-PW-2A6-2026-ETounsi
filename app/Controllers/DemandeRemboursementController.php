@@ -119,6 +119,31 @@ class DemandeRemboursementController extends CnamController {
         header('Location: index.php?page=mes-remboursements',true,303); exit;
     }
 
+    // Lecture seule : les chiffres du tableau « Suivi CNAM » (espace agent).
+    public function statistiques(): array {
+        $compteurs = array_fill_keys(self::STATUTS, 0);
+        foreach ($this->all('SELECT statut, COUNT(*) AS n FROM demande_remboursement GROUP BY statut') as $ligne) {
+            if (isset($compteurs[$ligne['statut']])) $compteurs[$ligne['statut']] = (int) $ligne['n'];
+        }
+        $assures = (int) ($this->one('SELECT COUNT(*) AS n FROM assure_social')['n'] ?? 0);
+        $benef = $this->one("SELECT COUNT(*) AS total, SUM(statut_validation='EN_ATTENTE') AS attente, SUM(statut_validation='VALIDE') AS valides FROM beneficiaire") ?? [];
+        $montants = $this->one("SELECT COALESCE(SUM(d.montant_demande),0) AS demande,
+                COALESCE(SUM(CASE WHEN d.statut IN ('ACCEPTEE','PAYEE') THEN dc.montant_accorde END),0) AS accorde,
+                COALESCE(SUM(CASE WHEN d.statut='PAYEE' THEN dc.montant_accorde END),0) AS verse
+            FROM demande_remboursement d
+            LEFT JOIN decision_cnam dc ON dc.id_decision=(SELECT MAX(dx.id_decision) FROM decision_cnam dx WHERE dx.id_demande=d.id_demande AND dx.resultat='ACCEPTEE')
+            WHERE d.statut<>'BROUILLON'") ?? [];
+        return [
+            'compteurs' => $compteurs,
+            'assures' => $assures,
+            'beneficiaires' => ['total' => (int) ($benef['total'] ?? 0), 'attente' => (int) ($benef['attente'] ?? 0), 'valides' => (int) ($benef['valides'] ?? 0)],
+            'montants' => ['demande' => (float) ($montants['demande'] ?? 0), 'accorde' => (float) ($montants['accorde'] ?? 0), 'verse' => (float) ($montants['verse'] ?? 0)],
+            'dernieres' => $this->all('SELECT d.id_demande,d.reference,d.nature_soins,d.date_soins,d.date_depot,d.montant_demande,d.statut,b.nom,b.prenom,a.matricule_cnam' . self::JOIN .
+                "WHERE d.statut<>'BROUILLON' ORDER BY COALESCE(d.date_depot,'1970-01-01') DESC, d.id_demande DESC LIMIT 6"),
+            'aValider' => $this->all("SELECT b.id_beneficiaire,b.nom,b.prenom,b.lien_parente,b.date_naissance,a.matricule_cnam FROM beneficiaire b JOIN assure_social a ON a.id_assure=b.id_assure WHERE b.statut_validation='EN_ATTENTE' ORDER BY b.id_beneficiaire LIMIT 6"),
+        ];
+    }
+
     public function adminListe(): void {
         $this->utilisateurCNAM();
         $statut=isset($_GET['statut'])&&is_string($_GET['statut'])?$_GET['statut']:null;

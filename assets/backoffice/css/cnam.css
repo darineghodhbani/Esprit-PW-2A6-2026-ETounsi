@@ -1,0 +1,283 @@
+/*
+ * Back office — CNAM, the agent's space.
+ * Same material as the Poste activity page (poste.css .pa-*) and the
+ * Transport lists (transport.css filters): glass panes, capsule buttons,
+ * one tone per status. Loaded last, display only.
+ */
+
+/* ---------- one tone per status (badges, bar, dots, stepper) ---------- */
+.cs-draft { --tone: #8a8f98; --tone-bg: rgb(138 143 152 / 14%); }
+.cs-sent  { --tone: #3b6fa8; --tone-bg: rgb(59 111 168 / 13%); }
+.cs-study { --tone: #7a5bb0; --tone-bg: rgb(122 91 176 / 13%); }
+.cs-todo  { --tone: #c47f12; --tone-bg: rgb(201 146 42 / 16%); }
+.cs-ok    { --tone: #2f8a57; --tone-bg: rgb(47 138 87 / 14%); }
+.cs-off   { --tone: #b3283f; --tone-bg: rgb(179 40 63 / 12%); }
+.cs-paid  { --tone: #17283d; --tone-bg: rgb(23 40 61 / 10%); }
+.pa-seg[class*="cs-"], .pa-dot[class*="cs-"] { background: var(--tone); }
+.pa-empty { background: transparent; }
+
+.cnam-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 5px 9px;
+  border-radius: 999px;
+  color: var(--tone);
+  background: var(--tone-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 60%);
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cnam-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cnam-sub { display: block; margin-top: 2px; font-size: .78rem; color: var(--text-muted-green); font-weight: 500; }
+.cnam-ref { font-variant-numeric: tabular-nums; font-weight: 650; letter-spacing: .01em; }
+.cnam-num { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 650; }
+.cnam-num small { color: var(--text-muted-green); font-weight: 600; }
+
+/* ---------- Suivi CNAM ---------- */
+.pa-hero--cnam {
+  background:
+    linear-gradient(100deg, rgb(16 22 36 / 84%) 0%, rgb(16 22 36 / 52%) 52%, rgb(16 22 36 / 16%) 100%),
+    url("../../frontoffice/img/interiors/v2/cnam-1280.webp") center 50% / cover,
+    #263a54;
+}
+.pa-metric-note { display: block; font-size: .74rem; font-weight: 600; opacity: .8; }
+
+.cj-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.cj-step {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 44%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 70%);
+}
+/* the thread between steps */
+.cj-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 30px;
+  inset-inline-end: -12px;
+  width: 12px;
+  height: 2px;
+  background: linear-gradient(90deg, rgb(201 32 57 / 45%), rgb(201 32 57 / 15%));
+}
+.cj-n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  font-size: .85rem;
+  font-weight: 750;
+  color: var(--text-muted-green);
+  background: rgb(255 255 255 / 70%);
+  box-shadow: inset 0 0 0 1px rgb(120 96 70 / 14%);
+}
+.cj-step.is-active .cj-n {
+  color: #fff;
+  background:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 30%), rgb(255 255 255 / 0%) 58%),
+    linear-gradient(180deg, rgb(220 48 72 / 92%), rgb(176 24 46 / 94%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 8px 18px -10px rgb(150 20 40 / 60%);
+}
+.cj-step strong { font-size: .95rem; color: var(--text-main); }
+.cj-text { font-size: .78rem; color: var(--text-muted-green); line-height: 1.35; }
+.cj-count { margin-top: 8px; font-size: 1.35rem; font-weight: 750; color: var(--text-main); font-variant-numeric: tabular-nums; }
+.cj-count small { font-size: .74rem; font-weight: 600; color: var(--text-muted-green); }
+
+.cnam-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: 20px;
+  align-items: start;
+}
+.cnam-queue { margin: 0; padding: 4px 22px 18px; list-style: none; display: grid; gap: 4px; }
+.cnam-queue li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(120 96 70 / 10%); }
+.cnam-queue li:last-child { border-bottom: 0; }
+.cnam-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: .8rem;
+  font-weight: 750;
+  color: var(--text-main);
+  background: rgb(255 255 255 / 66%);
+  box-shadow: inset 0 0 0 1px rgb(120 96 70 / 14%);
+}
+
+@media (max-width: 1320px) {
+  .cnam-two { grid-template-columns: 1fr; }
+}
+@media (max-width: 1100px) {
+  .cj-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cj-step::after { display: none; }
+}
+@media (max-width: 560px) {
+  .cj-steps { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- CNAM lists: filters, tables, dossier cards ---------- */
+.cnam-admin-head .page-subtitle { max-width: 64ch; }
+.cnam-filter { align-items: end; }
+.cnam-filter .transport-filter-field { flex: 1 1 200px; }
+.cnam-count { font-size: .85rem; font-weight: 650; color: var(--text-muted-green); }
+
+.cnam-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cnam-actions form { margin: 0; }
+.cnam-docs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cnam-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text-main);
+  text-decoration: none;
+  background: rgb(255 255 255 / 60%);
+  box-shadow: inset 0 0 0 1px rgb(120 96 70 / 14%);
+  transition: background-color .15s ease, transform .15s ease;
+}
+.cnam-doc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cnam-doc:hover { background: rgb(255 255 255 / 90%); color: var(--brand-forest-medium); }
+.cnam-doc:active { transform: scale(.97); }
+.cnam-doc small { color: var(--text-muted-green); font-weight: 500; white-space: nowrap; }
+
+/* apple.css paints every capsule with !important: the tints must match it */
+.btn-custom.btn-custom-success {
+  color: #fff !important;
+  border-color: rgb(255 255 255 / 30%) !important;
+  background:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 28%), rgb(255 255 255 / 0%) 58%),
+    linear-gradient(180deg, rgb(52 150 96 / 94%), rgb(34 116 72 / 96%)) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%), 0 1px 2px rgb(12 40 24 / 18%), 0 12px 26px -12px rgb(20 90 50 / 55%) !important;
+}
+.btn-custom.btn-custom-refuse { color: #9e1b2a !important; }
+
+.cnam-dossiers { display: grid; gap: 16px; padding: 18px; }
+.cnam-dossier {
+  display: grid;
+  gap: 16px;
+  padding: 22px 24px;
+  border: 1px solid rgb(255 255 255 / 78%);
+  border-radius: 22px;
+  background:
+    radial-gradient(140% 70% at 0% 0%, rgb(255 255 255 / 66%), rgb(255 255 255 / 0%) 52%),
+    linear-gradient(160deg, rgb(255 253 248 / 76%), rgb(255 251 244 / 56%) 48%, rgb(255 249 240 / 66%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 96%), 0 1px 2px rgb(60 40 20 / 6%), 0 18px 40px -28px rgb(60 40 20 / 34%);
+}
+.cnam-dossier-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.cnam-dossier-head h2 { margin: 4px 0 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+.cnam-dossier-head h2 span { font-weight: 500; color: var(--text-muted-green); font-size: .9rem; }
+.cnam-dossier-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; }
+.cnam-dossier-meta div { min-width: 0; }
+.cnam-dossier-meta dt { font-size: .72rem; font-weight: 650; text-transform: none; color: var(--text-muted-green); }
+.cnam-dossier-meta dd { margin: 2px 0 0; font-weight: 650; color: var(--text-main); }
+.cnam-section-title { margin: 0 0 8px; font-size: .78rem; font-weight: 700; color: var(--text-muted-green); }
+
+/* mini stepper: where the demande stands */
+.cnam-stepper { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cnam-stepper li {
+  flex: 1 1 0;
+  display: grid;
+  gap: 6px;
+  font-size: .72rem;
+  font-weight: 650;
+  color: var(--text-muted-green);
+}
+.cnam-stepper li::before {
+  content: "";
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(120 96 70 / 14%);
+}
+.cnam-stepper li.is-done::before { background: rgb(201 32 57 / 75%); }
+.cnam-stepper li.is-now { color: var(--text-main); }
+.cnam-stepper li.is-now::before { background: var(--brand-forest-medium); box-shadow: 0 0 0 3px rgb(201 32 57 / 14%); }
+
+/* decision history as a quiet timeline */
+.cnam-timeline { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.cnam-timeline li { position: relative; padding-inline-start: 20px; font-size: .85rem; color: var(--text-main); }
+.cnam-timeline li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tone, #8a8f98);
+}
+.cnam-timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 4px;
+  top: 18px;
+  bottom: -8px;
+  width: 1px;
+  background: rgb(120 96 70 / 18%);
+}
+.cnam-timeline small { display: block; color: var(--text-muted-green); }
+
+.cnam-action {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 50%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 72%);
+}
+.cnam-action-grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(220px, 2fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+.cnam-action-grid--pay { grid-template-columns: minmax(170px, 1fr) minmax(220px, 2fr) auto; }
+.cnam-action label { display: block; margin-bottom: 6px; font-size: .78rem; font-weight: 650; color: var(--text-muted-green); }
+.cnam-action .form-control-custom,
+.cnam-action .form-select-custom { min-height: 44px; }
+@media (max-width: 900px) {
+  .cnam-action-grid, .cnam-action-grid--pay { grid-template-columns: 1fr; }
+  .cnam-dossiers { padding: 12px; }
+  .cnam-dossier { padding: 18px; }
+}
+
+.cnam-activity .table-custom td .cnam-sub { max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table-custom td > strong { display: block; font-weight: 700; color: var(--text-main); }
+.table-custom td > strong .cnam-sub { font-weight: 500; }
+
+/* readable text tones on the glass (AA 4.5:1); bars and dots keep the bright tone */
+.cs-draft { --tone-ink: #4f545c; }
+.cs-sent  { --tone-ink: #285585; }
+.cs-study { --tone-ink: #5a3f8c; }
+.cs-todo  { --tone-ink: #7d4f08; }
+.cs-ok    { --tone-ink: #1d643c; }
+.cs-off   { --tone-ink: #93182f; }
+.cs-paid  { --tone-ink: #17283d; }
+.cnam-badge { color: var(--tone-ink, var(--tone)); }
+
+/* sidebar group labels: not below the 11px floor */
+.sidebar-menu-title { font-size: 0.75rem; }
