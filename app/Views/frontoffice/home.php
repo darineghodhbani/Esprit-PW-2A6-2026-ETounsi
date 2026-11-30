@@ -9,6 +9,7 @@ $sceneModules = array_map(static fn(array $m): array => [
     'interior'      => $m['interiorHd'],
     'facade'        => $m['facade'],
     'door'          => $m['door'],
+    'streetDoor'    => $m['streetDoor'],
     'stop'          => $m['stop'],
     'hotspot'       => $m['hotspot'],
     'threshold'     => $m['threshold'],
@@ -54,6 +55,7 @@ $streetLayer = static function (string $name, string $class, bool $eager = false
 
             <div class="street" data-street>
                 <div class="street-camera" data-camera>
+                    <div class="street-sky" aria-hidden="true"></div>
                     <div class="street-plane" data-street-plane role="img" aria-label="<?= e(t('scene.alt')) ?>">
                         <?= $streetLayer('back', 'street-layer--back', true) ?>
                         <?= $streetLayer('mid', 'street-layer--mid') ?>
@@ -80,7 +82,7 @@ $streetLayer = static function (string $name, string $class, bool $eager = false
                 <header class="street-hero" data-scene-intro>
                     <h1><?= e(t('hero.first')) ?> <span><?= e(t('hero.second')) ?></span></h1>
                     <p><?= e(t('street.lead')) ?></p>
-                    <a class="street-skip" href="#services" data-scroll-services><?= e(t('street.skip')) ?><?= et_icon('chevron-down') ?></a>
+                    <a class="street-skip" href="#administrations" data-scroll-services><?= e(t('street.skip')) ?><?= et_icon('chevron-down') ?></a>
                 </header>
 
                 <ol class="street-stops" data-stops>
@@ -110,33 +112,11 @@ $streetLayer = static function (string $name, string $class, bool $eager = false
             </div>
 
             <div class="door-scene" data-camera-viewport hidden>
-                <div class="door-stage" data-door-stage>
-                    <picture class="door-interior">
-                        <source type="image/avif" data-interior-avif>
-                        <img data-interior width="2560" height="1440" alt="">
-                    </picture>
-                    <div class="door-facade" data-facade>
-                        <picture>
-                            <source type="image/avif" data-facade-avif>
-                            <img data-facade-img width="2560" height="1448" alt="">
-                        </picture>
-                        <div class="door-leaves" data-leaves>
-                            <img class="door-leaf door-leaf--l" data-leaf="l" alt="">
-                            <img class="door-leaf door-leaf--r" data-leaf="r" alt="">
-                        </div>
-                    </div>
-                </div>
-                <div class="door-welcome glass-panel" data-welcome data-glass hidden>
-                    <h2 data-welcome-title></h2>
-                    <div class="door-actions" data-portal-controls>
-                        <a class="glass-pill glass-pill--solid" data-handoff href="index.php?page=home">
-                            <span data-handoff-label></span><?= et_icon('arrow-right') ?>
-                        </a>
-                        <button type="button" class="glass-pill" data-return>
-                            <?= et_icon('arrow-left') ?><span><?= e(t('scene.return')) ?></span>
-                        </button>
-                    </div>
-                </div>
+                <div class="entry-veil" data-entry-veil aria-hidden="true"></div>
+                <picture class="door-interior">
+                    <source type="image/avif" data-interior-avif>
+                    <img data-interior width="2560" height="1440" alt="">
+                </picture>
             </div>
 
             <p class="scene-status" data-scene-status role="status" aria-live="polite"></p>
@@ -145,18 +125,65 @@ $streetLayer = static function (string $name, string $class, bool $eager = false
             <script type="application/json" data-scene-i18n><?= json_encode($sceneI18n, $jsonFlags) ?></script>
         </section>
 
-        <section class="services-section container" id="services">
-            <div class="section-heading">
-                <div>
-                    <h2 id="services-title" tabindex="-1"><?= e(t('section.title')) ?></h2>
-                    <p><?= e(t('section.description')) ?></p>
-                </div>
-                <a class="text-link" href="index.php?page=administrations">
-                    <?= e(t('section.all')) ?><?= et_icon('arrow-up-right') ?>
-                </a>
-            </div>
-            <div class="services-grid">
-                <?php foreach ($modules as $item) { require __DIR__ . '/includes/service-card.php'; } ?>
+        <div class="street-end" aria-hidden="true"></div>
+
+        <?php $autreLangue = et_lang() === 'fr' ? 'ar' : 'fr'; ?>
+        <section class="home-section container" id="administrations" aria-labelledby="administrations-title">
+            <header class="home-section-head">
+                <h2 id="administrations-title" tabindex="-1"><?= e(t('catalog.title')) ?></h2>
+                <p class="page-lead"><?= e(t('catalog.description')) ?></p>
+            </header>
+            <ol class="street-index">
+                <?php foreach (array_values($modules) as $rang => $item): ?>
+                    <li>
+                        <a class="street-index-card" href="index.php?page=module&amp;id=<?= e($item['id']) ?>"
+                           style="--module-accent: <?= e($item['accent']) ?>">
+                            <?php if (!empty($item['facade'])): ?>
+                                <picture class="street-index-facade">
+                                    <source type="image/avif" srcset="<?= e($item['facade']) ?>-1280.avif">
+                                    <img src="<?= e($item['facade']) ?>-1280.webp" width="1280" height="720" alt="" loading="lazy" decoding="async">
+                                </picture>
+                            <?php endif; ?>
+                            <div class="street-index-body">
+                                <div class="street-index-top">
+                                    <span class="street-index-no">0<?= $rang + 1 ?> / 0<?= count($modules) ?></span>
+                                    <?php if ($item['ready']): ?>
+                                        <span class="badge badge-success"><?= e(t('module.status.ready')) ?></span>
+                                    <?php else: ?>
+                                        <span class="badge badge-neutral"><?= e(t('module.status')) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="street-index-name">
+                                    <h3><?= e(m($item, 'label')) ?></h3>
+                                    <span class="street-index-other" lang="<?= $autreLangue ?>" dir="<?= $autreLangue === 'ar' ? 'rtl' : 'ltr' ?>"><?= e($item['label'][$autreLangue]) ?></span>
+                                </div>
+                                <p class="street-index-desc"><?= e(m($item, 'description')) ?></p>
+                                <div class="street-index-go"><?= e(t('card.discover')) . et_icon('arrow-right') ?></div>
+                            </div>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        </section>
+
+        <section class="home-section home-help container" id="aide" aria-labelledby="aide-title">
+            <header class="home-section-head">
+                <h2 id="aide-title" tabindex="-1"><?= e(t('info.help.title')) ?></h2>
+                <p class="page-lead"><?= e(t('info.help.text')) ?></p>
+            </header>
+            <div class="faq-list">
+                <details>
+                    <summary><?= e(t('faq.one.q')) ?><?= et_icon('chevron-down') ?></summary>
+                    <p><?= e(t('faq.one.a')) ?></p>
+                </details>
+                <details>
+                    <summary><?= e(t('faq.two.q')) ?><?= et_icon('chevron-down') ?></summary>
+                    <p><?= e(t('faq.two.a')) ?></p>
+                </details>
+                <details>
+                    <summary><?= e(t('faq.three.q')) ?><?= et_icon('chevron-down') ?></summary>
+                    <p><?= e(t('faq.three.a')) ?></p>
+                </details>
             </div>
         </section>
 

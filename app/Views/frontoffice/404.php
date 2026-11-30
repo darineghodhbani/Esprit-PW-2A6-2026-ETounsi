@@ -9,6 +9,10 @@
 
     <main id="main">
         <section class="container page-section error-page">
+            <picture class="error-street" aria-hidden="true">
+                <source type="image/avif" srcset="assets/frontoffice/img/street/v2/street-still-1600.avif">
+                <img src="assets/frontoffice/img/street/v2/street-still-1600.webp" width="1600" height="893" alt="">
+            </picture>
             <p class="error-code">404</p>
             <h1><?= e(t('error.title')) ?></h1>
             <p class="page-lead"><?= e(t('catalog.clear')) ?></p>

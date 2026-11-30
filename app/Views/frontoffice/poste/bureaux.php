@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/icons.php';
 $intro = t('poste.bureaux_introduction');
 require __DIR__ . '/page-heading.php';
 ?>
@@ -32,8 +33,8 @@ require __DIR__ . '/page-heading.php';
     <div class="grille-bureaux">
         <?php foreach ($annuaire['bureaux'] as $bureau): ?>
             <article class="service-item office-card">
-                <i class="bi bi-geo-alt-fill service-icon" aria-hidden="true"></i>
-                <h2><bdi><?= e($bureau['nom']) ?></bdi></h2>
+                <?= et_icon('map-pin') ?>
+                <h3><bdi><?= e($bureau['nom']) ?></bdi></h3>
                 <p><bdi><?= e($bureau['adresse']) ?></bdi></p>
                 <strong><bdi><?= e($bureau['ville']) ?></bdi></strong>
             </article>

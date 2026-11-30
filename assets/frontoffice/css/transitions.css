@@ -1,0 +1,118 @@
+/* Page-to-page continuity (cross-document View Transitions).
+   The street, the door, the building and its counters read as one place:
+   - the header stays put from page to page;
+   - "interior" carries the building's interior from the door scene to the
+     full-bleed module page, then shrinks into the workspace banner;
+   - "welcome" carries the glass panel from the door to the module page;
+   - the side menu of a building stays still while you move between counters.
+   Browsers without View Transitions simply load the next page. */
+
+@view-transition {
+  navigation: auto;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(root) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+/* fade through: the old page is gone before the new one comes in, so two
+   pages of text are never readable at once (header, banner and side menu
+   have their own groups and stay put) */
+::view-transition-old(root) {
+  animation: vt-fade-out 130ms var(--ease-in-out) both;
+}
+::view-transition-new(root) {
+  animation: vt-fade-in 300ms var(--ease-out-expo) 110ms both;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(ws-sidebar) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+/* interior: full screen ⇄ banner; keep the photo cropped, never stretched */
+::view-transition-group(interior) {
+  overflow: hidden;
+  border-radius: 28px;
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(interior),
+::view-transition-new(interior) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(welcome) {
+  animation-duration: 560ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-old(welcome),
+::view-transition-new(welcome) {
+  height: 100%;
+  object-fit: fill;
+}
+
+/* a side menu that appears (module page → first counter) rises in */
+::view-transition-new(ws-sidebar):only-child {
+  animation: vt-rise 480ms var(--ease-out-expo) 80ms both;
+}
+/* back from the counters: the room grows first, then the panel rises in */
+::view-transition-new(welcome):only-child {
+  animation: vt-rise 520ms var(--ease-out-expo) 240ms both;
+}
+/* a panel or menu that is leaving gets out of the way quickly */
+::view-transition-old(welcome):only-child,
+::view-transition-old(ws-sidebar):only-child {
+  animation: vt-fade-out 180ms var(--ease-in-out) both;
+}
+
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+@keyframes vt-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(*) {
+    animation: vt-fade-out 140ms linear both !important;
+  }
+  ::view-transition-new(*) {
+    animation: vt-fade-in 140ms linear both !important;
+  }
+}
+
+/* The loading spinner only shows when a page is genuinely slow: it no longer
+   covers every page for a moment on load. */
+#spinner {
+  opacity: 0;
+  pointer-events: none;
+  animation: spinner-in 220ms ease 500ms forwards;
+}
+#spinner.hide {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* nothing spins while nobody can see it */
+#spinner.hide .spinner-circle {
+  animation: none;
+}
+@keyframes spinner-in {
+  to { opacity: 1; pointer-events: auto; }
+}

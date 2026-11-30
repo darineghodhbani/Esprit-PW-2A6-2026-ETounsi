@@ -2,9 +2,10 @@
  * E-Tounsi — La rue des administrations.
  * 1. Scroll-driven walk: the street is pinned and the camera moves from the
  *    establishing shot to one stop per administration (3 parallax layers).
- * 2. Door entry: HD facade, doors open, the camera passes through the doorway
- *    while the interior counter-zooms, then hands off to the module page
- *    (cross-document View Transition shares the interior image).
+ * 2. Entry: no doors. The camera glides toward the building's doorway, a warm
+ *    light rises from it and the interior settles in full screen, then the
+ *    module page takes over (cross-document View Transition shares the
+ *    interior image, so the hand-off has no visible seam).
  * The hotspots, stop CTAs and rail stay real links: without JS, with a
  * modifier key or with reduced motion they navigate normally.
  * State machine (unchanged contract): street → loading → approaching →
@@ -16,6 +17,7 @@
     const root = document.querySelector('[data-portal]');
     if (!root || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
     gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
+    window.ETScroll?.init?.();   // Lenis on GSAP's clock before the walk is built
 
     const readJson = (selector) => {
         try { return JSON.parse(root.querySelector(selector)?.textContent ?? 'null'); }
@@ -45,19 +47,10 @@
     const railLinks = new Map($$('[data-rail-stop]').map((el) => [el.dataset.railStop, el]));
     const rail = $('[data-rail]');
     const scene = $('[data-camera-viewport]');
-    const stage = $('[data-door-stage]');
-    const facade = $('[data-facade]');
-    const facadeImg = $('[data-facade-img]');
-    const facadeAvif = $('[data-facade-avif]');
-    const leaves = $('[data-leaves]');
-    const leafL = $('[data-leaf="l"]');
-    const leafR = $('[data-leaf="r"]');
+    const veil = $('[data-entry-veil]');
     const interiorImg = $('[data-interior]');
+    const interiorPic = interiorImg.closest('picture');
     const interiorAvif = $('[data-interior-avif]');
-    const welcome = $('[data-welcome]');
-    const welcomeTitle = $('[data-welcome-title]');
-    const handoff = $('[data-handoff]');
-    const handoffLabel = $('[data-handoff-label]');
     const status = $('[data-scene-status]');
     const rtl = document.documentElement.dir === 'rtl';
 
@@ -91,7 +84,7 @@
     /* ---------- camera ---------- */
     const IMG_RATIO = 5120 / 2859;
     const N = modules.length;
-    const view = { w: 0, h: 0, bw: 0, bh: 0 };
+    const view = { w: 0, h: 0, bw: 0, bh: 0, lift: 0 };
     const cam = { pos: 0, push: 1, pushU: 0.5, pushV: 0.5 };
     const keyframes = () => [
         { u: 0.5, v: 0.5, s: 1 },
@@ -106,6 +99,9 @@
         view.bh = view.bw / IMG_RATIO;
         camera.style.width = `${view.bw}px`;
         camera.style.height = `${view.bh}px`;
+        // the establishing shot hangs the street lower: the sky above it
+        // (.street-sky) is where the title lives, clear of the façades
+        view.lift = Math.round(quality.compact ? Math.min(view.h * 0.2, 170) : Math.min(view.h * 0.3, 300));
         frames = keyframes();
     };
 
@@ -128,14 +124,14 @@
         const v = a.v + (b.v - a.v) * t;
         const an = anchor();
         const w = i === 0 ? t : 1;           // anchor slides in after the hero shot
-        return { u, v, s, ax: 0.5 + (an.x - 0.5) * w, ay: 0.5 + (an.y - 0.5) * w };
+        return { u, v, s, ax: 0.5 + (an.x - 0.5) * w, ay: 0.5 + (an.y - 0.5) * w, hero: i === 0 ? 1 - t : 0 };
     };
 
     const render = () => {
         const c = cameraAt(cam.pos);
         let s = c.s;
         let tx = clamp(c.ax * view.w - c.u * view.bw * s, view.w - view.bw * s, 0);
-        let ty = clamp(c.ay * view.h - c.v * view.bh * s, view.h - view.bh * s, 0);
+        let ty = clamp(c.ay * view.h - c.v * view.bh * s, view.h - view.bh * s, 0) + view.lift * c.hero;
         if (cam.push !== 1) {
             // extra dolly toward the active doorway
             const px = tx + cam.pushU * view.bw * s;
@@ -192,14 +188,28 @@
     const goToStop = (index, instant = false) => new Promise((resolve) => {
         if (!walk) { resolve(); return; }
         const y = stopScroll(index);
+        const lenis = window.ETScroll?.lenis;
         if (instant || Math.abs(window.scrollY - y) < 2) {
-            window.scrollTo(0, y);
+            if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+            else window.scrollTo(0, y);
             ScrollTrigger.update();
             resolve();
             return;
         }
+        const duration = clamp(Math.abs(window.scrollY - y) / 2400, 0.6, 1.5);
+        if (lenis) {
+            // one scroller for everything: Lenis carries the glide
+            lenis.scrollTo(y, {
+                duration,
+                easing: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2),
+                lock: true,
+                force: true,
+                onComplete: resolve,
+            });
+            return;
+        }
         gsap.to(window, {
-            duration: clamp(Math.abs(window.scrollY - y) / 2400, 0.6, 1.5),
+            duration,
             ease: 'power2.inOut',
             scrollTo: { y, autoKill: false },
             onComplete: resolve,
@@ -229,9 +239,8 @@
         };
         ctx.fillStyle = '#e9d9c4';
         ctx.fillRect(0, 0, w, h);
-        if (!scene.hidden) {
+        if (!scene.hidden && Number(getComputedStyle(interiorPic).opacity) > 0.5) {
             draw(interiorImg);
-            if (Number(gsap.getProperty(facade, 'opacity')) > 0.05) { draw(facadeImg); draw(leafL); draw(leafR); }
             return;
         }
         if (street.getBoundingClientRect().bottom <= 0) return;
@@ -240,11 +249,12 @@
         draw(layers.front.querySelector('img'));
     };
 
-    /* ---------- door entry ---------- */
+    /* ---------- entry: one continuous glide, no doors ---------- */
     let runId = 0;
     let execution;
     let entry;
     let previousFocus;
+    let loadingTimer;
 
     const loadImage = (img, src, signal) => new Promise((resolve, reject) => {
         const cleanup = () => {
@@ -264,37 +274,32 @@
         img.src = src;
     });
 
-    const fitFacade = (m) => {
-        const ratio = 2688 / 1520;
-        const fw = Math.max(view.w, view.h * ratio);
-        const fh = fw / ratio;
-        const left = (view.w - fw) / 2;
-        const top = (view.h - fh) / 2;
-        Object.assign(facade.style, { width: `${fw}px`, height: `${fh}px`, left: `${left}px`, top: `${top}px` });
-        Object.assign(leaves.style, {
-            left: `${m.door.x0 * 100}%`, top: `${m.door.y0 * 100}%`,
-            width: `${(m.door.x1 - m.door.x0) * 100}%`, height: `${(m.door.y1 - m.door.y0) * 100}%`,
-        });
-        return {
-            left, top,
-            door: {
-                x: left + ((m.door.x0 + m.door.x1) / 2) * fw,
-                y: top + ((m.door.y0 + m.door.y1) / 2) * fh,
-                w: (m.door.x1 - m.door.x0) * fw,
-                h: (m.door.y1 - m.door.y0) * fh,
-            },
-        };
+    const lockScroll = (on) => document.documentElement.classList.toggle('scene-locked', on);
+
+    const doorCentre = (m) => {
+        const d = m.streetDoor;
+        if (d && ['x0', 'x1', 'y0', 'y1'].every((k) => Number.isFinite(d[k]))) {
+            return { u: (d.x0 + d.x1) / 2, v: (d.y0 + d.y1) / 2 };
+        }
+        return { u: m.hotspot.u, v: m.hotspot.v };
     };
 
-    const lockScroll = (on) => document.documentElement.classList.toggle('scene-locked', on);
+    // warm the next page while the camera is still moving
+    const prefetched = new Set();
+    const prefetch = (url) => {
+        if (prefetched.has(url)) return;
+        prefetched.add(url);
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = url;
+        document.head.append(link);
+    };
 
     const clearScene = () => {
         entry?.kill();
         entry = undefined;
         scene.hidden = true;
-        welcome.hidden = true;
-        gsap.set([stage, facade, leafL, leafR, interiorImg, welcome, scene], { clearProps: 'all' });
-        Object.assign(facade.style, { width: '', height: '', left: '', top: '' });
+        gsap.set([veil, interiorPic, interiorImg], { clearProps: 'all' });
         interiorImg.style.removeProperty('view-transition-name');
         cam.push = 1;
         render();
@@ -304,6 +309,7 @@
         runId += 1;
         execution?.abort();
         execution = undefined;
+        clearTimeout(loadingTimer);
     };
 
     const fail = () => {
@@ -321,79 +327,70 @@
         execution = controller;
         previousFocus = origin;
         move('loading');
-        status.textContent = (i18n.loading ?? 'Préparation de la visite · {label}…').replace('{label}', module.label);
-        handoff.href = module.publicPath;
-        handoffLabel.textContent = module.cta;
-        welcomeTitle.textContent = module.welcome;
+        prefetch(module.publicPath);
+        // only say "loading" when it is actually slow
+        loadingTimer = setTimeout(() => {
+            if (id === runId && machine.state === 'loading') {
+                status.textContent = (i18n.loading ?? 'Préparation de la visite · {label}…').replace('{label}', module.label);
+            }
+        }, 450);
 
         const small = view.w <= 1100 || quality.compact;
-        const facBase = `${module.facade}-hole${small ? '-1280' : ''}`;
         const intBase = `${module.interior}${small ? '-1280' : ''}`;
-        facadeAvif.srcset = `${facBase}.avif`;
         interiorAvif.srcset = `${intBase}.avif`;
         try {
             await Promise.all([
                 goToStop(modules.indexOf(module)),
-                loadImage(facadeImg, `${facBase}.webp`, controller.signal),
                 loadImage(interiorImg, `${intBase}.webp`, controller.signal),
-                loadImage(leafL, `${module.facade}-door-l.webp`, controller.signal),
-                loadImage(leafR, `${module.facade}-door-r.webp`, controller.signal),
             ]);
-            await Promise.all([facadeImg, interiorImg].map((img) => img.decode?.().catch(() => {})));
+            await interiorImg.decode?.().catch(() => {});
             if (id !== runId) return;
         } catch (error) {
             if (id !== runId || error?.name === 'AbortError') return;
             fail();
             return;
         }
+        clearTimeout(loadingTimer);
 
+        // let the scrubbed walk land exactly on the stop before the glide
+        walk?.getTween?.()?.progress(1);
         lockScroll(true);
         move('approaching');
         status.textContent = (i18n.entering ?? '{label}').replace('{label}', module.label);
-        cam.pushU = module.hotspot.u;
-        cam.pushV = module.hotspot.v;
-        const geo = fitFacade(module);
+
+        const door = doorCentre(module);
+        cam.pushU = door.u;
+        cam.pushV = door.v;
+        cam.push = 1;
+        // the warm light opens from the doorway itself
+        const box = camera.getBoundingClientRect();
+        veil.style.setProperty('--door-x', `${((box.left + door.u * box.width) / view.w) * 100}%`);
+        veil.style.setProperty('--door-y', `${((box.top + door.v * box.height) / view.h) * 100}%`);
         scene.hidden = false;
-        gsap.set(facade, {
-            autoAlpha: 0, scale: 0.86, x: 0, y: 0,
-            transformOrigin: `${geo.door.x - geo.left}px ${geo.door.y - geo.top}px`,
-        });
-        gsap.set(interiorImg, { scale: 1.28, transformOrigin: '50% 52%' });
-        gsap.set([leafL, leafR], { rotationY: 0 });
-        gsap.set(welcome, { autoAlpha: 0, y: 18 });
+        gsap.set(veil, { opacity: 0 });
+        gsap.set(interiorPic, { opacity: 0 });
+        gsap.set(interiorImg, { scale: 1.1, filter: 'blur(12px)' });
 
-        const fill = Math.max(view.w / geo.door.w, view.h / geo.door.h) * 1.2;
-        const dx = view.w / 2 - geo.door.x;
-        const dy = view.h / 2 - geo.door.y;
-        const sp = quality.compact ? 0.62 : 1;
-
-        entry = gsap.timeline({ defaults: { ease: 'power2.inOut' }, onUpdate: () => glassTick() });
+        const sp = small ? 0.85 : 1;
+        const push = small ? 2.1 : 2.5;
+        entry = gsap.timeline({ onUpdate: () => glassTick() });
         entry
-            .addLabel('approach')
-            .to(cam, { push: 1.55, duration: 0.95 * sp, ease: 'power2.in', onUpdate: render }, 'approach')
-            .to(facade, { autoAlpha: 1, scale: 1, duration: 0.7 * sp, ease: 'power3.out' }, `approach+=${0.4 * sp}`)
-            .call(() => { if (id === runId && machine.state === 'approaching') move('threshold'); }, null, `approach+=${0.95 * sp}`)
-            .addLabel('doors', `approach+=${1.0 * sp}`)
-            .to(leafL, { rotationY: -104, duration: 0.8 * sp, ease: 'power3.inOut' }, 'doors')
-            .to(leafR, { rotationY: 104, duration: 0.8 * sp, ease: 'power3.inOut' }, 'doors+=0.05')
-            .to(facade, { scale: 1.07, duration: 0.75 * sp, ease: 'sine.inOut' }, 'doors')
-            .addLabel('through', `doors+=${0.55 * sp}`)
-            .to(facade, { scale: fill, x: dx, y: dy, duration: 1.25 * sp, ease: 'expo.inOut' }, 'through')
-            .to(facade, { filter: 'blur(6px) brightness(1.12)', duration: 0.5 * sp, ease: 'sine.in' }, `through+=${0.75 * sp}`)
-            .to(interiorImg, { scale: 1, duration: 1.45 * sp, ease: 'expo.out' }, `through+=${0.15 * sp}`)
-            .set(facade, { autoAlpha: 0 })
+            // 1. the camera leans in, slowly at first, as a walker would
+            .to(cam, { push, duration: 1.15 * sp, ease: 'power2.in', onUpdate: render }, 0)
+            // 2. light rises from the doorway while the street softens
+            .to(veil, { opacity: 1, duration: 0.7 * sp, ease: 'power1.inOut' }, 0.2 * sp)
+            .call(() => { if (id === runId && machine.state === 'approaching') move('threshold'); }, null, 0.55 * sp)
+            // 3. the interior arrives on the same momentum and settles
+            .to(interiorPic, { opacity: 1, duration: 0.6 * sp, ease: 'power1.inOut' }, 0.62 * sp)
+            .to(interiorImg, { scale: 1, filter: 'blur(0px)', duration: 0.95 * sp, ease: 'expo.out' }, 0.62 * sp)
             .call(() => {
                 if (id !== runId) return;
                 if (machine.state === 'threshold') move('interior');
+                move('handoff');
                 status.textContent = '';
-                welcome.hidden = false;
-            })
-            .to(welcome, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'expo.out' })
-            .call(() => {
-                if (id !== runId) return;
-                glassTick(true);
-                handoff.focus({ preventScroll: true });
-            });
+                interiorImg.style.setProperty('view-transition-name', 'interior');
+                window.location.assign(module.publicPath);
+            }, null, 1.36 * sp);
     };
 
     const reset = (focus = false) => {
@@ -409,10 +406,9 @@
             if (focus) previousFocus?.focus?.({ preventScroll: true });
         };
         if (entry && entry.progress() > 0 && !quality.reduced) {
-            welcome.hidden = false;
-            gsap.to(welcome, { autoAlpha: 0, y: 12, duration: 0.22 });
+            // back out along the same path, quicker
             entry.eventCallback('onReverseComplete', finish);
-            entry.timeScale(1.8).reverse();
+            entry.timeScale(2.4).reverse();
         } else {
             finish();
         }
@@ -445,31 +441,36 @@
             return;
         }
 
-        if (target.closest('[data-handoff]')) {
-            interiorImg.style.setProperty('view-transition-name', 'interior');
-            if (machine.state === 'interior') move('handoff');
-            return;                                  // the browser navigates
-        }
-        if (target.closest('[data-return]')) {
-            event.preventDefault();
-            reset(true);
-            return;
-        }
         const skip = target.closest('[data-scroll-services]');
         if (skip) {
-            const title = document.querySelector('#services-title');
+            const title = document.querySelector('#administrations-title');
             if (!title) return;
             event.preventDefault();
-            gsap.to(window, {
+            const section = document.querySelector('#administrations');
+            const y = section.getBoundingClientRect().top + window.scrollY - 96;
+            if (window.ETScroll) window.ETScroll.to(y, () => title.focus({ preventScroll: true }));
+            else gsap.to(window, {
                 duration: quality.reduced ? 0 : 1.1, ease: 'power2.inOut',
-                scrollTo: { y: '#services', offsetY: 96, autoKill: true },
+                scrollTo: { y, autoKill: true },
                 onComplete: () => title.focus({ preventScroll: true }),
             });
         }
     });
 
+    // impatient? a click or Enter/Space during the walk-in plays it out fast
+    const hurry = () => {
+        if (entry && ['approaching', 'threshold'].includes(machine.state) && !entry.reversed()) entry.timeScale(2.2);
+    };
+    scene.addEventListener('pointerdown', (event) => {
+        if (!event.target.closest('[data-portal-controls]')) hurry();
+    });
+
     window.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !['street', 'returning'].includes(machine.state)) reset(true);
+        else if ((event.key === 'Enter' || event.key === ' ') && ['approaching', 'threshold'].includes(machine.state)) {
+            event.preventDefault();
+            hurry();
+        }
     });
 
     // back/forward cache: never come back to a half-finished entry
@@ -499,12 +500,14 @@
             start: 'top top',
             end: () => `+=${N * window.innerHeight * (quality.compact ? 0.85 : 1.05)}`,
             pin: true,
-            scrub: quality.compact ? 0.3 : 0.55,
+            // Lenis already smooths the scroll: a light scrub only, so the
+            // camera follows the wheel instead of trailing a second behind
+            scrub: window.ETScroll?.lenis ? 0.12 : (quality.compact ? 0.3 : 0.55),
             anticipatePin: 1,
             invalidateOnRefresh: true,
             snap: {
                 snapTo: Array.from({ length: N + 1 }, (_, i) => i / N),
-                duration: { min: 0.35, max: 0.9 }, delay: 0.1, ease: 'power2.inOut',
+                duration: { min: 0.25, max: 0.6 }, delay: 0.08, ease: 'power2.inOut',
             },
             onUpdate: (self) => onWalk(self.progress),
             onRefresh: (self) => { measure(); onWalk(self.progress); },
@@ -544,7 +547,18 @@
     const fromHash = location.hash.match(/^#stop-([a-z]+)$/);
     if (fromHash) {
         const index = modules.findIndex((m) => m.id === fromHash[1]);
-        if (index >= 0) requestAnimationFrame(() => requestAnimationFrame(() => goToStop(index, true)));
+        if (index >= 0) {
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+            const land = () => {
+                goToStop(index, true);
+                walk?.getTween?.()?.progress(1);
+            };
+            land();                                   // before the first paint
+            window.addEventListener('load', () => {   // and again once the pin is final
+                ScrollTrigger.refresh();
+                requestAnimationFrame(land);
+            }, { once: true });
+        }
     }
 
     window.ETGlass?.setBackdrop(paintBackdrop);

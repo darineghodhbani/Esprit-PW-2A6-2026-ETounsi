@@ -1,60 +1,261 @@
+/* Info pages (aide, projet, confidentialité), the street index and 404. */
 .prose-page {
-  max-width: 900px;
+  max-width: 860px;
   min-height: 65vh;
 }
-
+.prose-page h1,
+.street-index-head h1,
+.error-page h1 {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+[dir="rtl"] :is(.prose-page, .street-index-head, .error-page) h1 {
+  line-height: 1.4;
+}
+.prose-page > .page-lead + .page-lead {
+  margin-block-start: -12px;
+}
 .prose-page > .button {
-  margin-block-start: 32px;
+  margin-block-start: 16px;
 }
 
 .faq-list {
   margin-block: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--color-surface-raised);
+  overflow: hidden;
 }
-
-.faq-list details {
-  border-bottom: 1px solid var(--color-border);
-  padding-block: 16px;
+.faq-list details + details {
+  border-top: 1px solid var(--color-border);
 }
-
 .faq-list summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+  min-height: 64px;
+  padding: 14px 24px;
   list-style: none;
   cursor: pointer;
   font-size: 1rem;
-  font-weight: 600;
-  min-height: 44px;
+  font-weight: 650;
+  transition: background var(--dur-fast) ease;
 }
-
+.faq-list summary:hover {
+  background: #fcf8f2;
+}
 .faq-list summary::-webkit-details-marker {
   display: none;
 }
-
-.faq-list details p {
-  font-size: 0.9375rem;
-  line-height: 1.9;
-  max-width: 70ch;
+.faq-list summary .icon {
+  width: 18px;
+  height: 18px;
   color: var(--color-text-muted);
-  padding-block: 16px;
+  transition: transform var(--dur-base) var(--ease-out-expo);
 }
-
 .faq-list details[open] summary .icon {
   transform: rotate(180deg);
 }
+.faq-list details p {
+  max-width: 68ch;
+  padding: 0 24px 22px;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.85;
+}
 
+/* The street index: five facades in street order */
+.street-index-head {
+  max-width: 760px;
+}
+.street-index-head .page-lead {
+  margin-block: 14px 40px;
+}
+.street-index {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.street-index > li {
+  grid-column: span 2;
+  min-width: 0;
+}
+.street-index > li:nth-child(4),
+.street-index > li:nth-child(5) {
+  grid-column: span 3;
+}
+.street-index-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-surface-raised);
+  transition:
+    border-color var(--dur-base) ease,
+    box-shadow var(--dur-base) ease,
+    transform var(--dur-base) var(--ease-out-expo);
+}
+.street-index-card:hover,
+.street-index-card:focus-visible {
+  border-color: color-mix(in srgb, var(--module-accent) 50%, var(--color-border));
+  box-shadow: 0 30px 50px -36px rgb(43 26 10 / 55%);
+  transform: translateY(-3px);
+}
+.street-index-facade {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--color-stone);
+}
+.street-index-facade img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+.street-index-card:hover .street-index-facade img {
+  transform: scale(1.04);
+}
+.street-index-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px 22px;
+}
+.street-index-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.street-index-no {
+  color: var(--module-accent);
+  font-size: 0.75rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.street-index-name :is(h2, h3) {
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+}
+.street-index-other {
+  display: block;
+  margin-block-start: 2px;
+  font-family: Lora, Georgia, serif;
+  font-style: italic;
+  color: color-mix(in srgb, var(--module-accent) 70%, #17283d);
+}
+.street-index-other[lang="ar"] {
+  font-family: var(--font-arabic);
+  font-style: normal;
+}
+html[dir="ltr"] .street-index-other { text-align: left; }
+html[dir="rtl"] .street-index-other { text-align: right; }
+.street-index-desc {
+  flex: 1;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.street-index-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 6px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.street-index-go .icon {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--dur-base) var(--ease-out-expo);
+}
+.street-index-card:hover .street-index-go .icon {
+  transform: translateX(3px);
+}
+[dir="rtl"] .street-index-go .icon {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .street-index-card:hover .street-index-go .icon {
+  transform: scaleX(-1) translateX(3px);
+}
+
+/* 404: a street with no such door */
 .error-page {
   min-height: 60vh;
   text-align: center;
 }
-
+.error-street {
+  display: block;
+  max-width: 720px;
+  margin: 0 auto 28px;
+  overflow: hidden;
+  border-radius: 28px;
+  aspect-ratio: 21 / 9;
+  box-shadow: 0 30px 60px -40px rgb(43 26 10 / 55%);
+}
+.error-street img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+  filter: saturate(0.85);
+}
 .error-page .page-lead {
   margin-inline: auto;
 }
-
 .error-code {
-  font-size: 4rem;
+  font-size: 0.875rem;
+  font-weight: 750;
+  letter-spacing: 0.2em;
   color: var(--color-brand);
-  letter-spacing: -0.08em;
+}
+.error-page h1 {
+  margin: 8px auto 0;
+  max-width: 18ch;
+}
+
+@media (min-width: 1001px) {
+  .street-index > li:nth-child(n + 4) .street-index-facade {
+    aspect-ratio: 2.4 / 1;
+  }
+}
+@media (max-width: 1000px) {
+  .street-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .street-index > li,
+  .street-index > li:nth-child(4),
+  .street-index > li:nth-child(5) {
+    grid-column: auto;
+  }
+  .street-index > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 600px) {
+  .street-index {
+    grid-template-columns: 1fr;
+  }
+  .faq-list summary {
+    padding-inline: 18px;
+  }
+  .faq-list details p {
+    padding-inline: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .street-index-card:hover,
+  .street-index-card:hover .street-index-facade img {
+    transform: none;
+  }
 }

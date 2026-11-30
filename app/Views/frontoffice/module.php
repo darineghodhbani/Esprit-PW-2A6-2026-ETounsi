@@ -32,7 +32,7 @@ $autreLangue = et_lang() === 'fr' ? 'ar' : 'fr';
                     <a class="glass-pill" data-glass href="index.php?page=home#stop-<?= e($module['id']) ?>">
                         <?= et_icon('arrow-left') ?><span><?= e(t('scene.return')) ?></span>
                     </a>
-                    <a class="breadcrumb breadcrumb-scene" href="index.php?page=administrations">
+                    <a class="breadcrumb breadcrumb-scene" href="index.php?page=home#administrations">
                         <?= et_icon('arrow-left') . e(t('nav.services')) ?>
                     </a>
                 </div>
@@ -106,7 +106,7 @@ $autreLangue = et_lang() === 'fr' ? 'ar' : 'fr';
             <?php endif; ?>
 
             <div class="module-bottom">
-                <a class="text-link" href="index.php?page=administrations">
+                <a class="text-link" href="index.php?page=home#administrations">
                     <?= e(t('module.other')) . et_icon('arrow-up-right') ?>
                 </a>
                 <a class="text-link" href="index.php?page=login">

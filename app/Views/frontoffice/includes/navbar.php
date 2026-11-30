@@ -15,12 +15,11 @@ $autreLangue = et_lang() === 'fr' ? 'ar' : 'fr';
     </a>
 
     <nav class="main-nav" aria-label="<?= e(t('nav.primary')) ?>" id="main-nav" data-collapsed="true">
-        <a href="index.php?page=home"
+        <a href="index.php?page=home" data-nav-section="top"
            <?= $currentPage === 'home' ? 'aria-current="page"' : '' ?>><?= e(t('nav.home')) ?></a>
-        <a href="index.php?page=administrations"
+        <a href="index.php?page=home#administrations" data-nav-section="administrations"
            <?= $currentPage === 'administrations' ? 'aria-current="page"' : '' ?>><?= e(t('nav.services')) ?></a>
-        <a href="index.php?page=aide"
-           <?= $currentPage === 'aide' ? 'aria-current="page"' : '' ?>><?= e(t('nav.help')) ?></a>
+        <a href="index.php?page=home#aide" data-nav-section="aide"><?= e(t('nav.help')) ?></a>
     </nav>
 
     <div class="header-actions">

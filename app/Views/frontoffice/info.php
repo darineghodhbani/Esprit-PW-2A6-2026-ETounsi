@@ -32,7 +32,7 @@
                 <h1><?= e(t('info.project.title')) ?></h1>
                 <p class="page-lead"><?= e(t('info.project.text')) ?></p>
                 <p class="page-lead"><?= e(t('info.project.team')) ?></p>
-                <a class="button button-dark" href="index.php?page=administrations">
+                <a class="button button-dark" href="index.php?page=home#administrations">
                     <?= e(t('nav.services')) . et_icon('arrow-right') ?>
                 </a>
 
