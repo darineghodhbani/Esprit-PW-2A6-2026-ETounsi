@@ -7,7 +7,7 @@ Projet Technologies Web, classe 2A6, Esprit School of Engineering, année univer
 ## Features
 
 - Compte commun : inscription, connexion par mot de passe ou Google, profil, CRUD utilisateurs, activation/suspension et rôles citoyen/agent/administrateur.
-- CNAM : dossier assuré, bénéficiaires avec justificatifs, demandes de remboursement en brouillon ou déposées, suivi des décisions et versements. Les agents habilités valident les rattachements et traitent les demandes ; l’administrateur gère leurs habilitations.
+- CNAM : dossier assuré, bénéficiaires avec justificatifs, demandes de remboursement en brouillon ou déposées, suivi des décisions et versements. L’administrateur, dans l’espace agent « Suivi CNAM », valide les rattachements, prend en charge les demandes, décide (à compléter, acceptée, refusée) et enregistre les versements.
 - Poste : annuaire des bureaux, déclaration d’un envoi, référence unique, suivi et historique. Le citoyen saisit le nom et la date, choisit le bureau, puis peut modifier ces informations et supprimer ses propres déclarations en attente ; l’administrateur dispose du CRUD des bureaux et colis et gère leur traitement.
 - Cycle des colis : En attente → Accepté → En transit → Livré ; annulation avant départ selon les règles du module.
 - Finances : déclaration de propriétés, gestion des impôts, demande de paiement simulée, validation administrateur et reçus.
@@ -79,14 +79,24 @@ Les classes Transport et Municipalité reprennent les attributs des tables déj�
 
 ## Contributors
 
-| Membre | Module |
-|---|---|
-| Ranim Aissa | Transport |
-| Samar Debbichi | Municipalité |
-| Mariem Kaabi | CNAM |
-| Maryem Kochbati | Poste |
-| Darine Ghodbani | Recette des Finances |
-| Équipe | Compte citoyen et intégration |
+Chef de groupe : **Mariem Kaabi**. Chaque membre a sa branche à son nom (`mariem-kaabi`, `maryem-kochbati`, `ranim`, `darine`, `samar`) ; `integration` réunit les modules et `main` porte la version de référence.
+
+| Membre | Branche | Contribution |
+|---|---|---|
+| **Mariem Kaabi** (chef de groupe) | `mariem-kaabi` | Design de la template entière (Front Office et Back Office) et tout le Front Office ; module CNAM complet ; connexion Google ; intégration finale des branches |
+| Maryem Kochbati | `maryem-kochbati` | Poste (bureaux, colis, acceptation et suivi des étapes) et gestion sécurisée des utilisateurs |
+| Ranim Aissa | `ranim` | Transport (lignes, stations, horaires) |
+| Darine Ghodbani | `darine` | Recette des Finances (propriétés, impôts, reçus), intégration des modules, contrôle d’accès par rôle et validations |
+| Samar Debbichi | `samar` | Municipalité (services, demandes, rendez-vous, documents) |
+
+### Détail des contributions de Mariem Kaabi
+
+- **Design de la template** : identité visuelle complète, partagée par tous les modules — typographie, palette de Tunis, Liquid Glass façon Apple (blocs, boutons, connexion), Back Office relié au même design (barre latérale flottante, boutons capsules).
+- **Front Office** : rue animée en 3 calques avec façades et intérieurs, entrée glissée dans chaque administration avec transition de vue, accueil en page unique (administrations et aide), ciel prolongé, hotspots animés, lumière animée WebGL, défilement fluide Lenis et optimisation des performances.
+- **Module CNAM** : dossier assuré, bénéficiaires avec justificatifs, demandes de remboursement (brouillon, dépôt, à compléter), décisions et versements ; espace agent « Suivi CNAM » (chiffres clés, parcours en 5 étapes, statuts) ; filtres des listes ; script de migration CNAM et données de démonstration (`scripts/seed-cnam-demo.php`).
+- **Connexion Google** (SSO OAuth) reliée au compte citoyen commun.
+- **Page Activité Poste** du Back Office et pages du Back Office harmonisées.
+- **Intégration** : fusion des branches de l’équipe dans `integration` et `main`, organisation des branches par membre.
 
 ## Academic Context
 
