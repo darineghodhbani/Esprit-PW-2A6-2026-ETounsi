@@ -12,7 +12,21 @@ final class GoogleSignIn {
     }
     public static function configuration(): array {
         $file = dirname(__DIR__) . '/google.local.php';
-        return is_file($file) ? require $file : [];
+        $c = is_file($file) ? require $file : [];
+        if (!is_array($c)) return [];
+        // 'auto' (ou vide) : l’adresse de retour suit la machine qui sert le site,
+        // pour que chaque membre de l’équipe utilise le même fichier sans le modifier.
+        if (($c['redirect_uri'] ?? 'auto') === 'auto' || ($c['redirect_uri'] ?? '') === '') $c['redirect_uri'] = self::adresseDeRetour();
+        return $c;
+    }
+    public static function adresseDeRetour(): string {
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+        if ($host === '' || !preg_match('/^[a-z0-9.-]+(:\d{1,5})?$/i', $host)) return '';
+        $https = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+            || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+            || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
+        $dossier = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php'))), '/');
+        return ($https ? 'https' : 'http') . '://' . strtolower($host) . $dossier . '/index.php?page=google-callback';
     }
     public static function configured(): bool {
         $c = self::configuration();

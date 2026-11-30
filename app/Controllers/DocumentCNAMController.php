@@ -96,6 +96,8 @@ final class DocumentCNAMController extends CnamController {
         if ($user['role']!=='citoyen') $this->utilisateurCNAM();
         if (!preg_match('/^[a-f0-9]{32}\.(pdf|png|jpg)$/D',$doc['fichier'])) { http_response_code(404); exit('Document introuvable.'); }
         $path=DocumentCNAMController::directory().'/'.$doc['fichier'];
+        // justificatifs de démonstration livrés avec database/etounsi-complet.sql (dossier interdit au web)
+        if (!is_file($path)) $path=dirname(__DIR__,2).'/database/demo-cnam/'.$doc['fichier'];
         if (!is_file($path) || !is_readable($path)) { http_response_code(404); exit('Document introuvable.'); }
         header('Content-Type: '.$doc['mime']); header('Content-Length: '.filesize($path));
         header('Content-Disposition: attachment; filename="justificatif-'.$id.'.'.pathinfo($path,PATHINFO_EXTENSION).'"');
