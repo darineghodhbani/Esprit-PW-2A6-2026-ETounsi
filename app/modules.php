@@ -110,9 +110,20 @@ return [
         'hotspot'      => ['u' => 0.703, 'v' => 0.589],
         'threshold'    => ['u' => 0.702, 'v' => 0.6],
         'approachScale' => 10,
-        'services'     => ['service.municipalite.services', 'service.municipalite.suivi'],
-        'route'        => 'services',
-        'ready'        => false,
+        'services'     => [
+            'service.municipalite.services',
+            'service.municipalite.suivi',
+            'service.municipalite.appointments',
+            'service.municipalite.documents',
+        ],
+        'pages'        => [
+            'municipalite-services',
+            'municipalite-suivi',
+            'municipalite-rendez-vous',
+            'municipalite-documents',
+        ],
+        'route'        => 'municipalite-services',
+        'ready'        => true,
         // Présentation uniquement (rue animée, façade HD, porte)
         'stop'         => ['u' => 0.703, 'v' => 0.54, 'scale' => 2.9],
         'facade'       => 'assets/frontoffice/img/facades/municipalite',
