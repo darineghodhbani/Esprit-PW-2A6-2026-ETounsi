@@ -55,7 +55,7 @@
       <div class="col-12 col-md-6">
         <label for="valeur" class="form-label-custom">Valeur (DT)</label>
         <input type="text" class="form-control-custom" id="valeur" name="valeur"
-               value="<?php echo e($old['valeur']); ?>" placeholder="250000" data-validate="required|number">
+               value="<?php echo e($old['valeur']); ?>" placeholder="250000" data-validate="required|number|positive">
         <?php if (isset($erreurs['valeur'])): ?>
           <div class="invalid-feedback d-block server-error"><?php echo $erreurs['valeur']; ?></div>
         <?php endif; ?>

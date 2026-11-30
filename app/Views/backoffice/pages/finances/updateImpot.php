@@ -33,7 +33,7 @@
       <div class="col-12 col-md-6">
         <label for="annee" class="form-label-custom">Année</label>
         <input type="text" class="form-control-custom" id="annee" name="annee"
-               value="<?php echo e($old['annee']); ?>" placeholder="2026" data-validate="required|number|min:4|max:4">
+               value="<?php echo e($old['annee']); ?>" placeholder="2026" data-validate="required|number|year">
         <?php if (isset($erreurs['annee'])): ?>
           <div class="invalid-feedback d-block server-error"><?php echo $erreurs['annee']; ?></div>
         <?php endif; ?>
@@ -42,7 +42,7 @@
       <div class="col-12 col-md-6">
         <label for="montant" class="form-label-custom">Montant (DT)</label>
         <input type="text" class="form-control-custom" id="montant" name="montant"
-               value="<?php echo e($old['montant']); ?>" placeholder="340" data-validate="required|number">
+               value="<?php echo e($old['montant']); ?>" placeholder="340" data-validate="required|number|positive">
         <?php if (isset($erreurs['montant'])): ?>
           <div class="invalid-feedback d-block server-error"><?php echo $erreurs['montant']; ?></div>
         <?php endif; ?>

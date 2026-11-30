@@ -180,6 +180,8 @@ class ImpotController extends Controller {
 
         if ($d['date_limite'] === '') {
             $erreurs['date_limite'] = 'La date limite est obligatoire.';
+        } elseif (strtotime($d['date_limite']) === false) {
+            $erreurs['date_limite'] = "La date n'est pas valide.";
         }
 
         if (!isset(self::STATUTS[$d['statut']])) {
