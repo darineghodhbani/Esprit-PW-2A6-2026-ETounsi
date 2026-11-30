@@ -1,5 +1,9 @@
 <script src="assets/frontoffice/js/main.js"></script>
-<?php if (in_array($currentPage ?? '', ['home', 'administrations'], true)): ?>
+<script src="assets/frontoffice/lib/lenis/lenis.min.js"></script>
+<script src="assets/frontoffice/js/smooth.js"></script>
+<script src="assets/frontoffice/js/gradient.js" defer></script>
+<script src="assets/frontoffice/js/workspace.js" defer></script>
+<?php if (in_array($currentPage ?? '', ['home'], true)): ?>
 <script src="assets/frontoffice/lib/liquid-glass/container.js"></script>
 <script src="assets/frontoffice/lib/liquid-glass/button.js"></script>
 <script src="assets/frontoffice/js/glass.js"></script>

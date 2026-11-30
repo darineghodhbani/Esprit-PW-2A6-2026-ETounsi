@@ -9,9 +9,9 @@
         </div>
         <nav aria-label="<?= e(t('nav.footer')) ?>">
             <a href="index.php?page=projet"><?= e(t('footer.project')) ?></a>
-            <a href="index.php?page=aide"><?= e(t('nav.help')) ?></a>
+            <a href="index.php?page=home#aide"><?= e(t('nav.help')) ?></a>
             <a href="index.php?page=confidentialite"><?= e(t('footer.privacy')) ?></a>
-            <a href="index.php?page=administrations"><?= e(t('nav.services')) ?></a>
+            <a href="index.php?page=home#administrations"><?= e(t('nav.services')) ?></a>
         </nav>
     </div>
     <div class="footer-bottom">

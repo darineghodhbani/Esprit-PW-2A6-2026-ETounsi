@@ -10,6 +10,7 @@
   inset-block-start: 18px;
   inset-inline: 28px;
   z-index: var(--z-header);
+  margin-block-start: 0;
   height: 66px;
   width: auto;
   padding-block: 8px;
@@ -51,11 +52,6 @@
   object-fit: cover;
   z-index: -2;
   view-transition-name: interior;
-}
-::view-transition-old(interior),
-::view-transition-new(interior) {
-  animation-duration: 650ms;
-  animation-timing-function: var(--ease-out-expo);
 }
 
 /* Once you scroll past the scene the interior blurs behind the content. */
@@ -120,13 +116,32 @@
   padding: 30px 32px 28px;
   color: var(--color-ink);
   background: rgb(255 250 242 / 50%);
-  animation: welcome-rise 900ms var(--ease-out-expo) both 120ms;
+  view-transition-name: welcome;
+}
+/* direct visit: the room settles, then the panel arrives.
+   Through a View Transition the shared interior and panel do that job. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.vt-nav) .module-scene-bg {
+    animation: module-settle 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html:not(.vt-nav) .module-welcome {
+    animation: welcome-rise 760ms var(--ease-out-expo) 220ms both;
+  }
+  html:not(.vt-nav) .module-scene-nav {
+    animation: welcome-fade 600ms var(--ease-out-expo) 420ms both;
+  }
+}
+@keyframes module-settle {
+  from { opacity: 0.4; transform: scale(1.06); }
+}
+@keyframes welcome-fade {
+  from { opacity: 0; }
 }
 .liquid-on .module-welcome.has-liquid {
   background: rgb(255 250 242 / 30%);
 }
 @keyframes welcome-rise {
-  from { opacity: 0; transform: translate3d(0, 24px, 0); filter: blur(6px); }
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
 }
 .module-welcome-icon {
   display: grid;
@@ -308,8 +323,4 @@ html[dir="rtl"] .module-other { text-align: right; }
     gap: 16px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .module-welcome {
-    animation: none;
-  }
-}
+

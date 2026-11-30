@@ -13,7 +13,10 @@
                 <p class="eyebrow"><?php echo t('signup.eyebrow'); ?></p>
                 <h1><?php echo t('signup.title'); ?></h1>
                 <p><?php echo t('signup.text'); ?></p>
-                <img src="assets/frontoffice/img/street/street-desktop.webp" width="1678" height="937" alt="">
+                <picture>
+                    <source type="image/avif" srcset="assets/frontoffice/img/street/v2/street-still-1600.avif 1600w, assets/frontoffice/img/street/v2/street-still-2560.avif 2560w" sizes="(max-width: 900px) 100vw, 55vw">
+                    <img src="assets/frontoffice/img/street/v2/street-still-1600.webp" width="1600" height="893" alt="">
+                </picture>
             </div>
 
             <div class="login-panel">

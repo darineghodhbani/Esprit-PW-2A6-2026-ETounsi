@@ -23,6 +23,7 @@ return [
         'facade'       => 'assets/frontoffice/img/facades/cnam',
         'door'         => ['x0' => 0.4126, 'x1' => 0.5833, 'y0' => 0.548, 'y1' => 0.9164],
         'interiorHd'   => 'assets/frontoffice/img/interiors/v2/cnam',
+        'streetDoor'   => ['x0' => 0.1812, 'x1' => 0.2547, 'y0' => 0.6130, 'y1' => 0.8174],
     ],
     'transport' => [
         'id'           => 'transport',
@@ -46,6 +47,7 @@ return [
         'facade'       => 'assets/frontoffice/img/facades/transport',
         'door'         => ['x0' => 0.3765, 'x1' => 0.5733, 'y0' => 0.5776, 'y1' => 0.9434],
         'interiorHd'   => 'assets/frontoffice/img/interiors/v2/transport',
+        'streetDoor'   => ['x0' => 0.3371, 'x1' => 0.3855, 'y0' => 0.5619, 'y1' => 0.7173],
     ],
     'finances' => [
         'id'           => 'finances',
@@ -69,6 +71,7 @@ return [
         'facade'       => 'assets/frontoffice/img/facades/finances',
         'door'         => ['x0' => 0.4085, 'x1' => 0.5833, 'y0' => 0.5895, 'y1' => 0.8987],
         'interiorHd'   => 'assets/frontoffice/img/interiors/v2/finances',
+        'streetDoor'   => ['x0' => 0.4578, 'x1' => 0.4949, 'y0' => 0.5584, 'y1' => 0.6837],
     ],
     'poste' => [
         'id'           => 'poste',
@@ -92,6 +95,7 @@ return [
         'facade'       => 'assets/frontoffice/img/facades/poste',
         'door'         => ['x0' => 0.3932, 'x1' => 0.5867, 'y0' => 0.575, 'y1' => 0.9474],
         'interiorHd'   => 'assets/frontoffice/img/interiors/v2/poste',
+        'streetDoor'   => ['x0' => 0.6043, 'x1' => 0.6324, 'y0' => 0.5794, 'y1' => 0.6739],
     ],
     'municipalite' => [
         'id'           => 'municipalite',
@@ -114,5 +118,6 @@ return [
         'facade'       => 'assets/frontoffice/img/facades/municipalite',
         'door'         => ['x0' => 0.4208, 'x1' => 0.5792, 'y0' => 0.5967, 'y1' => 0.9316],
         'interiorHd'   => 'assets/frontoffice/img/interiors/v2/municipalite',
+        'streetDoor'   => ['x0' => 0.6877, 'x1' => 0.7184, 'y0' => 0.5507, 'y1' => 0.6435],
     ],
 ];

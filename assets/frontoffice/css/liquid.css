@@ -1,0 +1,648 @@
+/*
+ * Liquid Glass, everywhere — loaded last so it can take over the surfaces.
+ * One material in three weights (Apple: heavier for structure, lighter for
+ * what you touch) over a soft late-afternoon light that sits behind the whole
+ * site, so every pane has something to bend. Nothing here changes behaviour.
+ */
+:root {
+  --lg-blur: 26px;
+  --lg-sat: 185%;
+  --lg-rim: rgb(255 255 255 / 78%);
+  --lg-shine:
+    inset 0 1px 0 rgb(255 255 255 / 96%),
+    inset 0 -1px 0 rgb(255 255 255 / 32%),
+    inset 1px 0 0 rgb(255 255 255 / 30%),
+    inset -1px 0 0 rgb(255 255 255 / 22%);
+  --lg-drop: 0 1px 2px rgb(60 40 20 / 6%), 0 22px 48px -26px rgb(60 40 20 / 34%);
+  --lg-pane:
+    radial-gradient(140% 70% at 0% 0%, rgb(255 255 255 / 58%), rgb(255 255 255 / 0%) 52%),
+    linear-gradient(160deg, rgb(255 255 255 / 58%), rgb(255 253 248 / 32%) 48%, rgb(255 250 242 / 46%));
+  --lg-ink:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 26%), rgb(255 255 255 / 0%) 58%),
+    linear-gradient(180deg, rgb(38 58 84 / 86%), rgb(18 32 50 / 90%));
+  --lg-brand:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 30%), rgb(255 255 255 / 0%) 58%),
+    linear-gradient(180deg, rgb(220 48 72 / 90%), rgb(176 24 46 / 92%));
+  --lg-clear:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 70%), rgb(255 255 255 / 0%) 60%),
+    linear-gradient(180deg, rgb(255 255 255 / 52%), rgb(255 255 255 / 26%));
+  --lg-press: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* ---------- the light behind the glass ---------- */
+html {
+  background: #f5ecdf;
+}
+body,
+body.page-home {
+  background: transparent;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10vh -10vw;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42vw 38vh at 10% 8%, rgb(240 200 158 / 46%), transparent 70%),
+    radial-gradient(40vw 40vh at 94% 24%, rgb(168 196 222 / 40%), transparent 70%),
+    radial-gradient(46vw 44vh at 72% 92%, rgb(230 178 160 / 34%), transparent 70%),
+    radial-gradient(44vw 40vh at 18% 82%, rgb(196 210 172 / 34%), transparent 70%),
+    linear-gradient(180deg, #f8f0e5 0%, #f4eadc 50%, #f1e4d3 100%);
+}
+
+/* ---------- panes: cards, panels, lists ---------- */
+:root :is(
+  .street-index-card, .faq-list, .trust-section, .service-card,
+  .login-panel, .workspace-sidebar, .workspace-content > .surface,
+  .profile-edit, .filter-bar, .office-card, .empty-state, .alert,
+  .receipt, .tracking-result, .profile-card, .account-modules > *,
+  .error-page .surface, .upload-zone
+) {
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-pane);
+  box-shadow: var(--lg-shine), var(--lg-drop);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+}
+:root .trust-section {
+  border-radius: 32px;
+}
+:root .trust-intro {
+  border-bottom-color: rgb(120 96 70 / 16%);
+}
+:root .faq-list details + details {
+  border-top-color: rgb(120 96 70 / 14%);
+}
+:root .faq-list summary:hover {
+  background: rgb(255 255 255 / 34%);
+}
+/* cards lift as a whole: the surface brightens, the shadow deepens */
+:root :is(.street-index-card, .service-card, .office-card):hover {
+  border-color: rgb(255 255 255 / 92%);
+  background:
+    radial-gradient(140% 70% at 0% 0%, rgb(255 255 255 / 72%), rgb(255 255 255 / 0%) 52%),
+    linear-gradient(160deg, rgb(255 255 255 / 70%), rgb(255 253 248 / 44%) 48%, rgb(255 250 242 / 56%));
+  box-shadow: var(--lg-shine), 0 2px 4px rgb(60 40 20 / 6%), 0 34px 60px -30px rgb(60 40 20 / 42%);
+}
+:root .street-index-facade {
+  margin: 8px 8px 0;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 40%);
+}
+
+/* the header pill: thicker glass, it floats over everything */
+:root .site-header {
+  border: 1px solid rgb(255 255 255 / 80%);
+  background:
+    radial-gradient(120% 120% at 50% -40%, rgb(255 255 255 / 60%), rgb(255 255 255 / 0%) 60%),
+    rgb(255 249 239 / 46%);
+  box-shadow: var(--lg-shine), 0 1px 2px rgb(60 40 20 / 8%), 0 20px 44px -24px rgb(60 40 20 / 40%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+}
+
+/* ---------- buttons: one capsule, three tints ---------- */
+:root :is(.button, .glass-pill, .icon-button, .language-switch, .stop-enter) {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 72%);
+  background: var(--lg-clear);
+  color: var(--color-ink);
+  box-shadow: var(--lg-shine), 0 1px 2px rgb(60 40 20 / 8%), 0 10px 24px -14px rgb(60 40 20 / 36%);
+  -webkit-backdrop-filter: blur(18px) saturate(var(--lg-sat));
+  backdrop-filter: blur(18px) saturate(var(--lg-sat));
+  transition:
+    transform 260ms var(--lg-press),
+    box-shadow 260ms var(--lg-press),
+    background-color 200ms ease,
+    filter 200ms ease;
+}
+:root :is(.button-dark, .glass-pill--solid, .stop-enter, .account-button) {
+  border-color: rgb(255 255 255 / 26%);
+  background: var(--lg-ink);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 34%),
+    inset 0 -1px 0 rgb(255 255 255 / 10%),
+    0 1px 2px rgb(12 22 36 / 20%),
+    0 12px 26px -12px rgb(12 22 36 / 55%);
+}
+:root .button-brand {
+  border-color: rgb(255 255 255 / 30%);
+  background: var(--lg-brand);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 40%),
+    inset 0 -1px 0 rgb(255 255 255 / 12%),
+    0 1px 2px rgb(120 16 32 / 20%),
+    0 12px 26px -12px rgb(150 20 40 / 60%);
+}
+:root :is(.button, .glass-pill, .icon-button, .language-switch):hover {
+  filter: brightness(1.04) saturate(1.05);
+  transform: translateY(-1px);
+}
+:root :is(.button, .glass-pill, .icon-button, .language-switch, .stop-enter):active {
+  transform: scale(0.97);
+  filter: brightness(0.98);
+  transition-duration: 90ms;
+}
+:root :is(.button, .glass-pill, .icon-button, .language-switch):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+/* WebGL glass mounted on a pill: the canvas carries the material */
+.liquid-on .has-liquid:is(.glass-pill, .glass-panel) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------- fields: recessed glass ---------- */
+:root :is(.field input, .field select, .field textarea,
+  .workspace-content :where(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]), select, textarea)) {
+  border: 1px solid rgb(255 255 255 / 80%);
+  background: rgb(255 255 255 / 52%);
+  box-shadow: inset 0 1px 3px rgb(60 40 20 / 10%), inset 0 0 0 1px rgb(120 96 70 / 10%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+:root :is(.field input, .field select, .field textarea):focus-visible {
+  background: rgb(255 255 255 / 78%);
+  box-shadow: inset 0 1px 3px rgb(60 40 20 / 8%), 0 0 0 4px rgb(201 32 57 / 16%);
+}
+:root .field [aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+/* ---------- login ---------- */
+:root .login-panel {
+  border-radius: 32px;
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(190%);
+}
+:root .login-story {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 40px 80px -48px rgb(43 26 10 / 60%);
+}
+
+/* ---------- accessibility ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root :is(.street-index-card, .faq-list, .trust-section, .service-card, .login-panel,
+    .workspace-sidebar, .workspace-content > .surface, .profile-edit, .filter-bar, .office-card,
+    .empty-state, .alert, .receipt, .tracking-result, .profile-card, .site-header,
+    .button, .glass-pill, .icon-button, .language-switch) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root :is(.street-index-card, .faq-list, .trust-section, .service-card, .login-panel,
+    .workspace-sidebar, .workspace-content > .surface, .profile-edit, .filter-bar, .office-card,
+    .empty-state, .receipt, .tracking-result, .profile-card, .site-header) {
+    background: #fffaf3;
+  }
+}
+@media (prefers-contrast: more) {
+  :root :is(.street-index-card, .faq-list, .trust-section, .service-card, .login-panel, .button, .glass-pill) {
+    border-color: rgb(23 40 61 / 45%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root :is(.button, .glass-pill, .icon-button, .language-switch):hover {
+    transform: none;
+  }
+}
+
+/* vibrancy: over the moving street the header keeps its words readable */
+.liquid-on .page-home .site-header.has-liquid {
+  background:
+    radial-gradient(120% 120% at 50% -40%, rgb(255 255 255 / 50%), rgb(255 255 255 / 0%) 60%),
+    rgb(255 249 239 / 60%);
+}
+:root .main-nav a {
+  color: var(--color-ink);
+  font-weight: 650;
+}
+:root .main-nav a[aria-current="page"] {
+  color: var(--color-brand-strong); /* 4.5:1 on the header glass */
+}
+
+/* login & signup on wide screens: the counter floats on the street as a pane of glass */
+@media (min-width: 901px) {
+  :root .login-section {
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 0.86fr);
+    gap: 0;
+  }
+  :root .login-story {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 640px;
+    padding-inline-end: calc(min(46%, 560px) + 48px);
+  }
+  :root .login-story::after {
+    background:
+      linear-gradient(180deg, rgb(255 236 214 / 14%) 0%, transparent 30%),
+      radial-gradient(90% 80% at 0% 100%, rgb(20 13 7 / 82%) 0%, rgb(20 13 7 / 40%) 50%, transparent 80%);
+  }
+  :root .login-panel {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 1;
+    margin: 28px;
+    align-self: center;
+    border-color: rgb(255 255 255 / 70%);
+    background:
+      radial-gradient(140% 60% at 0% 0%, rgb(255 255 255 / 60%), rgb(255 255 255 / 0%) 55%),
+      linear-gradient(160deg, rgb(255 252 246 / 74%), rgb(255 248 238 / 58%));
+    box-shadow: var(--lg-shine), 0 2px 6px rgb(20 13 7 / 14%), 0 40px 80px -30px rgb(20 13 7 / 55%);
+  }
+}
+
+/* The header's blur lives on a layer behind its content: with the blur on the
+   header itself, Chrome can drop the header's text when the page behind it
+   carries a view-transition name (seen on the profile page). */
+:root .site-header {
+  isolation: isolate;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root .site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+}
+.liquid-on .site-header.has-liquid::before {
+  content: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root .site-header::before {
+    content: none;
+  }
+}
+
+/* moving light behind the glass (js/gradient.js); the CSS light above is its poster */
+.ambient-gradient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.ambient-gradient.is-ready {
+  opacity: 1;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ambient-gradient { display: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Performance: live blur only where it carries the material          */
+/* Every backdrop-filter re-blurs what is behind it on every frame the */
+/* background moves (the gradient, the street, a scroll). Dozens of    */
+/* them were the jank. Big floating chrome keeps the real blur; cards, */
+/* buttons and fields become tinted glass: translucent fill, rim light */
+/* and shine, which reads the same and costs nothing to composite.     */
+/* ------------------------------------------------------------------ */
+:root :is(
+  .street-index-card, .faq-list, .trust-section, .service-card,
+  .workspace-content > .surface, .profile-edit, .filter-bar, .office-card,
+  .empty-state, .alert, .receipt, .tracking-result, .profile-card,
+  .account-modules > *, .error-page .surface, .upload-zone,
+  .button, .glass-pill, .icon-button, .language-switch, .stop-enter,
+  .field input, .field select, .field textarea,
+  .workspace-content :where(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]), select, textarea)
+) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root :is(.street-index-card, .faq-list, .trust-section, .service-card,
+  .workspace-content > .surface, .profile-edit, .filter-bar, .office-card,
+  .empty-state, .receipt, .tracking-result, .profile-card, .account-modules > *) {
+  background:
+    radial-gradient(140% 70% at 0% 0%, rgb(255 255 255 / 62%), rgb(255 255 255 / 0%) 52%),
+    linear-gradient(160deg, rgb(255 253 248 / 72%), rgb(255 251 244 / 52%) 48%, rgb(255 249 240 / 62%));
+}
+:root :is(.button, .icon-button, .language-switch):not(.button-dark, .button-brand, .account-button),
+:root .glass-pill:not(.glass-pill--solid) {
+  background:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 85%), rgb(255 255 255 / 0%) 60%),
+    linear-gradient(180deg, rgb(255 255 255 / 70%), rgb(255 251 245 / 48%));
+}
+/* over the photographs (street, interiors) the pills keep a real blur: few of them, and it is what makes them glass */
+.page-home .portal :is(.glass-pill, .glass-panel),
+.module-scene :is(.glass-pill, .glass-panel) {
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+}
+/* hover lift: transform only, no filter repaint */
+:root :is(.button, .glass-pill, .icon-button, .language-switch):hover {
+  filter: none;
+}
+:root :is(.button, .glass-pill, .icon-button, .language-switch, .stop-enter) {
+  transition: transform 260ms var(--lg-press), box-shadow 260ms var(--lg-press), background-color 200ms ease;
+}
+
+/* ------------------------------------------------------------------ */
+/* Same hand as the back office: floating glass sidebar, capsule links, */
+/* the current page as a red glass pill.                               */
+/* ------------------------------------------------------------------ */
+:root .workspace-sidebar {
+  border-radius: 28px;
+  padding: 18px 12px 12px;
+  background:
+    radial-gradient(160% 50% at 0% 0%, rgb(255 255 255 / 64%), rgb(255 255 255 / 0%) 55%),
+    linear-gradient(180deg, rgb(255 251 245 / 66%), rgb(255 248 238 / 50%));
+  box-shadow: var(--lg-shine), 0 2px 6px rgb(60 40 20 / 8%), 0 30px 60px -30px rgb(60 40 20 / 40%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+}
+:root .workspace-sidebar nav a {
+  border-radius: 999px;
+  padding-inline: 8px 14px;
+  transition: background-color 200ms ease, color 200ms ease, transform 260ms var(--lg-press);
+}
+:root .workspace-sidebar nav a:hover {
+  background: rgb(255 255 255 / 56%);
+}
+:root .workspace-sidebar nav a:active {
+  transform: scale(0.97);
+}
+:root .workspace-sidebar nav a[aria-current="page"] {
+  color: #fff;
+  background:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 30%), rgb(255 255 255 / 0%) 58%),
+    linear-gradient(180deg, rgb(220 48 72 / 92%), rgb(176 24 46 / 94%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 10px 22px -12px rgb(150 20 40 / 70%);
+}
+:root .workspace-sidebar :is(.guichet-no, .workspace-module-icon) {
+  border-radius: 999px;
+}
+:root .workspace-sidebar nav a[aria-current="page"] .guichet-no {
+  border-color: rgb(255 255 255 / 40%);
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+}
+:root .workspace-sidebar nav a .guichet-no {
+  border-color: rgb(255 255 255 / 80%);
+  background: rgb(255 255 255 / 60%);
+}
+@media (max-width: 1000px) {
+  :root .workspace-sidebar nav a[aria-current="page"] {
+    color: #fff;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Every guichet panel is glass (CNAM, Poste, Transport alike)         */
+/* tinted glass, no live blur: same rules as the other cards           */
+/* ------------------------------------------------------------------ */
+:root .workspace-content :is(.content-panel, .table-scroll) {
+  border: 1px solid var(--lg-rim);
+  background:
+    radial-gradient(140% 70% at 0% 0%, rgb(255 255 255 / 62%), rgb(255 255 255 / 0%) 52%),
+    linear-gradient(160deg, rgb(255 253 248 / 72%), rgb(255 251 244 / 52%) 48%, rgb(255 249 240 / 62%));
+  box-shadow: var(--lg-shine), var(--lg-drop);
+}
+:root .workspace-content .content-panel + .content-panel { margin-block-start: 24px; }
+@media (prefers-reduced-transparency: reduce) {
+  :root .workspace-content :is(.content-panel, .table-scroll) { background: #fffaf3; }
+}
+
+/* CNAM — the citizen's summary on top of "Mon dossier" */
+.cnam-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 980px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.cnam-summary a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  height: 100%;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--lg-rim);
+  border-radius: 22px;
+  color: var(--color-ink, #17283d);
+  text-decoration: none;
+  background:
+    radial-gradient(140% 70% at 0% 0%, rgb(255 255 255 / 66%), rgb(255 255 255 / 0%) 52%),
+    linear-gradient(160deg, rgb(255 253 248 / 74%), rgb(255 251 244 / 54%) 48%, rgb(255 249 240 / 64%));
+  box-shadow: var(--lg-shine), var(--lg-drop);
+  transition: transform 180ms var(--lg-press), box-shadow 180ms ease;
+}
+.cnam-summary a:hover { transform: translateY(-2px); }
+.cnam-summary a:active { transform: scale(0.98); }
+.cnam-summary-icon {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  color: #fff;
+  background: var(--lg-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 8px 18px -10px rgb(18 32 50 / 60%);
+}
+.cnam-summary-icon .icon { width: 20px; height: 20px; }
+.cnam-summary strong { font-size: 1.6rem; line-height: 1.05; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.cnam-summary span:last-child { font-size: 0.82rem; font-weight: 600; color: var(--color-muted, #526071); }
+.cnam-summary small { font-weight: 600; }
+.cnam-summary .is-alert .cnam-summary-icon { background: var(--lg-brand); box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%), 0 8px 18px -10px rgb(150 20 40 / 60%); }
+@media (max-width: 900px) { .cnam-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.cnam-attention {
+  max-width: 980px;
+  margin: 0 0 24px;
+  padding: 20px 22px;
+  border: 1px solid rgb(196 127 18 / 38%);
+  border-radius: 22px;
+  background:
+    radial-gradient(140% 80% at 0% 0%, rgb(255 244 222 / 80%), rgb(255 255 255 / 0%) 60%),
+    linear-gradient(160deg, rgb(255 251 240 / 82%), rgb(255 246 230 / 64%));
+  box-shadow: var(--lg-shine), var(--lg-drop);
+}
+.cnam-attention h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 1.05rem; }
+.cnam-attention h2::before {
+  content: "!";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  background: linear-gradient(180deg, #d99a2b, #b8730d);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%);
+}
+.cnam-attention > p { margin: 0 0 12px; color: var(--color-muted, #526071); font-size: 0.92rem; }
+.cnam-attention ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.cnam-attention li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 60%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 80%);
+  font-weight: 650;
+}
+.cnam-attention li small { display: block; font-weight: 500; color: #8a5a10; }
+
+/* five-step track under each status badge */
+.cnam-track { display: flex; gap: 3px; width: 92px; margin: 8px 0 0; padding: 0; list-style: none; }
+.cnam-track li { flex: 1 1 0; height: 4px; border-radius: 999px; background: rgb(120 96 70 / 16%); }
+.cnam-track li.is-done { background: rgb(201 32 57 / 60%); }
+.cnam-track li.is-now { background: var(--color-brand, #c92039); }
+.cnam-motif { margin: 6px 0 0; font-size: 0.8rem; color: var(--color-muted, #526071); max-width: 28ch; }
+.status-badge[data-statut="EN_ETUDE"] { --tone: #7a5bb0; }
+
+/* ------------------------------------------------------------------ */
+/* Module page: the services sheet is a pane of glass over its own      */
+/* moving light (js/gradient.js mounts a local canvas, tinted with the  */
+/* administration's colour). Cards are tinted glass tiles.              */
+/* ------------------------------------------------------------------ */
+.page-module .module-page {
+  isolation: isolate;
+  overflow: hidden;
+  margin-block-end: clamp(32px, 6vh, 64px);
+  padding: clamp(28px, 4vw, 56px);
+  border: 1px solid rgb(255 255 255 / 80%);
+  border-radius: 36px;
+  background: rgb(250 246 239 / 62%);
+  box-shadow:
+    var(--lg-shine),
+    0 2px 4px rgb(60 40 20 / 6%),
+    0 50px 90px -50px rgb(43 26 10 / 55%);
+}
+/* the wash between the light and the content: keeps text crisp */
+.page-module .module-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgb(255 255 255 / 44%), rgb(255 255 255 / 0%) 55%),
+    linear-gradient(180deg, rgb(255 252 246 / 26%), rgb(255 250 243 / 8%) 45%, rgb(255 250 243 / 34%));
+}
+.ambient-gradient--local {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+}
+.page-module .module-page > h2 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.page-module .planned-services {
+  gap: 18px;
+  margin-block: 26px 40px;
+}
+.page-module .planned-services article {
+  position: relative;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  border: 1px solid rgb(255 255 255 / 82%);
+  border-radius: 24px;
+  background:
+    radial-gradient(140% 80% at 0% 0%, rgb(255 255 255 / 80%), rgb(255 255 255 / 0%) 55%),
+    linear-gradient(160deg, rgb(255 255 255 / 70%), rgb(255 252 247 / 46%));
+  box-shadow: var(--lg-shine), 0 1px 2px rgb(60 40 20 / 5%), 0 22px 44px -30px rgb(43 26 10 / 40%);
+}
+.page-module .planned-services h3 {
+  margin-block-end: 10px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.page-module .step-number {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  color: #fff;
+  background:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 34%), rgb(255 255 255 / 0%) 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--module-accent) 82%, #fff), var(--module-accent));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 10px 20px -12px color-mix(in srgb, var(--module-accent) 80%, #000);
+}
+.page-module .card-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 90%), 0 6px 14px -8px rgb(43 26 10 / 30%);
+  transition: transform 260ms var(--lg-press);
+}
+.page-module .card-arrow .icon { color: var(--module-accent); }
+.page-module .service-link article {
+  transition: transform 260ms var(--lg-press), box-shadow 260ms ease;
+}
+.page-module .service-link:hover article,
+.page-module .service-link:focus-visible article {
+  border-color: rgb(255 255 255 / 95%);
+  transform: translateY(-3px);
+  box-shadow: var(--lg-shine), 0 2px 4px rgb(60 40 20 / 6%), 0 34px 60px -32px rgb(43 26 10 / 46%);
+}
+.page-module .service-link:hover .card-arrow { transform: translate(2px, -2px); }
+.page-module .service-link:active article { transform: scale(0.985); transition-duration: 120ms; }
+[dir="rtl"] .page-module .service-link:hover .card-arrow { transform: translate(-2px, -2px) scaleX(-1); }
+.page-module .module-bottom {
+  border-top-color: rgb(120 96 70 / 16%);
+}
+@media (max-width: 700px) {
+  .page-module .module-page { padding: 24px 18px; border-radius: 28px; }
+  .page-module .planned-services article { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-module .service-link article, .page-module .card-arrow { transition: none; }
+  .page-module .service-link:hover article { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .page-module .module-page { background: #fbf7f0; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Street index: bigger photographs, a thinner glass frame             */
+/* ------------------------------------------------------------------ */
+:root .street-index-facade {
+  margin: 5px 5px 0;
+  border-radius: 20px;
+}
+.street-index-facade { aspect-ratio: 4 / 3; }
+@media (min-width: 1001px) {
+  .street-index li:nth-child(n + 4) .street-index-facade { aspect-ratio: 2 / 1; }
+}
+
+/* profile: the edit form breathes away from the cards above it */
+.workspace-content .profile-edit { margin-block-start: 44px; }
+@media (max-width: 560px) {
+  .cnam-summary { gap: 10px; }
+  .cnam-summary a { grid-template-columns: 1fr; grid-template-rows: auto; row-gap: 6px; padding: 14px; }
+  .cnam-summary-icon { grid-row: auto; width: 36px; height: 36px; border-radius: 12px; margin-bottom: 4px; }
+  .cnam-summary strong { font-size: 1.35rem; }
+}
+
+/* index numbers stay readable on the glass whatever the administration's colour */
+.street-index-no { color: color-mix(in srgb, var(--module-accent) 72%, #17283d); }

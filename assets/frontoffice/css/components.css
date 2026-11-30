@@ -13,7 +13,9 @@
   transition:
     background 0.15s,
     color 0.15s,
-    box-shadow 0.15s;
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.12s;
 }
 
 .button .icon {
@@ -30,6 +32,7 @@
 .button-brand {
   background: var(--color-brand);
   color: white;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 8px 18px -12px rgb(168 23 44 / 80%);
 }
 
 .button-brand:hover {
@@ -39,10 +42,28 @@
 .button-dark {
   background: var(--color-text);
   color: white;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 8px 18px -12px rgb(23 40 61 / 70%);
 }
 
 .button-dark:hover {
   background: #28425d;
+}
+
+/* light glass button: the secondary action everywhere in the workspace */
+.button-light {
+  border-color: #d9cfc2;
+  background: linear-gradient(180deg, #fffefb, #f8f3ec);
+  color: var(--color-text);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 95%), 0 1px 2px rgb(43 26 10 / 8%);
+}
+
+.button-light:hover {
+  border-color: #c3b6a5;
+  background: linear-gradient(180deg, #fff, #f3ece2);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .button-white {
@@ -186,18 +207,20 @@
 .field label,
 .field-label {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .field input,
 .field select,
 .field textarea {
-  background: white;
+  background: #fffdf9;
   color: var(--color-text);
-  border: 1px solid #b6b0a9;
-  border-radius: var(--radius-field);
-  padding: 12px 14px;
-  min-height: 48px;
+  border: 1px solid #cfc4b6;
+  border-radius: 14px;
+  padding: 12px 16px;
+  min-height: 50px;
+  box-shadow: inset 0 1px 2px rgb(23 40 61 / 5%);
+  transition: border-color 0.15s, box-shadow 0.15s;
   max-width: 100%;
   width: 100%;
   font-size: 1rem;
@@ -250,9 +273,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 99px;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.4;
 }

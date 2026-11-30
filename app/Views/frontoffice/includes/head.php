@@ -9,15 +9,15 @@
       imagesrcset="assets/frontoffice/img/street/v2/street-back-2560.avif 2560w, assets/frontoffice/img/street/v2/street-back.avif 5120w"
       imagesizes="(max-width: 700px) 320vw, 290vw" fetchpriority="high">
 <?php endif; ?>
-<?php if (in_array($currentPage ?? '', ['home', 'administrations'], true)): ?>
-<style>@view-transition { navigation: auto; }</style>
-<?php endif; ?>
+<script src="assets/frontoffice/js/reveal.js"></script>
+<link rel="stylesheet" href="assets/frontoffice/lib/lenis/lenis.css">
 <link rel="stylesheet" href="assets/frontoffice/css/tokens.css">
 <link rel="stylesheet" href="assets/frontoffice/css/base.css">
 <link rel="stylesheet" href="assets/frontoffice/css/components.css">
 <link rel="stylesheet" href="assets/frontoffice/css/layouts.css">
 <link rel="stylesheet" href="assets/frontoffice/css/etounsi.css">
 <link rel="stylesheet" href="assets/frontoffice/css/glass.css">
+<link rel="stylesheet" href="assets/frontoffice/css/transitions.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/home.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/auth.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/module.css">
@@ -26,3 +26,4 @@
 
 <link rel="stylesheet" href="assets/frontoffice/css/pages/poste.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/transport.css">
+<link rel="stylesheet" href="assets/frontoffice/css/liquid.css">

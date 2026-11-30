@@ -4,19 +4,17 @@ require_once __DIR__ . '/Controller.php';
 
 class PagesController extends Controller {
 
+    // Les administrations et l’aide vivent maintenant sur l’accueil (une seule page).
     public function administrations(): void {
-        $modules = require __DIR__ . '/../modules.php';
-
-        $title = 'Les administrations — E-Tounsi';
-        $currentPage = 'administrations';
-        require __DIR__ . '/../Views/frontoffice/administrations.php';
+        header('Location: index.php?page=home#administrations');
+        exit;
     }
 
     public function module(): void {
         $modules = require __DIR__ . '/../modules.php';
         $id = $_GET['id'] ?? '';
         if (!isset($modules[$id])) {
-            header('Location: index.php?page=administrations');
+            header('Location: index.php?page=home#administrations');
             exit;
         }
         $module = $modules[$id];
@@ -35,7 +33,8 @@ class PagesController extends Controller {
     }
 
     public function aide(): void {
-        $this->info('aide', 'Besoin d\'aide ? — E-Tounsi');
+        header('Location: index.php?page=home#aide');
+        exit;
     }
 
     public function projet(): void {

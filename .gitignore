@@ -23,3 +23,6 @@ config.local.php
 google.local.php
 vendor/
 composer.phar
+
+# Captures de travail des outils de design (audit, revue de mouvement)
+.impeccable/

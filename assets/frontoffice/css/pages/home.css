@@ -37,6 +37,7 @@
   inset-block-start: 18px;
   inset-inline: 28px;
   z-index: var(--z-header);
+  margin-block-start: 0;
   height: 66px;
   width: auto;
   padding-block: 8px;
@@ -127,7 +128,8 @@
 }
 .door-glow.is-lit {
   opacity: 0.9;
-  animation: glow-breathe 4.8s ease-in-out infinite;
+  /* a few breaths when you arrive at a stop, then it holds: no endless loop */
+  animation: glow-breathe 4.8s ease-in-out 3;
 }
 @keyframes glow-breathe {
   50% { opacity: 0.6; }
@@ -156,7 +158,7 @@
     0 0 calc(26px / var(--cam-s)) calc(8px / var(--cam-s)) rgb(255 228 190 / 70%);
   opacity: 0.85;
   transition: opacity var(--dur-base) ease;
-  animation: ring-pulse 2.8s ease-in-out infinite;
+  animation: ring-pulse 2.8s ease-in-out 4;
 }
 .portal[data-stop]:not([data-stop=""]) .hotspot-ring {
   opacity: 0.3;
@@ -423,7 +425,8 @@ html[dir="rtl"] .stop-other {
   inset: 0;
   z-index: var(--z-scene);
   overflow: hidden;
-  background: var(--color-dusk);
+  /* transparent: the street stays visible until the facade takes over */
+  background: transparent;
 }
 .door-stage {
   position: absolute;
@@ -437,76 +440,28 @@ html[dir="rtl"] .stop-other {
   width: 100%;
   height: 100%;
 }
+.door-interior {
+  opacity: 0;
+}
 .door-interior img {
   object-fit: cover;
   will-change: transform;
 }
-.door-facade {
+/* light rising from the doorway: warm, soft, and it blurs the street behind it */
+.entry-veil {
+  --door-x: 50%;
+  --door-y: 60%;
   position: absolute;
-  will-change: transform, opacity, filter;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(circle at var(--door-x) var(--door-y), rgb(255 244 226 / 92%) 0, rgb(255 238 212 / 70%) 22%, rgb(245 236 223 / 45%) 60%, rgb(245 236 223 / 30%) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
 }
-.door-facade picture,
-.door-facade picture img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: none;
+.door-interior {
+  z-index: 1;
 }
-.door-leaves {
-  position: absolute;
-  perspective: 1600px;
-  perspective-origin: 50% 45%;
-}
-.door-leaf {
-  position: absolute;
-  top: 0;
-  width: 50%;
-  height: 100%;
-  max-width: none;
-  backface-visibility: hidden;
-  will-change: transform;
-}
-.door-leaf--l {
-  left: 0;
-  transform-origin: 0% 50%;
-}
-.door-leaf--r {
-  right: 0;
-  transform-origin: 100% 50%;
-}
-.door-welcome {
-  position: absolute;
-  inset-inline: 0;
-  bottom: clamp(32px, 9vh, 88px);
-  width: min(560px, calc(100% - 40px));
-  margin-inline: auto;
-  padding: 28px 32px 30px;
-  text-align: center;
-  background: rgb(255 250 242 / 44%);
-}
-.liquid-on .door-welcome.has-liquid {
-  background: rgb(255 250 242 / 26%);
-}
-.door-welcome h2 {
-  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-  color: var(--color-ink);
-  text-wrap: balance;
-}
-[dir="rtl"] .door-welcome h2 {
-  letter-spacing: 0;
-  line-height: 1.5;
-}
-.door-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 22px;
-}
-
 .scene-status {
   position: fixed;
   top: 24px;
@@ -536,14 +491,60 @@ html[dir="rtl"] .stop-other {
 /* ------------------------------------------------------------------ */
 /* Below the street                                                    */
 /* ------------------------------------------------------------------ */
-.services-section {
+/* the street melts into the page instead of ending on a hard edge */
+.street-end {
+  /* fades the street into cream, then lets the moving light take over */
+  --h: clamp(140px, 24vh, 260px);
   position: relative;
   z-index: 2;
-  padding-block: 96px 80px;
+  height: calc(var(--h) * 2);
+  margin-block: calc(-1 * var(--h)) calc(-1 * var(--h));
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgb(245 236 223 / 0%) 0%,
+    rgb(245 236 223 / 30%) 16%,
+    rgb(245 236 223 / 78%) 34%,
+    rgb(245 236 223 / 100%) 50%,
+    rgb(245 236 223 / 55%) 72%,
+    rgb(245 236 223 / 0%) 100%);
 }
-#services,
-#services-title {
-  scroll-margin-top: 110px;
+.home-section {
+  position: relative;
+  z-index: 2;
+  padding-block: 72px 40px;
+  scroll-margin-top: 104px;
+}
+.home-section + .home-section {
+  padding-block-start: 56px;
+}
+.home-section-head {
+  max-width: 760px;
+  margin-block-end: 36px;
+}
+.home-section-head h2 {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.home-section-head h2:focus {
+  outline: none;
+}
+.home-section-head .page-lead {
+  margin-block: 14px 0;
+}
+[dir="rtl"] .home-section-head h2 {
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.home-help .faq-list {
+  max-width: 860px;
+  margin-block: 0;
+}
+#administrations-title,
+#aide-title {
+  scroll-margin-top: 120px;
 }
 .section-heading {
   display: flex;
@@ -686,12 +687,8 @@ html[dir="rtl"] .stop-other {
   .street-rail a[aria-current="step"] .rail-label {
     display: none;
   }
-  .door-welcome {
-    padding: 22px 20px 24px;
-    bottom: calc(20px + env(safe-area-inset-bottom));
-  }
-  .services-section {
-    padding-block: 56px 48px;
+  .home-section {
+    padding-block: 48px 24px;
   }
   .section-heading {
     display: block;
@@ -732,6 +729,142 @@ html[dir="rtl"] .stop-other {
 @media (prefers-reduced-motion: reduce) {
   .door-glow.is-lit,
   .hotspot-ring {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Door entry: the street steps back while the camera goes in          */
+/* ------------------------------------------------------------------ */
+[data-portal]:is([data-scene-state="approaching"], [data-scene-state="threshold"], [data-scene-state="interior"], [data-scene-state="handoff"], [data-scene-state="returning"]) :is(.stop-card, .street-rail, .hotspot, .door-glow, .street-shade) {
+  opacity: 0 !important;
+  visibility: hidden;
+  transition: opacity 260ms var(--ease-in-out), visibility 0s linear 260ms;
+}
+/* the live status is for screen readers while the scene plays */
+[data-portal]:is([data-scene-state="approaching"], [data-scene-state="threshold"], [data-scene-state="interior"], [data-scene-state="handoff"]) .scene-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.scene-status:not(:empty) {
+  animation: status-in 280ms var(--ease-out-expo) both;
+}
+@keyframes status-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+/* help: the question on one side, the answers on the other */
+@media (min-width: 1000px) {
+  .home-help {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: start;
+  }
+  .home-help .home-section-head {
+    position: sticky;
+    top: 120px;
+    margin-block-end: 0;
+  }
+  .home-help .faq-list {
+    max-width: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The sky above the street (establishing shot)                        */
+/* The camera hangs the street lower on the first frame (portal.js     */
+/* view.lift); this band continues the painted sky upward, matched to  */
+/* the image's top row, so the title sits in open sky, not on façades. */
+/* ------------------------------------------------------------------ */
+.street {
+  background: #dcdcdf;
+}
+.street-sky {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - 1px);
+  height: 70%;
+  pointer-events: none;
+  /* the photograph's own top rows, stretched and mirrored upward: the
+     band continues the painted sky exactly, with no seam */
+  background:
+    linear-gradient(0deg, rgb(206 214 226 / 55%) 0%, rgb(206 214 226 / 0%) 65%),
+    url("../../img/street/v2/street-back-2560.webp") 0 0 / 100% 4200% no-repeat,
+    linear-gradient(90deg, #c4cbcd, #d8d7d6 28%, #ece0d9 57%, #f9e7d9);
+  transform: scaleY(-1);
+}
+
+.street-hero {
+  inset-block-start: clamp(104px, 13.5vh, 136px);
+  max-width: 880px;
+}
+.street-hero h1 {
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+}
+.street-hero p {
+  max-width: 52ch;
+  margin-top: 14px;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  line-height: 1.55;
+  color: rgb(23 40 61 / 78%);
+}
+.street-skip {
+  margin-top: 6px;
+}
+/* at the first frame the street is still: keep only the top light, no dark band */
+.portal:not(.is-walking) .street-shade {
+  opacity: 0.35;
+}
+@media (max-width: 700px) {
+  .street-hero {
+    inset-block-start: 90px;
+  }
+  .street-hero h1 {
+    font-size: clamp(1.75rem, 7.4vw, 2.2rem);
+  }
+  .street-hero p {
+    margin-top: 10px;
+    font-size: 0.9rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hotspots breathe forever: the street is alive                        */
+/* transform and opacity only — composited, no repaint                  */
+/* ------------------------------------------------------------------ */
+.hotspot-ring {
+  position: relative;
+  animation: ring-pulse 2.8s ease-in-out infinite;
+}
+.hotspot-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: calc(2px / var(--cam-s)) solid rgb(255 255 255 / 90%);
+  opacity: 0;
+  animation: ring-wave 2.8s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+@keyframes ring-wave {
+  0% { transform: scale(1); opacity: 0.75; }
+  70%, 100% { transform: scale(3.2); opacity: 0; }
+}
+.door-glow.is-lit {
+  animation: glow-breathe 4.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hotspot-ring,
+  .hotspot-ring::after,
+  .door-glow.is-lit {
     animation: none;
   }
 }

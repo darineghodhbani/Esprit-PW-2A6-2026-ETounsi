@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/icons.php';
 $intro = t('poste.suivi_introduction');
 require __DIR__ . '/page-heading.php';
 ?>
@@ -30,6 +31,22 @@ require __DIR__ . '/page-heading.php';
                         <h2 id="resultat"><bdi><?= e($colis['numero_suivi']) ?></bdi></h2>
                         <span class="status-badge" data-statut="<?= e($colis['statut']) ?>"><?= e(parcelStatus($colis['statut'])) ?></span>
                     </div>
+                    <?php
+                    // Présentation uniquement : position du colis dans son cycle de vie
+                    $etapes = ['En attente', 'Accepté', 'En transit', 'Livré'];
+                    $estAnnule = $colis['statut'] === 'Annulé';
+                    $etapeActuelle = array_search($colis['statut'], $etapes, true);
+                    ?>
+                    <ol class="parcel-steps<?= $estAnnule ? ' is-cancelled' : '' ?>" aria-label="<?= e(t('poste.statut')) ?>">
+                        <?php foreach ($etapes as $rang => $etape): ?>
+                            <?php $etat = $estAnnule || $etapeActuelle === false ? '' : ($rang < $etapeActuelle || ($rang === $etapeActuelle && $etape === 'Livré') ? 'is-done' : ($rang === $etapeActuelle ? 'is-current' : '')); ?>
+                            <li class="<?= $etat ?>" <?= $etat === 'is-current' ? 'aria-current="step"' : '' ?>>
+                                <span class="step-dot" aria-hidden="true"><?= et_icon('check') ?></span>
+                                <?= e(parcelStatus($etape)) ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                    <?php if ($estAnnule): ?><p class="parcel-cancelled"><?= e(parcelStatus('Annulé')) ?></p><?php endif; ?>
                     <dl>
                         <dt><?= e(t('poste.bureau_depart')) ?></dt>
                         <dd><bdi><?= e($colis['bureau']) ?> · <?= e($colis['ville']) ?></bdi></dd>

@@ -9,8 +9,13 @@
 
     <main id="main">
         <div class="workspace container">
+            <div class="workspace-band" aria-hidden="true"></div>
             <aside class="workspace-sidebar">
-                <p class="eyebrow"><?php echo t('account.title'); ?></p>
+                <a class="workspace-crumb" href="index.php?page=home"><?php echo et_icon('arrow-left'); ?> <?php echo e(t('scene.return')); ?></a>
+                <div class="workspace-module">
+                    <span class="workspace-module-icon"><?php echo et_icon('user'); ?></span>
+                    <p class="workspace-module-name"><?php echo t('account.title'); ?></p>
+                </div>
                 <div class="sidebar-person">
                     <?php echo et_icon('user'); ?>
                     <div>
@@ -36,7 +41,7 @@
             <div class="workspace-content">
                 <h1><?php echo t('account.welcome'); ?> <?php echo e($citoyen['prenom']); ?></h1>
 
-                <?php if ($citoyen['role'] === 'citoyen'): ?><p><a class="button button-outline" href="index.php?page=mon-dossier"><?= e(tr('Mon dossier CNAM', 'ملفي لدى الصندوق')) ?></a></p><?php endif; ?>
+                <?php if ($citoyen['role'] === 'citoyen'): ?><p class="profile-shortcut"><a class="button button-light" href="index.php?page=mon-dossier"><?= e(tr('Mon dossier CNAM', 'ملفي لدى الصندوق')) ?></a></p><?php endif; ?>
 
                 <div class="profile-card surface">
                     <h2><?php echo t('account.infos'); ?></h2>

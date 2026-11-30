@@ -15,36 +15,28 @@
                 <h1>Mes reçus</h1>
                 <p class="page-lead">Les impôts dont le paiement a été validé par l'administration.</p>
 
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>N° reçu</th>
-                                <th>Propriété</th>
-                                <th>Adresse</th>
-                                <th>Année</th>
-                                <th>Montant payé (DT)</th>
-                                <th>Statut</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (count($recus) == 0): ?>
-                                <tr><td colspan="6">Aucun impôt payé pour le moment.</td></tr>
-                            <?php endif; ?>
-
-                            <?php foreach ($recus as $r): ?>
-                                <tr>
-                                    <td>REC-<?php echo $r['id']; ?></td>
-                                    <td><?php echo e($r['reference']); ?></td>
-                                    <td><?php echo e($r['adresse']); ?></td>
-                                    <td><?php echo $r['annee']; ?></td>
-                                    <td><?php echo $r['montant']; ?></td>
-                                    <td><span class="badge badge-success">Payé</span></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
+                <?php if (count($recus) == 0): ?>
+                    <div class="content-panel">
+                        <p>Aucun impôt payé pour le moment.</p>
+                    </div>
+                <?php else: ?>
+                    <ul class="receipt-list">
+                        <?php foreach ($recus as $r): ?>
+                            <li class="receipt">
+                                <div class="receipt-top">
+                                    <span class="receipt-no">REC-<?php echo $r['id']; ?></span>
+                                    <span class="badge badge-success">Payé</span>
+                                </div>
+                                <h2><?php echo e($r['reference']); ?></h2>
+                                <p class="receipt-address"><?php echo e($r['adresse']); ?></p>
+                                <div class="receipt-bottom">
+                                    <span>Année <?php echo $r['annee']; ?></span>
+                                    <span class="receipt-amount"><?php echo $r['montant']; ?><small>DT</small></span>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </div>
         </div>
     </main>
