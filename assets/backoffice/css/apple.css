@@ -1,0 +1,457 @@
+/*
+ * Back office — the same material as the front office.
+ * Loaded after main.css: same type (Manrope), same ink and Tunis red, the same
+ * late-afternoon light behind everything, and Liquid Glass panes and capsule
+ * buttons. The red sidebar becomes a floating glass column; red stays as the
+ * accent that marks where you are. Markup and behaviour are unchanged.
+ */
+@font-face {
+  font-family: Manrope;
+  src: url("../../frontoffice/fonts/manrope-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url("../../frontoffice/fonts/manrope-latin-ext.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0100-02FF, U+1E00-1EFF, U+2000-206F;
+}
+
+:root {
+  --bs-body-bg: #f5ecdf;
+  --bs-body-font-family: Manrope, "Segoe UI", sans-serif;
+  --brand-forest-dark: #17283d;
+  --brand-forest-medium: #c92039;
+  --brand-forest-light: #a8172c;
+  --text-main: #17283d;
+  --text-muted-green: #526071;
+  --text-sidebar-muted: #6b7684;
+  --card-background: transparent;
+  --border-light: rgb(120 96 70 / 16%);
+  --radius-xxl: 28px;
+  --radius-xl: 22px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+
+  --lg-rim: rgb(255 255 255 / 78%);
+  --lg-shine:
+    inset 0 1px 0 rgb(255 255 255 / 96%),
+    inset 0 -1px 0 rgb(255 255 255 / 32%),
+    inset 1px 0 0 rgb(255 255 255 / 30%),
+    inset -1px 0 0 rgb(255 255 255 / 22%);
+  --lg-drop: 0 1px 2px rgb(60 40 20 / 6%), 0 22px 48px -26px rgb(60 40 20 / 34%);
+  --lg-pane:
+    radial-gradient(140% 70% at 0% 0%, rgb(255 255 255 / 58%), rgb(255 255 255 / 0%) 52%),
+    linear-gradient(160deg, rgb(255 255 255 / 60%), rgb(255 253 248 / 36%) 48%, rgb(255 250 242 / 48%));
+  --lg-clear:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 70%), rgb(255 255 255 / 0%) 60%),
+    linear-gradient(180deg, rgb(255 255 255 / 56%), rgb(255 255 255 / 28%));
+  --lg-ink:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 26%), rgb(255 255 255 / 0%) 58%),
+    linear-gradient(180deg, rgb(38 58 84 / 88%), rgb(18 32 50 / 92%));
+  --lg-brand:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 30%), rgb(255 255 255 / 0%) 58%),
+    linear-gradient(180deg, rgb(220 48 72 / 92%), rgb(176 24 46 / 94%));
+  --lg-blur: blur(26px) saturate(185%);
+  --lg-press: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --gutter: 16px;
+}
+
+html {
+  background: #f5ecdf;
+  scroll-behavior: auto; /* Lenis scrolls */
+}
+body {
+  background: transparent;
+  font-family: var(--bs-body-font-family);
+  color: var(--text-main);
+  letter-spacing: -0.005em;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10vh -10vw;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42vw 38vh at 10% 8%, rgb(240 200 158 / 46%), transparent 70%),
+    radial-gradient(40vw 40vh at 94% 24%, rgb(168 196 222 / 40%), transparent 70%),
+    radial-gradient(46vw 44vh at 72% 92%, rgb(230 178 160 / 34%), transparent 70%),
+    radial-gradient(44vw 40vh at 18% 82%, rgb(196 210 172 / 34%), transparent 70%),
+    linear-gradient(180deg, #f8f0e5 0%, #f4eadc 50%, #f1e4d3 100%);
+}
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .page-title {
+  color: var(--text-main);
+  letter-spacing: -0.03em;
+}
+
+/* ---------- sidebar: a floating glass column ---------- */
+.sidebar-wrapper {
+  top: var(--gutter);
+  left: var(--gutter);
+  height: calc(100vh - 2 * var(--gutter));
+  border: 1px solid var(--lg-rim);
+  border-radius: 28px;
+  background:
+    radial-gradient(160% 50% at 0% 0%, rgb(255 255 255 / 64%), rgb(255 255 255 / 0%) 55%),
+    linear-gradient(180deg, rgb(255 251 245 / 62%), rgb(255 248 238 / 46%));
+  box-shadow: var(--lg-shine), 0 2px 6px rgb(60 40 20 / 8%), 0 30px 60px -30px rgb(60 40 20 / 40%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  padding: 1.5rem 1rem;
+  transition: width 0.4s var(--lg-press), transform 0.4s var(--lg-press);
+}
+.sidebar-brand,
+.sidebar-brand:hover {
+  color: var(--text-main);
+  letter-spacing: -0.03em;
+}
+.sidebar-menu-title {
+  color: var(--text-sidebar-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+}
+.sidebar-menu-link {
+  color: #3a4757;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.26s var(--lg-press);
+}
+.sidebar-menu-link i {
+  color: #6b7684;
+  transition: color 0.2s ease;
+}
+.sidebar-menu-link:hover {
+  color: var(--text-main);
+  background-color: rgb(255 255 255 / 52%);
+}
+.sidebar-menu-link:hover i {
+  color: var(--brand-forest-medium);
+}
+.sidebar-menu-link:active {
+  transform: scale(0.97);
+}
+/* where you are: the Tunis red, as a glass capsule */
+.sidebar-menu-link.active,
+.sidebar-menu-link.active:hover {
+  color: #fff;
+  border-color: rgb(255 255 255 / 30%);
+  background: var(--lg-brand);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 10px 22px -12px rgb(150 20 40 / 70%);
+}
+.sidebar-menu-link.active i {
+  color: #fff;
+}
+.sidebar-menu-link.active::before,
+.sidebar-menu-link.active::after {
+  display: none;
+}
+.sidebar-wrapper ::-webkit-scrollbar-thumb {
+  background: rgb(120 96 70 / 24%);
+}
+
+/* ---------- content column and top bar ---------- */
+.main-wrapper {
+  margin-left: calc(var(--sidebar-width) + 2 * var(--gutter));
+  padding: var(--gutter) 2rem 2rem var(--gutter);
+}
+.navbar-custom {
+  top: var(--gutter);
+  margin: 0 0 1.75rem;
+  padding: 0.65rem 0.75rem 0.65rem 1rem;
+  border: 1px solid rgb(255 255 255 / 80%);
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 120% at 50% -40%, rgb(255 255 255 / 60%), rgb(255 255 255 / 0%) 60%),
+    rgb(255 249 239 / 54%);
+  box-shadow: var(--lg-shine), 0 1px 2px rgb(60 40 20 / 8%), 0 20px 44px -24px rgb(60 40 20 / 40%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+}
+@media (max-width: 1199.98px) {
+  .sidebar-wrapper {
+    top: var(--gutter);
+    left: var(--gutter);
+  }
+  .main-wrapper {
+    margin-left: 0;
+    padding: var(--gutter);
+  }
+}
+
+/* ---------- panes ---------- */
+.card,
+.card-stat,
+.table-card-custom,
+.dropdown-menu,
+.dropdown-menu-profile,
+.alert-custom,
+.modal-content,
+.poste-admin > section,
+.poste-metric,
+.list-group {
+  border: 1px solid var(--lg-rim) !important;
+  border-radius: var(--radius-xl);
+  background: var(--lg-pane) !important;
+  box-shadow: var(--lg-shine), var(--lg-drop) !important;
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+.card-header,
+.card-footer,
+.table-header-control,
+.table-footer-control {
+  background: transparent !important;
+  border-color: rgb(120 96 70 / 14%) !important;
+}
+.dropdown-menu {
+  padding: 6px;
+}
+.dropdown-item {
+  border-radius: 10px;
+}
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background: rgb(255 255 255 / 60%);
+}
+.admin-banniere {
+  border: 1px solid rgb(255 255 255 / 30%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 30px 60px -36px rgb(20 13 7 / 60%);
+}
+.stat-rouge {
+  background: var(--lg-brand) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%);
+}
+
+/* ---------- tables ---------- */
+.table,
+.table-custom {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: rgb(255 255 255 / 40%);
+  background: transparent;
+}
+.table > :not(caption) > * > *,
+.table-custom > :not(caption) > * > * {
+  background-color: transparent;
+  border-bottom-color: rgb(120 96 70 / 12%);
+}
+.table thead th,
+.table-custom thead th {
+  color: #526071;
+  font-weight: 700;
+}
+
+/* ---------- buttons: one capsule, three tints ---------- */
+.btn,
+.btn-custom,
+.btn-voir-site,
+.btn-dark-custom,
+.btn-table-action,
+.table-btn-action,
+.btn-quick-action,
+.navbar-profile-btn,
+.btn-desktop-toggle,
+.sidebar-toggle-btn,
+.btn-date-picker {
+  border-radius: 999px !important;
+  border: 1px solid rgb(255 255 255 / 72%) !important;
+  background: var(--lg-clear) !important;
+  color: var(--text-main) !important;
+  font-weight: 650;
+  box-shadow: var(--lg-shine), 0 1px 2px rgb(60 40 20 / 8%), 0 10px 24px -14px rgb(60 40 20 / 36%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  backdrop-filter: blur(18px) saturate(185%);
+  transition: transform 0.26s var(--lg-press), filter 0.2s ease, box-shadow 0.26s var(--lg-press) !important;
+}
+.btn:hover,
+.btn-custom:hover,
+.btn-voir-site:hover,
+.btn-table-action:hover,
+.table-btn-action:hover,
+.navbar-profile-btn:hover {
+  filter: brightness(1.04) saturate(1.05);
+  transform: translateY(-1px);
+}
+.btn:active,
+.btn-custom:active,
+.btn-voir-site:active,
+.btn-table-action:active,
+.table-btn-action:active,
+.navbar-profile-btn:active {
+  transform: scale(0.97);
+  transition-duration: 90ms !important;
+}
+.btn-primary,
+.btn-custom-primary,
+.btn-login,
+.btn-dark-custom,
+.btn-dark {
+  border-color: rgb(255 255 255 / 26%) !important;
+  background: var(--lg-ink) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%), inset 0 -1px 0 rgb(255 255 255 / 10%),
+    0 1px 2px rgb(12 22 36 / 20%), 0 12px 26px -12px rgb(12 22 36 / 55%) !important;
+}
+.btn-danger,
+.btn-custom-danger,
+.btn-outline-danger:hover,
+.btn-custom-outline-danger:hover {
+  border-color: rgb(255 255 255 / 30%) !important;
+  background: var(--lg-brand) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 12px 26px -12px rgb(150 20 40 / 60%) !important;
+}
+.btn-outline-danger,
+.btn-custom-outline-danger {
+  color: var(--brand-forest-medium) !important;
+}
+.btn-success {
+  border-color: rgb(255 255 255 / 30%) !important;
+  background:
+    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 30%), rgb(255 255 255 / 0%) 58%),
+    linear-gradient(180deg, rgb(48 122 82 / 92%), rgb(30 92 60 / 94%)) !important;
+  color: #fff !important;
+}
+.btn:focus-visible,
+.btn-custom:focus-visible {
+  outline: 2px solid var(--brand-forest-medium);
+  outline-offset: 3px;
+}
+.avatar-cercle {
+  background: var(--lg-ink) !important;
+  color: #fff !important;
+}
+
+/* ---------- fields: recessed glass ---------- */
+.form-control,
+.form-select,
+.form-control-custom,
+.form-select-custom,
+.table-search-input,
+.navbar-search-input,
+.input-group-custom .form-control {
+  border: 1px solid rgb(255 255 255 / 80%) !important;
+  border-radius: 14px;
+  background-color: rgb(255 255 255 / 52%) !important;
+  color: var(--text-main);
+  box-shadow: inset 0 1px 3px rgb(60 40 20 / 10%), inset 0 0 0 1px rgb(120 96 70 / 10%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+.form-control:focus,
+.form-select:focus,
+.form-control-custom:focus,
+.form-select-custom:focus,
+.table-search-input:focus {
+  background-color: rgb(255 255 255 / 80%) !important;
+  box-shadow: inset 0 1px 3px rgb(60 40 20 / 8%), 0 0 0 4px rgb(201 32 57 / 16%) !important;
+}
+.form-control.is-invalid,
+.form-control-custom.is-invalid {
+  border-color: var(--brand-forest-medium) !important;
+}
+.form-check-input:checked {
+  background-color: var(--brand-forest-medium);
+  border-color: var(--brand-forest-medium);
+}
+
+/* ---------- badges ---------- */
+.badge,
+.badge-table {
+  border-radius: 999px;
+  font-weight: 650;
+}
+
+/* ---------- accessibility ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .sidebar-wrapper, .navbar-custom, .card, .card-stat, .table-card-custom, .dropdown-menu,
+  .alert-custom, .modal-content, .btn, .btn-custom, .form-control, .form-control-custom {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .sidebar-wrapper, .navbar-custom, .card, .card-stat, .table-card-custom, .dropdown-menu,
+  .alert-custom, .modal-content {
+    background: #fffaf3 !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn:hover, .btn-custom:hover, .btn-voir-site:hover, .navbar-profile-btn:hover { transform: none; }
+}
+
+/* same voice as the front office: Manrope everywhere, no serif titles */
+.page-title,
+.card-title {
+  font-family: var(--bs-body-font-family);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.admin-banniere .page-title {
+  color: #fff;
+}
+/* the welcome banner shows the same street as the front office */
+.admin-banniere {
+  background:
+    linear-gradient(90deg, rgb(20 13 7 / 78%) 0%, rgb(20 13 7 / 40%) 55%, rgb(20 13 7 / 10%) 100%),
+    url("../../frontoffice/img/street/v2/street-still-1600.webp") center 62% / cover;
+}
+.sidebar-profile {
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 44%);
+  color: var(--text-main);
+  box-shadow: var(--lg-shine);
+}
+.sidebar-profile-name {
+  color: var(--text-main);
+}
+.sidebar-profile-email {
+  color: #6b7684;
+}
+
+/* moving light behind the glass (js/gradient.js); the CSS light above is its poster */
+.ambient-gradient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.ambient-gradient.is-ready {
+  opacity: 1;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ambient-gradient { display: none; }
+}
+
+/* Performance: live blur only on the floating chrome (sidebar, top bar,
+   menus). Cards, buttons and fields are tinted glass: same look, no
+   per-frame re-blur of the moving background behind them. */
+.card, .card-stat, .table-card-custom, .alert-custom, .poste-admin > section,
+.poste-metric, .list-group,
+.btn, .btn-custom, .btn-voir-site, .btn-dark-custom, .btn-table-action, .table-btn-action,
+.btn-quick-action, .navbar-profile-btn, .btn-desktop-toggle, .sidebar-toggle-btn, .btn-date-picker,
+.form-control, .form-select, .form-control-custom, .form-select-custom, .table-search-input,
+.navbar-search-input {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.card, .card-stat, .table-card-custom, .alert-custom, .poste-admin > section, .poste-metric, .list-group {
+  background:
+    radial-gradient(140% 70% at 0% 0%, rgb(255 255 255 / 62%), rgb(255 255 255 / 0%) 52%),
+    linear-gradient(160deg, rgb(255 253 248 / 72%), rgb(255 251 244 / 52%) 48%, rgb(255 249 240 / 62%)) !important;
+}
+.btn:hover, .btn-custom:hover, .btn-voir-site:hover, .btn-table-action:hover,
+.table-btn-action:hover, .navbar-profile-btn:hover {
+  filter: none;
+}
+.main-wrapper {
+  transition: margin-left 0.4s var(--lg-press);
+}
