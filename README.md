@@ -168,6 +168,8 @@ Contrôle de revue du 22 novembre 2026 : installation sur base vide vérifiée ;
 
 ## Municipalité et habilitations par rôle
 
+Pour installer le Back Office Municipalité sur un autre ordinateur, configurer la base, les comptes et les droits agents, suivre le guide [docs/installation-validation-municipalite.md](docs/installation-validation-municipalite.md). Le code est partagé par Git ; les bases MySQL, comptes et habilitations restent propres à chaque installation.
+
 Le module Municipalité est activé dans le portail : formulaires d’état civil, demandes avec rendez-vous, suivi, récépissé imprimable, notifications, paiement de démonstration et gestion des services. Les anciens modèles et tables `ServiceMunicipal` / `DemandeMunicipale` restent en place ; le nouveau flux utilise ses tables `municipalite_*` dédiées.
 
 Pour une installation neuve, importez database/etounsi-complet.sql pour créer la base complète etounsi_validation, Municipalité incluse. Sur une base existante, importez uniquement database/municipalite-integration.sql dans la base configurée par config.local.php.
