@@ -17,6 +17,8 @@ Ne pas importer le script complet sur une base contenant des données à conserv
 
 Les pages Back Office Municipalité sont accessibles à tout compte actif ayant le rôle global `admin`. La Municipalité n’utilise pas de rôle Agent ni d’habilitation supplémentaire. Une coéquipière se connectant sur la même base doit avoir son propre compte actif avec le rôle `admin`. Les comptes créés dans des bases locales séparées ne sont pas partagés par Git.
 
+Après avoir récupéré cette version, importez aussi `database/relation-propriete-municipalite.sql` dans la base sélectionnée si vous utilisez le service « Autorisation d’occupation du domaine public ». Cette migration est additive et réexécutable. Les formulaires municipaux ordinaires et les rendez-vous restent compatibles avec une base ancienne pendant cette mise à jour.
+
 ## Comprendre une liste de demandes vide
 
 L’écran **Demandes des citoyens** liste les lignes de `municipalite_demande` dans la base effectivement configurée. S’il n’y a aucune ligne, la page propose maintenant un état vide explicite : il faut déposer une demande depuis le Front Office pour qu’elle apparaisse ici. Les demandes d’une autre base MySQL ne peuvent pas s’afficher dans celle-ci.

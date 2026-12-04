@@ -293,8 +293,21 @@ class MunicipaliteModuleController extends Controller
         $db = $this->db();
         $db->beginTransaction();
         try {
-            $insertRequest = $db->prepare('INSERT INTO municipalite_demande (id_service,id_citoyen,nom_concerne,telephone_contact,date_acte,lieu_acte,precision_demande,gouvernorat,delegation,date_souhaitee,statut_rdv,id_propriete) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
-            $insertRequest->execute([
+            // Les anciennes bases locales n'ont pas encore id_propriete. Les demandes
+            // courantes doivent rester enregistrables pendant que la migration se propage.
+            $hasPropertyRelation = (bool) $db->query("SHOW COLUMNS FROM municipalite_demande LIKE 'id_propriete'")->fetch();
+            if ($request->getIdPropriete() !== null && !$hasPropertyRelation) {
+                throw new RuntimeException('La base doit recevoir la migration relation-propriete-municipalite.sql.');
+            }
+
+            $columns = 'id_service,id_citoyen,nom_concerne,telephone_contact,date_acte,lieu_acte,precision_demande,gouvernorat,delegation,date_souhaitee,statut_rdv';
+            $values = '?,?,?,?,?,?,?,?,?,?,?';
+            if ($hasPropertyRelation) {
+                $columns .= ',id_propriete';
+                $values .= ',?';
+            }
+            $insertRequest = $db->prepare("INSERT INTO municipalite_demande ($columns) VALUES ($values)");
+            $requestValues = [
                 $request->getServiceId(),
                 $request->getCitoyenId(),
                 $request->getNomConcerne(),
@@ -306,8 +319,11 @@ class MunicipaliteModuleController extends Controller
                 $request->getDelegation(),
                 $request->getDateSouhaitee(),
                 $request->getDateSouhaitee() ? 'en_attente' : null,
-                $request->getIdPropriete(),
-            ]);
+            ];
+            if ($hasPropertyRelation) {
+                $requestValues[] = $request->getIdPropriete();
+            }
+            $insertRequest->execute($requestValues);
             $requestId = (int) $db->lastInsertId();
 
             $document = new DocumentMunicipal(null, $requestId, (string) $service['libelle'], null, null, null, null, 'en_attente_demande');
@@ -343,7 +359,10 @@ class MunicipaliteModuleController extends Controller
             }
 
             error_log($exception->getMessage());
-            $this->flash('danger', 'La demande n’a pas pu être enregistrée. Vérifiez que la base de données a été installée.');
+            $message = str_contains($exception->getMessage(), 'relation-propriete-municipalite.sql')
+                ? 'La base doit être mise à jour : importez database/relation-propriete-municipalite.sql dans phpMyAdmin.'
+                : 'La demande n’a pas pu être enregistrée. Vérifiez que le schéma municipal est installé dans la base utilisée.';
+            $this->flash('danger', $message);
             $this->redirect('municipalite-services');
         }
 
