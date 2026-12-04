@@ -134,28 +134,65 @@ class MunicipaliteModuleController extends Controller
 
     public function services(): void
     {
-        $services = $this->db()->query('SELECT * FROM municipalite_service WHERE actif=1 ORDER BY id_service')->fetchAll();
+        $recherche = mb_substr(posteText($_GET, 'q'), 0, 100);
+        $services = $this->rechercherServices(null, $recherche);
         $currentPage = 'municipalite-services';
         $title = 'Services municipaux · E-Tounsi';
-        $this->renderFront('municipalite/services', compact('services', 'currentPage', 'title'));
+        $this->renderFront('municipalite/services', compact('services', 'currentPage', 'title', 'recherche'));
     }
 
     public function rendezVous(): void
     {
-        $services = $this->db()->query('SELECT * FROM municipalite_service WHERE actif=1 AND mode_traitement="rendez_vous" ORDER BY id_service')->fetchAll();
+        $recherche = mb_substr(posteText($_GET, 'q'), 0, 100);
+        $services = $this->rechercherServices('rendez_vous', $recherche);
         $currentPage = 'municipalite-rendez-vous';
         $title = 'Rendez-vous municipaux · E-Tounsi';
-        $this->renderFront('municipalite/services', compact('services', 'currentPage', 'title'));
+        $this->renderFront('municipalite/services', compact('services', 'currentPage', 'title', 'recherche'));
+    }
+
+    private function rechercherServices(?string $modeTraitement, string $recherche): array
+    {
+        $sql = 'SELECT * FROM municipalite_service WHERE actif = 1';
+        $parametres = [];
+
+        if ($modeTraitement !== null) {
+            $sql .= ' AND mode_traitement = :mode_traitement';
+            $parametres['mode_traitement'] = $modeTraitement;
+        }
+        if ($recherche !== '') {
+            $sql .= ' AND (libelle LIKE :libelle OR description LIKE :description OR pieces_requises LIKE :pieces)';
+            $motif = '%' . $recherche . '%';
+            $parametres['libelle'] = $motif;
+            $parametres['description'] = $motif;
+            $parametres['pieces'] = $motif;
+        }
+
+        $sql .= ' ORDER BY id_service';
+        $statement = $this->db()->prepare($sql);
+        $statement->execute($parametres);
+        return $statement->fetchAll();
     }
 
     public function documents(): void
     {
-        $query = $this->db()->prepare('SELECT doc.id_document, doc.id_demande, doc.type_document, doc.statut AS document_statut, doc.date_depot, d.date_depot AS date_demande, d.statut AS demande_statut FROM municipalite_document doc JOIN municipalite_demande d ON d.id_demande = doc.id_demande WHERE d.id_citoyen = ? ORDER BY doc.date_depot DESC, doc.id_document DESC');
-        $query->execute([$this->citoyenId()]);
+        $recherche = mb_substr(posteText($_GET, 'q'), 0, 100);
+        $sql = 'SELECT doc.id_document, doc.id_demande, doc.type_document, doc.statut AS document_statut, doc.date_depot, d.date_depot AS date_demande, d.statut AS demande_statut FROM municipalite_document doc JOIN municipalite_demande d ON d.id_demande = doc.id_demande WHERE d.id_citoyen = :citoyen';
+        $parametres = ['citoyen' => $this->citoyenId()];
+        if ($recherche !== '') {
+            $sql .= ' AND (doc.type_document LIKE :type_document OR CAST(doc.id_demande AS CHAR) LIKE :numero_demande OR doc.statut LIKE :statut_document OR d.statut LIKE :statut_demande)';
+            $motif = '%' . $recherche . '%';
+            $parametres['type_document'] = $motif;
+            $parametres['numero_demande'] = $motif;
+            $parametres['statut_document'] = $motif;
+            $parametres['statut_demande'] = $motif;
+        }
+        $sql .= ' ORDER BY doc.date_depot DESC, doc.id_document DESC';
+        $query = $this->db()->prepare($sql);
+        $query->execute($parametres);
         $documents = $query->fetchAll();
         $currentPage = 'municipalite-documents';
         $title = 'Mes documents municipaux · E-Tounsi';
-        $this->renderFront('municipalite/documents', compact('documents', 'currentPage', 'title'));
+        $this->renderFront('municipalite/documents', compact('documents', 'currentPage', 'title', 'recherche'));
     }
     public function nouveau(): void
     {

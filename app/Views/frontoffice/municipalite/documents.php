@@ -5,8 +5,20 @@
   <a class="btn-custom btn-custom-primary" href="index.php?page=municipalite-services">Consulter les services</a>
 </section>
 
+<form class="search-form" method="get" action="index.php" role="search">
+  <input type="hidden" name="page" value="municipalite-documents">
+  <?= et_icon('search') ?>
+  <label class="sr-only" for="municipalite-document-search">Rechercher dans mes documents municipaux</label>
+  <input id="municipalite-document-search" type="search" name="q" maxlength="100" value="<?= e($recherche) ?>" placeholder="Rechercher par document, statut ou numéro de demande…">
+  <button class="button button-dark button-small" type="submit">Rechercher</button>
+</form>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3" role="status">
+  <p class="small-note mb-0"><?= count($documents) ?> document(s) trouvé(s)<?php if ($recherche !== ''): ?> pour « <bdi><?= e($recherche) ?></bdi> »<?php endif; ?></p>
+  <?php if ($recherche !== ''): ?><a class="text-link" href="index.php?page=municipalite-documents">Afficher tous mes documents</a><?php endif; ?>
+</div>
+
 <?php if (!$documents): ?>
-  <p class="content-panel mt-4">Aucun document municipal n’est encore associé à vos demandes.</p>
+  <p class="content-panel mt-4"><?= $recherche !== '' ? 'Aucun document ne correspond à cette recherche.' : 'Aucun document municipal n’est encore associé à vos demandes.' ?></p>
 <?php else: ?>
   <div class="row g-3 mt-1">
     <?php foreach ($documents as $document): ?>

@@ -14,9 +14,23 @@ class CitoyenController extends Controller {
     // Colonnes pour tous les SELECT
     public const COLONNES = 'id_citoyen AS id, id_citoyen, nom, prenom, telephone, email, role, actif, version_session, created_at';
 // pour laffichage
-    public const CAPTCHA_SITE_KEY   = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI';
-    //pour la verification
-    public const CAPTCHA_SECRET_KEY = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe';
+    private static function localConfiguration(): array {
+        static $configuration = null;
+        if ($configuration === null) {
+            $file = dirname(__DIR__, 2) . '/config.local.php';
+            $loaded = is_file($file) ? require $file : [];
+            $configuration = is_array($loaded) ? $loaded : [];
+        }
+        return $configuration;
+    }
+
+    public static function captchaEnabled(): bool {
+        return (self::localConfiguration()['app_env'] ?? 'development') !== 'development';
+    }
+
+    public static function captchaSiteKey(): string {
+        return trim((string) (self::localConfiguration()['recaptcha_site_key'] ?? ''));
+    }
 
     public function listerCitoyens() {
         $sql = 'SELECT ' . self::COLONNES . ' FROM citoyen ORDER BY nom, id_citoyen';
@@ -413,18 +427,31 @@ class CitoyenController extends Controller {
     }
 
     public function verifierCaptcha(): bool {
+        $configuration = self::localConfiguration();
+        if (($configuration['app_env'] ?? 'development') === 'development') {
+            return true;
+        }
+
+        $secret = trim((string) ($configuration['recaptcha_secret_key'] ?? ''));
+        if ($secret === '') {
+            return false;
+        }
         if (!isset($_POST['g-recaptcha-response']) || $_POST['g-recaptcha-response'] == '') {
             return false;
         }
 
         $url = 'https://www.google.com/recaptcha/api/siteverify'
-             . '?secret=' . self::CAPTCHA_SECRET_KEY
+             . '?secret=' . urlencode($secret)
              . '&response=' . urlencode($_POST['g-recaptcha-response']);
 
-        $reponse = file_get_contents($url);
+        $context = stream_context_create(['http' => ['timeout' => 5, 'ignore_errors' => true]]);
+        $reponse = @file_get_contents($url, false, $context);
+        if (!is_string($reponse)) {
+            return false;
+        }
         $resultat = json_decode($reponse, true);
 
-        return $resultat['success'] == true;
+        return is_array($resultat) && ($resultat['success'] ?? false) === true;
     }
 
     public function signup(): void {

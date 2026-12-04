@@ -4,18 +4,18 @@ Le dépôt contient le code du Back Office, mais Git ne transfère ni la base My
 
 ## Nouvelle installation XAMPP
 
-1. Copier le dossier complet `E-Tounsi` dans `C:\xampp\htdocs\E-Tounsi`.
+1. Extraire l’archive en gardant le dossier `E-Tounsi` dans `C:\xampp\htdocs\E-Tounsi`.
 2. Démarrer Apache et MySQL dans XAMPP.
-3. Ouvrir `http://localhost/phpmyadmin/`, puis importer `database/etounsi-validation-avec-municipalite.sql`. Le script crée la base `etounsi_validation`, les tables communes et les tables municipales.
+3. Pour une installation neuve, ouvrir `http://localhost/phpmyadmin/` et importer `database/etounsi-complet.sql` sans sélectionner de base. Ce script recrée `etounsi_validation` et insère les données de démonstration : ne pas l’importer sur une base qui contient des données à garder.
 4. Copier `config.local.example.php` en `config.local.php` à la racine du projet. Pour XAMPP standard, utiliser `127.0.0.1`, port `3306`, base `etounsi_validation`, utilisateur `root`, mot de passe vide. Adapter ces valeurs si MySQL local est configuré autrement. Ne pas envoyer `config.local.php` sur Git.
-5. Ouvrir `http://localhost/E-Tounsi/index.php?page=login` et se connecter au compte de démonstration créé par le script SQL : `admin@etounsi.tn` / `password`.
+5. En local (`app_env` à `development`), le CAPTCHA est désactivé pour que l’inscription et la connexion fonctionnent sans dépendre de Google. Ouvrir `http://localhost/E-Tounsi/index.php?page=login` et utiliser le compte de démonstration : `admin@etounsi.tn` / `password`.
 6. Ouvrir `http://localhost/E-Tounsi/index.php?page=dashboard`, puis **Municipalité → Services**, **Demandes** ou **Accès des agents municipaux**.
 
-Le script SQL ne crée le compte de démonstration que si la table `citoyen` est vide. Sur une base qui contient déjà des comptes, il conserve les comptes et mots de passe existants : utiliser un compte dont le rôle global est `admin`.
+Sur une base existante, ne pas importer le script complet. Sélectionner la base configurée dans `config.local.php` et importer `database/municipalite-integration.sql` pour installer le schéma Municipalité sans remplacer les données des autres modules. Utiliser un compte actif dont le rôle global est `admin` pour gérer le Back Office.
 
 ## Installation sur une base déjà existante
 
-Ne pas importer le script complet sur une base de validation qui contient des données à conserver. Sélectionner la base configurée dans `config.local.php`, puis importer `database/municipalite-integration.sql` et `database/municipalite-acces-role.sql` si la table des habilitations n’existe pas. Ces scripts installent le schéma municipal et le contrôle d’accès métier. Les tables de rôles doivent ensuite être vérifiées avec la requête ci-dessous.
+Ne pas importer le script complet sur une base de validation qui contient des données à conserver. Sélectionner la base configurée dans `config.local.php`, puis importer `database/municipalite-integration.sql`. Ce script crée également la table des habilitations. Vérifier ensuite les rôles et la table avec la requête ci-dessous.
 
 ```sql
 SELECT id_citoyen, nom, prenom, email, role, actif
