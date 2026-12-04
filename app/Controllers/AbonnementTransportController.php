@@ -5,13 +5,7 @@ require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../Models/AbonnementTransport.php';
 require_once __DIR__ . '/LigneTransportController.php';
 require_once __DIR__ . '/BureauPostalController.php';
-
-// Lien Transport -> Poste : le citoyen demande un abonnement sur une ligne et choisit le bureau de poste
-// où il paiera. Choisir un bureau ne valide pas le paiement : l'administrateur vérifie le règlement,
-// enregistre la référence du reçu, et l'abonnement devient « payé » et actif à partir de ce jour.
 class AbonnementTransportController extends Controller {
-
-    // Jointures : la ligne couverte, le bureau de poste choisi et le citoyen demandeur.
     private const SELECT_ABONNEMENT = "SELECT a.*, l.numero, l.nom AS ligne_nom, l.tarif,
                    b.nom AS bureau_nom, b.adresse AS bureau_adresse, b.ville AS bureau_ville,
                    c.nom AS citoyen_nom, c.prenom AS citoyen_prenom, c.email AS citoyen_email
@@ -21,12 +15,6 @@ class AbonnementTransportController extends Controller {
             INNER JOIN citoyen c ON c.id_citoyen = a.id_citoyen";
 
     private const FORMAT_RECU = '/^[A-Za-z0-9][A-Za-z0-9\/-]{3,29}$/';
-
-    // ==============================================================
-    // REQUÊTES SQL
-    // ==============================================================
-
-    // Filtres possibles : id_citoyen, statut, id_bureau, recherche (référence, nom du citoyen ou numéro de ligne).
     public function listerAbonnements(array $filtres = []) {
         $sql = self::SELECT_ABONNEMENT . " WHERE 1 = 1";
         $parametres = [];
@@ -59,8 +47,6 @@ class AbonnementTransportController extends Controller {
             throw $e;
         }
     }
-
-    // $idCitoyen limite la recherche aux abonnements de ce citoyen (Front Office).
     public function recupererAbonnement($id, $idCitoyen = null) {
         $sql = self::SELECT_ABONNEMENT . " WHERE a.id_abonnement = :id";
         $parametres = ['id' => $id];
@@ -79,8 +65,6 @@ class AbonnementTransportController extends Controller {
             throw $e;
         }
     }
-
-    // Compteurs du Back Office : demandes en attente, abonnements actifs aujourd'hui, montant encaissé.
     public function statistiques($aujourdhui) {
         $sql = "SELECT COUNT(*) AS total,
                        COALESCE(SUM(CASE WHEN statut = 'en_attente_paiement' THEN 1 ELSE 0 END), 0) AS en_attente,
@@ -97,8 +81,6 @@ class AbonnementTransportController extends Controller {
             throw $e;
         }
     }
-
-    // Une seule demande à la fois par ligne : en attente de paiement, ou payée et pas encore terminée.
     public function demandeEnCours($idCitoyen, $idLigne, $aujourdhui) {
         $sql = "SELECT COUNT(*) FROM abonnement_transport
                 WHERE id_citoyen = :id_citoyen AND id_ligne = :id_ligne
@@ -152,9 +134,7 @@ class AbonnementTransportController extends Controller {
             throw $e;
         }
     }
-
-    // Seule une demande encore en attente peut être payée : un double envoi du formulaire ne fait rien.
-    public function enregistrerPaiement(AbonnementTransport $abonnement) {
+        public function enregistrerPaiement(AbonnementTransport $abonnement) {
         $sql = "UPDATE abonnement_transport
                 SET statut = 'paye', reference_recu = :recu, date_paiement = :date_paiement, date_debut = :debut, date_fin = :fin
                 WHERE id_abonnement = :id AND statut = 'en_attente_paiement'";
@@ -175,7 +155,6 @@ class AbonnementTransportController extends Controller {
         }
     }
 
-    // $idCitoyen : un citoyen ne peut annuler que ses propres demandes.
     public function annulerAbonnement($id, $idCitoyen = null) {
         $sql = "UPDATE abonnement_transport SET statut = 'annule' WHERE id_abonnement = :id AND statut = 'en_attente_paiement'";
         $parametres = ['id' => $id];
@@ -193,8 +172,6 @@ class AbonnementTransportController extends Controller {
             throw $e;
         }
     }
-
-    // Seule une demande annulée est supprimée. Un abonnement payé est une trace du règlement : il est conservé.
     public function supprimerAbonnement($id) {
         $sql = "DELETE FROM abonnement_transport WHERE id_abonnement = :id AND statut = 'annule'";
         $db = Database::getConnection();
@@ -207,27 +184,19 @@ class AbonnementTransportController extends Controller {
             throw $e;
         }
     }
-
-    // ==============================================================
-    // RÈGLES DU MODULE TRANSPORT
-    // ==============================================================
-
     public static function maintenant(): DateTimeImmutable {
         return new DateTimeImmutable('now', new DateTimeZone('Africa/Tunis'));
     }
 
-    // Prix de la formule = tarif de la ligne × coefficient de la formule.
     public static function montant($tarif, string $formule): float {
         return round((float) $tarif * AbonnementTransport::FORMULES[$formule]['coefficient'], 3);
     }
 
-    // L'abonnement commence le jour du paiement et dure le nombre de jours de la formule (jour de début compris).
     public static function periode(DateTimeImmutable $debut, string $formule): array {
         $jours = AbonnementTransport::FORMULES[$formule]['jours'];
         return [$debut->format('Y-m-d'), $debut->modify('+' . ($jours - 1) . ' days')->format('Y-m-d')];
     }
 
-    // État affiché : en attente de paiement, actif, expiré ou annulé.
     public static function etat(array $abonnement, ?DateTimeImmutable $maintenant = null): string {
         if ($abonnement['statut'] !== 'paye') return $abonnement['statut'];
         $aujourdhui = ($maintenant ?? self::maintenant())->format('Y-m-d');
@@ -264,17 +233,12 @@ class AbonnementTransportController extends Controller {
         return number_format((float) $montant, 3, '.', ' ') . ' DT';
     }
 
-    // Référence à présenter au guichet, par exemple ABT-3FA9C21B.
     private function genererReference(): string {
         do {
             $reference = 'ABT-' . strtoupper(bin2hex(random_bytes(4)));
         } while ($this->referenceExiste('reference_paiement', $reference));
         return $reference;
     }
-
-    // ==============================================================
-    // VALIDATION
-    // ==============================================================
 
     public static function cleanDemande(array $post): array {
         return [
@@ -284,7 +248,6 @@ class AbonnementTransportController extends Controller {
         ];
     }
 
-    // Renvoie les erreurs, la ligne et le bureau trouvés en base.
     public function verifierDemande(array $d, int $idCitoyen): array {
         $erreurs = [];
         $ligne = ctype_digit($d['id_ligne']) ? (new LigneTransportController())->recupererLigne((int) $d['id_ligne']) : null;
@@ -326,9 +289,6 @@ class AbonnementTransportController extends Controller {
         return $erreurs;
     }
 
-    // ==============================================================
-    // FRONT OFFICE (citoyen connecté)
-    // ==============================================================
 
     private static function idCitoyen(): int {
         return (int) ($_SESSION['user_id'] ?? 0);
@@ -377,8 +337,6 @@ class AbonnementTransportController extends Controller {
             }
             http_response_code(isset($erreurs['global']) ? 403 : 422);
         }
-
-        // Grille des prix : chaque ligne active avec le prix de chaque formule.
         $grille = [];
         foreach ($lignes as $ligne) {
             $prix = [];
@@ -430,10 +388,6 @@ class AbonnementTransportController extends Controller {
         exit;
     }
 
-    // ==============================================================
-    // BACK OFFICE (administrateur)
-    // ==============================================================
-
     public function listBack(): void {
         CitoyenController::requireAdmin();
 
@@ -463,7 +417,7 @@ class AbonnementTransportController extends Controller {
         ]);
     }
 
-    // L'administrateur vérifie le règlement et enregistre la référence du reçu : l'abonnement devient payé.
+   
     public function paiementBack(): void {
         CitoyenController::requireAdmin();
 

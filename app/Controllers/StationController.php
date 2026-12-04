@@ -7,11 +7,6 @@ require_once __DIR__ . '/LigneTransportController.php';
 
 class StationController extends Controller {
 
-    // ==============================================================
-    // REQUÊTES SQL
-    // ==============================================================
-
-    // Stations avec le numéro, le nom et le tarif de leur ligne. $idLigne = 0 : toutes les lignes.
     public function listerStations($idLigne = 0, $recherche = '', $lignesActivesSeulement = false) {
         $sql = "SELECT s.*, l.numero, l.nom AS ligne_nom, l.tarif, l.actif
                 FROM station s
@@ -56,7 +51,6 @@ class StationController extends Controller {
         }
     }
 
-    // Compteurs du Back Office : stations, lignes desservies.
     public function statistiquesStations() {
         $sql = "SELECT COUNT(*) AS total, COUNT(DISTINCT id_ligne) AS lignes FROM station";
         $db = Database::getConnection();
@@ -67,8 +61,6 @@ class StationController extends Controller {
             throw $e;
         }
     }
-
-    // Deux stations d'une même ligne ne partagent pas la même position.
     public function ordreOccupe($idLigne, $ordre, $exclureId = null) {
         $sql = "SELECT COUNT(*) FROM station WHERE id_ligne = :id_ligne AND ordre = :ordre AND id_station <> :id";
         $db = Database::getConnection();
@@ -132,10 +124,6 @@ class StationController extends Controller {
         }
     }
 
-    // ==============================================================
-    // VALIDATION
-    // ==============================================================
-
     public static function clean(array $post): array {
         return [
             'id_ligne' => posteText($post, 'id_ligne'),
@@ -175,10 +163,6 @@ class StationController extends Controller {
     private static function retour($idLigne): string {
         return 'index.php?page=admin-stations' . ((int) $idLigne > 0 ? '&ligne=' . (int) $idLigne : '');
     }
-
-    // ==============================================================
-    // BACK OFFICE
-    // ==============================================================
 
     public function listBack(): void {
         CitoyenController::requireAdmin();
@@ -294,10 +278,6 @@ class StationController extends Controller {
         header('Location: ' . self::retour($retour), true, 303);
         exit;
     }
-
-    // ==============================================================
-    // FRONT OFFICE : stations et tarifs des lignes actives
-    // ==============================================================
 
     public function listFront(): void {
         $lignes = (new LigneTransportController())->listerLignes('', true);
