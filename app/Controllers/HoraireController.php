@@ -7,11 +7,6 @@ require_once __DIR__ . '/LigneTransportController.php';
 
 class HoraireController extends Controller {
 
-    // ==============================================================
-    // REQUÊTES SQL
-    // ==============================================================
-
-    // Horaires avec le numéro et le nom de leur ligne. $idLigne = 0 : toutes les lignes.
     public function listerHoraires($idLigne = 0) {
         $sql = "SELECT h.*, l.numero, l.nom AS ligne_nom
                 FROM horaire h
@@ -116,12 +111,6 @@ class HoraireController extends Controller {
             throw $e;
         }
     }
-
-    // ==============================================================
-    // OUTILS : format des heures et prochain départ
-    // ==============================================================
-
-    // MySQL renvoie les colonnes TIME au format HH:MM:SS ; l'affichage utilise HH:MM.
     public static function heure($valeur): string {
         return substr((string) $valeur, 0, 5);
     }
@@ -131,8 +120,6 @@ class HoraireController extends Controller {
         if ($jours === 'Week-end') return $jourSemaine >= 6;
         return true;
     }
-
-    // Premier départ restant aujourd'hui, à l'heure de Tunis (null s'il n'y en a plus).
     public static function prochainDepart(array $horaires, ?DateTimeImmutable $maintenant = null): ?array {
         $maintenant = $maintenant ?? new DateTimeImmutable('now', new DateTimeZone('Africa/Tunis'));
         $heure = $maintenant->format('H:i');
@@ -145,10 +132,6 @@ class HoraireController extends Controller {
         }
         return $prochain;
     }
-
-    // ==============================================================
-    // VALIDATION
-    // ==============================================================
 
     public static function clean(array $post): array {
         $d = [
@@ -196,10 +179,6 @@ class HoraireController extends Controller {
     private static function retour($idLigne): string {
         return 'index.php?page=admin-horaires' . ((int) $idLigne > 0 ? '&ligne=' . (int) $idLigne : '');
     }
-
-    // ==============================================================
-    // BACK OFFICE
-    // ==============================================================
 
     public function listBack(): void {
         CitoyenController::requireAdmin();
