@@ -19,3 +19,7 @@ Utiliser la base commune `etounsi_validation` et sauvegarder les données avant 
 Appliquer ensuite une seule fois `mise-a-jour-poste-avance.sql`, puis `mise-a-jour-paiements-postaux.sql`.
 Ces migrations sont déjà appliquées sur le PC de validation. Les anciens prix, délais et historiques restent non renseignés ; aucun événement ancien n’est inventé.
 Le schéma complet et les dépendances des autres services restent dans le projet partagé.
+
+## Exemples facultatifs
+
+Importer `database/exemples-poste.sql` dans la base commune déjà installée pour ajouter cinq colis fictifs DEMO Poste et un règlement d’impôt fictif de 100 TND en attente sur le compte citoyen@etounsi.tn. Import réexécutable sans doublons, mots de passe inchangés. Les étapes de démonstration sont datées à l’import ; aucune opération réelle n’est attestée.
