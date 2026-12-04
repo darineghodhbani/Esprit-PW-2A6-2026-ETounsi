@@ -479,6 +479,73 @@ class MunicipaliteModuleController extends Controller
         $this->renderBack('municipalite/services-admin', compact('services', 'currentPage', 'title'));
     }
 
+    /** Création et modification des services sans supprimer l'historique des demandes. */
+    public function enregistrerServiceAdmin(): void
+    {
+        CitoyenController::requireAdmin();
+
+        $id = filter_var($_POST['id_service'] ?? '0', FILTER_VALIDATE_INT);
+        $libelle = trim((string) ($_POST['libelle'] ?? ''));
+        $type = trim((string) ($_POST['type_formulaire'] ?? ''));
+        $description = trim((string) ($_POST['description'] ?? ''));
+        $pieces = trim((string) ($_POST['pieces_requises'] ?? ''));
+        $fraisBrut = str_replace(',', '.', trim((string) ($_POST['frais'] ?? '')));
+        $mode = (string) ($_POST['mode_traitement'] ?? '');
+        $actifBrut = (string) ($_POST['actif'] ?? '1');
+        $types = ['general', 'naissance', 'mariage', 'deces'];
+        $modes = ['formulaire', 'rendez_vous'];
+
+        $valide = $id !== false && $id >= 0
+            && mb_strlen($libelle) >= 2 && mb_strlen($libelle) <= 150
+            && in_array($type, $types, true)
+            && $description !== '' && mb_strlen($description) <= 5000
+            && $pieces !== '' && mb_strlen($pieces) <= 5000
+            && preg_match('/^(?:\d{1,8})(?:\.\d{1,3})?$/', $fraisBrut) === 1
+            && in_array($mode, $modes, true)
+            && in_array($actifBrut, ['0', '1'], true);
+
+        if (!$valide) {
+            $this->flash('danger', 'Vérifiez le nom, le type, la description, les pièces, le tarif et le parcours du service.');
+            $this->redirect('admin-services');
+        }
+
+        $db = $this->db();
+        try {
+            if ($id === 0) {
+                $sql = 'INSERT INTO municipalite_service
+                        (libelle, type_formulaire, description, pieces_requises, frais, mode_traitement, actif)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)';
+                $db->prepare($sql)->execute([$libelle, $type, $description, $pieces, $fraisBrut, $mode, (int) $actifBrut]);
+                $savedId = (int) $db->lastInsertId();
+                $action = 'créé';
+            } else {
+                $exists = $db->prepare('SELECT id_service FROM municipalite_service WHERE id_service = ?');
+                $exists->execute([$id]);
+                if (!$exists->fetchColumn()) {
+                    $this->flash('danger', 'Le service demandé n’existe plus.');
+                    $this->redirect('admin-services');
+                }
+                $sql = 'UPDATE municipalite_service
+                        SET libelle = ?, type_formulaire = ?, description = ?, pieces_requises = ?,
+                            frais = ?, mode_traitement = ?, actif = ?
+                        WHERE id_service = ?';
+                $db->prepare($sql)->execute([$libelle, $type, $description, $pieces, $fraisBrut, $mode, (int) $actifBrut, $id]);
+                $savedId = $id;
+                $action = 'modifié';
+            }
+        } catch (PDOException $exception) {
+            if ($exception->getCode() === '23000') {
+                $this->flash('danger', 'Un service porte déjà ce nom. Choisissez un libellé différent.');
+                $this->redirect('admin-services');
+            }
+            throw $exception;
+        }
+
+        auditEvenement('MUNICIPALITE_SERVICE_SAVED', 'Service municipal ' . $action . ' : ' . $libelle . '.', $savedId);
+        $this->flash('success', 'Le service municipal a été enregistré.');
+        $this->redirect('admin-services');
+    }
+
     public function agentsMunicipalite(): void
     {
         CitoyenController::requireAdmin();
