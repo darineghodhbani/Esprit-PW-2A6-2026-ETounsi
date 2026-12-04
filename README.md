@@ -104,11 +104,11 @@ Développé à Esprit School of Engineering — Tunisia, dans le cadre du Projet
 
 ## Getting Started
 
-1. Démarrer Apache et MySQL, puis importer database/etounsi-validation-avec-municipalite.sql dans phpMyAdmin ; ce fichier crée la base complète etounsi_validation.
-2. Installer les dépendances avec `composer install`.
-3. Copier `config.local.example.php` vers `config.local.php` et renseigner MySQL. Le fichier local est ignoré par Git ; `app_env` doit rester `development` en local.
-4. Pour activer la connexion Google, copier `google.local.example.php` vers `google.local.php`. Renseigner l’identifiant et le secret du client Google, avec une URI de redirection correspondant exactement à l’adresse du projet. Ce fichier est aussi ignoré par Git.
-5. Lancer une fois `php scripts/migrate-cnam.php`, puis ouvrir `http://localhost/NOM_DU_DOSSIER/index.php` avec Apache. Avec le serveur PHP intégré, lancer `php -S 127.0.0.1:8081 -t .` avant d’ouvrir `http://127.0.0.1:8081/index.php`.
+1. Démarrer Apache et MySQL (XAMPP), puis importer **`database/etounsi-complet.sql`** dans phpMyAdmin (onglet Importer, sans sélectionner de base). Ce fichier recrée la base `etounsi_validation` complète : tous les modules, CNAM, Google, Municipalité et les comptes de démonstration ([docs/comptes-demo-cnam.md](docs/comptes-demo-cnam.md)).
+2. Les dépendances PHP sont livrées dans `vendor/` : `composer install` n’est pas nécessaire.
+3. Copier `config.local.example.php` vers `config.local.php` (base `etounsi_validation`, utilisateur `root`, mot de passe vide sous XAMPP). `app_env` reste `development` : le CAPTCHA est alors désactivé en local.
+4. Pour activer la connexion Google, placer à la racine le fichier `google.local.php` transmis en privé par Mariem Kaabi (il n’est jamais publié sur GitHub). Son adresse de retour est en mode `auto` : il suffit d’ouvrir le site à une adresse autorisée, par exemple `http://localhost/Esprit-PW-2A6-2026-ETounsi/index.php`. La liste des adresses et la marche à suivre sont dans [docs/cnam-google.md](docs/cnam-google.md#connexion-google).
+5. Ouvrir `http://localhost/NOM_DU_DOSSIER/index.php`. Avec le serveur PHP intégré : `php -S localhost:8081 -t .`, puis `http://localhost:8081/index.php`. Après chaque `git pull` qui modifie `database/etounsi-complet.sql`, le réimporter pour retrouver exactement les mêmes données.
 
 Pour une base déjà installée avant l’ajout des champs de saisie des colis, sélectionner cette base dans phpMyAdmin et importer une seule fois `database/mise-a-jour-colis.sql`. Cette mise à jour ajoute le nom saisi et la date choisie sans remplacer les colis existants. Sur une installation neuve, `database/etounsi.sql` contient déjà ces colonnes.
 
@@ -168,9 +168,11 @@ Contrôle de revue du 22 novembre 2026 : installation sur base vide vérifiée ;
 
 ## Municipalité et habilitations par rôle
 
+Pour installer le Back Office Municipalité sur un autre ordinateur, configurer la base, les comptes et les droits agents, suivre le guide [docs/installation-validation-municipalite.md](docs/installation-validation-municipalite.md). Le code est partagé par Git ; les bases MySQL, comptes et habilitations restent propres à chaque installation.
+
 Le module Municipalité est activé dans le portail : formulaires d’état civil, demandes avec rendez-vous, suivi, récépissé imprimable, notifications, paiement de démonstration et gestion des services. Les anciens modèles et tables `ServiceMunicipal` / `DemandeMunicipale` restent en place ; le nouveau flux utilise ses tables `municipalite_*` dédiées.
 
-Pour une installation neuve, importez database/etounsi-validation-avec-municipalite.sql pour créer la base complète etounsi_validation, Municipalité incluse. Sur une base existante, importez uniquement database/municipalite-integration.sql dans la base configurée par config.local.php.
+Pour une installation neuve, importez database/etounsi-complet.sql pour créer la base complète etounsi_validation, Municipalité incluse. Sur une base existante, importez uniquement database/municipalite-integration.sql dans la base configurée par config.local.php.
 
 Un administrateur peut créer ou modifier un compte avec le rôle global Agent, puis lui attribuer les droits municipaux « consultation » et « traitement » depuis **Back Office → Municipalité → Accès des agents municipaux**. Le traitement inclut la consultation. Les permissions sont vérifiées côté serveur et leurs changements sont inscrits au journal d’audit. Les Agents CNAM ne reçoivent aucun droit municipal automatiquement.
 

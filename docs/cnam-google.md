@@ -15,9 +15,23 @@ En local, lancer le serveur avec `APP_ENV=development php -S 127.0.0.1:8081 -t .
 
 ## Connexion Google
 
-1. Créer un client OAuth de type application Web dans Google Cloud, activer l’écran de consentement et autoriser le domaine de test.
-2. Déclarer l’URI de redirection exacte de votre environnement. En local, le modèle fourni est `http://127.0.0.1:8081/index.php?page=google-callback`; en production, utiliser l’URL publique en HTTPS.
-3. Copier `google.local.example.php` vers `google.local.php`, puis y renseigner le client ID, le secret et l’URI exacte. Le fichier réel est ignoré par Git : ne jamais publier le secret dans une branche ou un message.
-4. Une fois configuré, **Se connecter avec Google** est disponible sur l’écran de connexion. La liaison à un compte E-Tounsi existant se fait depuis le profil après confirmation de son mot de passe et avec la même adresse vérifiée.
+1. Le client OAuth « E-Tounsi Web (local) » existe déjà dans le projet Google Cloud de l’équipe. Mariem Kaabi transmet le fichier `google.local.php` en privé (message direct, jamais sur GitHub).
+2. Placer ce fichier à la racine du projet, à côté de `index.php`. Il contient `'redirect_uri' => 'auto'` : l’adresse de retour Google est calculée à partir de l’adresse du site, il n’y a rien à modifier.
+3. Ouvrir le site à l’une des adresses autorisées dans Google Cloud :
+
+   | Installation | Adresse à ouvrir |
+   |---|---|
+   | XAMPP, dossier cloné `htdocs/Esprit-PW-2A6-2026-ETounsi` | `http://localhost/Esprit-PW-2A6-2026-ETounsi/index.php` |
+   | XAMPP, ZIP GitHub `htdocs/Esprit-PW-2A6-2026-ETounsi-main` | `http://localhost/Esprit-PW-2A6-2026-ETounsi-main/index.php` |
+   | XAMPP, dossier `htdocs/ETounsi` | `http://localhost/ETounsi/index.php` |
+   | XAMPP, dossier `htdocs/ETounsi-Integration-Preview` | `http://localhost/ETounsi-Integration-Preview/index.php` |
+   | XAMPP sur le port 8080 | `http://localhost:8080/Esprit-PW-2A6-2026-ETounsi/index.php` |
+   | Projet directement dans `htdocs` | `http://localhost/index.php` |
+   | Serveur PHP intégré (`php -S localhost:8081 -t .`) | `http://localhost:8081/index.php` ou `http://127.0.0.1:8081/index.php` |
+   | Kettle Code (Mac de Mariem) | `https://e-tounsi.com/index.php` |
+
+   Utiliser `localhost`, pas l’adresse IP du PC ni un autre nom de dossier : Google refuse toute adresse qui n’est pas dans la liste (erreur `redirect_uri_mismatch`). Pour un autre dossier, le renommer ou demander à Mariem d’ajouter l’adresse dans le client OAuth.
+4. Tant que l’application Google est en mode « Test », seuls les comptes Gmail ajoutés comme utilisateurs tests peuvent se connecter (sinon erreur `403 access_denied`). Envoyer son adresse Gmail à Mariem pour être ajoutée.
+5. Une fois configuré, **Se connecter avec Google** est disponible sur l’écran de connexion. La liaison à un compte E-Tounsi existant se fait depuis le profil après confirmation de son mot de passe et avec la même adresse vérifiée.
 
 Le flux demande uniquement `openid`, `email` et `profile`, avec `state`, `nonce` et PKCE. Le serveur vérifie la signature et l’audience de l’identité avant de créer la liaison. Google ne donne jamais le rôle `Administrateur` : celui-ci reste attribué depuis l’espace d’administration.
