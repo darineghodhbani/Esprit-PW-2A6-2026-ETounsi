@@ -6,6 +6,9 @@ require_once __DIR__ . '/../Models/Beneficiaire.php';
 require_once __DIR__ . '/DocumentCNAMController.php';
 
 class BeneficiaireController extends CnamController {
+    public function documentsMunicipauxDuCitoyen(int $citoyen): array {
+        return $this->all("SELECT d.id_document,d.type_document,d.date_depot,d.statut FROM municipalite_document d JOIN municipalite_demande m ON m.id_demande=d.id_demande JOIN municipalite_service s ON s.id_service=m.id_service WHERE m.id_citoyen=? AND s.type_formulaire='naissance' AND d.statut IN ('pret_a_retirer','delivre') ORDER BY d.date_depot DESC,d.id_document DESC",[$citoyen]);
+    }
     public function duCitoyen(int $citoyen): array {
         return $this->all('SELECT b.* FROM beneficiaire b JOIN assure_social a ON a.id_assure=b.id_assure WHERE a.id_citoyen=? ORDER BY b.id_beneficiaire',[$citoyen]);
     }
@@ -25,6 +28,12 @@ class BeneficiaireController extends CnamController {
                     if ($b['lien_parente']==='SOI' || $b['statut_validation']==='VALIDE') throw new DomainException('Ce bénéficiaire ne peut plus être modifié.',409);
                 }
                 $d = CnamValidation::beneficiaire($data);
+                $documentMunicipal = null;
+                if (isset($data['id_document_municipal']) && $data['id_document_municipal'] !== '') {
+                    $documentMunicipal = CnamValidation::id($data['id_document_municipal']);
+                    $document = $this->one("SELECT d.id_document FROM municipalite_document d JOIN municipalite_demande m ON m.id_demande=d.id_demande JOIN municipalite_service s ON s.id_service=m.id_service WHERE d.id_document=? AND m.id_citoyen=? AND s.type_formulaire='naissance' AND d.statut IN ('pret_a_retirer','delivre') FOR UPDATE",[$documentMunicipal,$citoyen]);
+                    if (!$document) throw new DomainException('Choisissez un extrait municipal délivré qui appartient à votre compte.',422);
+                }
                 $stored = $documents->stocker($files,'RATTACHEMENT');
                 if (!$stored && ($id===null || !$documents->beneficiaire($id))) throw new DomainException('Ajoutez un justificatif de rattachement.',422);
                 if ($id===null) {
@@ -33,7 +42,8 @@ class BeneficiaireController extends CnamController {
                     $id = (int)$this->db->lastInsertId();
                 } else $this->execute("UPDATE beneficiaire SET nom=?,prenom=?,date_naissance=?,lien_parente=?,statut_validation='EN_ATTENTE' WHERE id_beneficiaire=?",
                     [$d['nom'],$d['prenom'],$d['date_naissance'],$d['lien_parente'],$id]);
-                $documents->attacher($id,null,$stored);
+                $documents->attacher($id,null,$stored,$stored ? $documentMunicipal : null);
+                if (!$stored && $documentMunicipal !== null) $documents->lierDernierJustificatifMunicipal($id,$documentMunicipal);
                 return $id;
             });
         } catch (Throwable $e) { DocumentCNAMController::effacerFichiers($stored); throw $e; }
@@ -75,6 +85,7 @@ class BeneficiaireController extends CnamController {
         if ($id!==null) foreach ($owned as $beneficiaire) if ((int)$beneficiaire['id_beneficiaire']===$id) $old=$beneficiaire;
         if ($id!==null && !$old) { http_response_code(404); exit('Bénéficiaire introuvable.'); }
         $erreurs=[];
+        $documentsMunicipaux=$this->documentsMunicipauxDuCitoyen($user['id']);
         if ($_SERVER['REQUEST_METHOD']==='POST') {
             try {
                 $idPost=isset($_POST['id_beneficiaire']) && $_POST['id_beneficiaire']!==''?CnamValidation::id($_POST['id_beneficiaire']):null;
@@ -86,7 +97,7 @@ class BeneficiaireController extends CnamController {
             $old=array_merge($old,$_POST);
         }
         $this->renderFront('cnam/beneficiaireForm',['title'=>tr('Ajouter un bénéficiaire','إضافة مستفيد'),'currentPage'=>'beneficiaire-form',
-            'old'=>$old,'erreurs'=>$erreurs,'documents'=>$id? (new DocumentCNAMController())->beneficiaire($id):[]]);
+            'old'=>$old,'erreurs'=>$erreurs,'documents'=>$id? (new DocumentCNAMController())->beneficiaire($id):[],'documentsMunicipaux'=>$documentsMunicipaux]);
     }
 
     public function supprimer(): void {

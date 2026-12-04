@@ -4,7 +4,7 @@ Ces relations s'appuient sur les tables métier déjà présentes. Elles n'ajout
 
 ## Municipalité ↔ CNAM
 
-Un justificatif `document_cnam` peut référencer un document civil de la Municipalité avec la clé étrangère nullable `document_cnam.id_document_municipal` vers `municipalite_document.id_document`. Le document CNAM est déjà rattaché à `beneficiaire` par `document_cnam.id_beneficiaire` : la chaîne relie donc un bénéficiaire à son justificatif et à la demande municipale qui a produit l'extrait. La clé est dans la table CNAM dépendante, comme demandé.
+Le formulaire CNAM d'ajout d'un bénéficiaire permet de choisir un extrait municipal déjà délivré et appartenant au citoyen. Le scan doit toujours être joint au dossier CNAM ; son enregistrement conserve aussi la clé étrangère nullable `document_cnam.id_document_municipal` vers `municipalite_document.id_document`. Le document CNAM est déjà rattaché à `beneficiaire` par `document_cnam.id_beneficiaire` : la chaîne relie donc le bénéficiaire à son justificatif téléversé et à la demande municipale qui a produit l'extrait. La clé est dans la table CNAM dépendante.
 
 La contrainte `fk_document_cnam_municipalite` est additive. Si la demande municipale liée est supprimée, le fichier CNAM et le bénéficiaire restent ; seul le lien devient `NULL`.
 
