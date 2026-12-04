@@ -22,9 +22,28 @@
                 <?php endif; ?>
 
                 <div class="alert alert-info">
-                    <p>Cliquez sur « Payer », puis réglez le montant au bureau de poste.
-                       L'impôt passe à « Payé » après validation par l'administration.</p>
+                    <p>Cliquez sur « Payer », puis choisissez : payer par carte (l'impôt est payé tout de suite)
+                       ou payer à la poste (l'impôt passe à « Payé » après validation par l'administration).</p>
                 </div>
+
+                <form method="get" action="index.php" class="field-row">
+                    <input type="hidden" name="page" value="payer-impot">
+                    <div class="field">
+                        <label for="statut">Afficher</label>
+                        <select id="statut" name="statut">
+                            <option value="">Tous mes impôts</option>
+                            <?php foreach (ImpotController::STATUTS as $cle => $libelle): ?>
+                                <option value="<?php echo $cle; ?>" <?php if ($statut == $cle) echo 'selected'; ?>><?php echo e($libelle); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <button type="submit" class="button button-small button-dark">Filtrer</button>
+                        <?php if ($statut !== ''): ?>
+                            <a href="index.php?page=payer-impot" class="button button-small button-light">Effacer</a>
+                        <?php endif; ?>
+                    </div>
+                </form>
 
                 <div class="table-scroll">
                     <table>
@@ -60,12 +79,7 @@
                                     </td>
                                     <td>
                                         <?php if ($i['statut'] == 'non_paye'): ?>
-                                            <form method="post" action="index.php?page=payer-impot"
-                                                  data-confirm="Vous devez régler <?php echo $i['montant']; ?> DT au bureau de poste. Confirmer ?">
-<input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
-                                                <input type="hidden" name="id" value="<?php echo $i['id']; ?>">
-                                                <button type="submit" class="button button-small button-dark">Payer</button>
-                                            </form>
+                                            <a href="index.php?page=payer-impot&id=<?php echo $i['id']; ?>" class="button button-small button-dark">Payer</a>
                                         <?php elseif ($i['statut'] == 'en_attente'): ?>
                                             À régler à la poste
                                         <?php else: ?>

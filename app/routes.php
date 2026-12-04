@@ -25,8 +25,11 @@ $routes = [
     'confidentialite' => ['PagesController', 'confidentialite'],
 
     'declarer-propriete'     => ['ProprieteController', 'declarer'],
+    'modifier-propriete'     => ['ProprieteController', 'modifier'],
+    'supprimer-propriete'    => ['ProprieteController', 'supprimer'],
     'payer-impot'            => ['ImpotController', 'payer'],
     'mes-recus'              => ['ImpotController', 'recus'],
+    'recu-impot'             => ['ImpotController', 'recu'],
     'admin-proprietes'       => ['ProprieteController', 'listBack'],
     'admin-propriete-add'    => ['ProprieteController', 'addBack'],
     'admin-propriete-update' => ['ProprieteController', 'updateBack'],
@@ -143,7 +146,7 @@ $routesPubliques = [
 ];
 $routesAuthentifiees = [
     'profile', 'profil', 'logout', 'deconnexion',
-    'declarer-propriete', 'payer-impot', 'mes-recus',
+    'declarer-propriete', 'modifier-propriete', 'supprimer-propriete', 'payer-impot', 'mes-recus', 'recu-impot',
     'declarer-envoi', 'declarerEnvoi', 'envoi', 'mes-colis', 'mesColis', 'historique',
     'modifier-colis', 'supprimer-colis',
 ];

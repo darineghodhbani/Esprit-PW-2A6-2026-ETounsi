@@ -31,6 +31,9 @@
         max: function (v, n) {
             return v.trim().length <= parseInt(n, 10) ? null : 'Au maximum ' + n + ' caractères.';
         },
+        text: function (v) {
+            return isNaN(v.trim()) ? null : 'Ce champ doit être un texte, pas un nombre.';
+        },
         number: function (v) {
             return /^[0-9]+$/.test(v.trim()) ? null : 'Entrez un nombre entier positif.';
         },
@@ -45,6 +48,12 @@
             today.setHours(0, 0, 0, 0);
             var d = new Date(v);
             return !isNaN(d) && d >= today ? null : "La date doit être aujourd'hui ou plus tard.";
+        },
+        carte: function (v) {
+            return /^[0-9]{16}$/.test(v.trim()) ? null : 'Le numéro de carte doit contenir 16 chiffres.';
+        },
+        code: function (v) {
+            return /^[0-9]{3}$/.test(v.trim()) ? null : 'Le code doit contenir 3 chiffres.';
         }
     };
 

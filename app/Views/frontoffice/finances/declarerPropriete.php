@@ -40,7 +40,7 @@
                             <div class="field">
                                 <label for="reference">Référence (titre foncier ou immatriculation)</label>
                                 <input type="text" id="reference" name="reference" value="<?php echo e($old['reference']); ?>"
-                                       placeholder="TF-123456" data-validate="required|min:3|max:50">
+                                       placeholder="TF-123456" data-validate="required|text" maxlength="50">
                                 <?php if (isset($erreurs['reference'])): ?>
                                     <p class="field-error server-error"><?php echo $erreurs['reference']; ?></p>
                                 <?php endif; ?>
@@ -50,7 +50,7 @@
                             <div class="field">
                                 <label for="adresse">Adresse</label>
                                 <input type="text" id="adresse" name="adresse" value="<?php echo e($old['adresse']); ?>"
-                                       placeholder="12 rue de Marseille, Tunis" data-validate="required|min:5|max:150">
+                                       placeholder="12 rue de Marseille, Tunis" data-validate="required|text" maxlength="150">
                                 <?php if (isset($erreurs['adresse'])): ?>
                                     <p class="field-error server-error"><?php echo $erreurs['adresse']; ?></p>
                                 <?php endif; ?>
@@ -77,11 +77,12 @@
                                 <th>Type</th>
                                 <th>Adresse</th>
                                 <th>Valeur (DT)</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (count($mesProprietes) == 0): ?>
-                                <tr><td colspan="4">Vous n'avez encore aucune propriété.</td></tr>
+                                <tr><td colspan="5">Vous n'avez encore aucune propriété.</td></tr>
                             <?php endif; ?>
 
                             <?php foreach ($mesProprietes as $p): ?>
@@ -90,6 +91,15 @@
                                     <td><?php echo ProprieteController::TYPES[$p['type']]; ?></td>
                                     <td><?php echo e($p['adresse']); ?></td>
                                     <td><?php echo $p['valeur']; ?></td>
+                                    <td style="display: flex; gap: 6px;">
+                                        <a href="index.php?page=modifier-propriete&id=<?php echo $p['id']; ?>" class="button button-small button-light">Modifier</a>
+                                        <form method="post" action="index.php?page=supprimer-propriete"
+                                              data-confirm="Supprimer cette propriété ?">
+<input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+                                            <input type="hidden" name="id" value="<?php echo $p['id']; ?>">
+                                            <button type="submit" class="button button-small button-dark">Supprimer</button>
+                                        </form>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

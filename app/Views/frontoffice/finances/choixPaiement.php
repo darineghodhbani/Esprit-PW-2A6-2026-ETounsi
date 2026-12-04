@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <?php require_once __DIR__ . '/../includes/head.php'; ?>
+</head>
+<body class="page-profile">
+    <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
+    <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
+
+    <main id="main">
+        <div class="workspace container">
+            <?php require_once __DIR__ . '/menu.php'; ?>
+
+            <div class="workspace-content">
+                <h1>Payer un impôt</h1>
+
+                <div class="alert alert-info">
+                    <p>Propriété : <strong><?php echo e($impot['reference']); ?></strong>
+                       — Année : <strong><?php echo $impot['annee']; ?></strong>
+                       — Montant : <strong><?php echo $impot['montant']; ?> DT</strong></p>
+                </div>
+
+                <!-- Choix 1 : payer en espèces à la poste -->
+                <div class="profile-card surface">
+                    <h2>Payer à la poste (espèces)</h2>
+                    <p>Vous réglez le montant au bureau de poste. L'impôt passe à « Payé » après validation par l'administration.</p>
+                    <form method="post" action="index.php?page=payer-impot&id=<?php echo $impot['id']; ?>">
+                        <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+                        <input type="hidden" name="mode" value="poste">
+                        <button type="submit" class="button button-dark">Payer à la poste</button>
+                    </form>
+                </div>
+
+                <!-- Choix 2 : payer par carte -->
+                <div class="profile-card surface">
+                    <h2>Payer par carte</h2>
+                    <form method="post" action="index.php?page=payer-impot&id=<?php echo $impot['id']; ?>" class="stack" novalidate data-validate-form>
+                        <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+                        <input type="hidden" name="mode" value="carte">
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="numero_carte">Numéro de carte</label>
+                                <input type="text" id="numero_carte" name="numero_carte" placeholder="1234567812345678"
+                                       maxlength="16" data-validate="required|carte">
+                                <?php if (isset($erreurs['numero_carte'])): ?>
+                                    <p class="field-error server-error"><?php echo $erreurs['numero_carte']; ?></p>
+                                <?php endif; ?>
+                            </div>
+                            <div class="field">
+                                <label for="code_carte">Code</label>
+                                <input type="password" id="code_carte" name="code_carte" placeholder="123"
+                                       maxlength="3" data-validate="required|code">
+                                <?php if (isset($erreurs['code_carte'])): ?>
+                                    <p class="field-error server-error"><?php echo $erreurs['code_carte']; ?></p>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                        <button type="submit" class="button button-brand">Payer par carte</button>
+                    </form>
+                </div>
+
+                <a href="index.php?page=payer-impot" class="button button-small button-light">Retour</a>
+            </div>
+        </div>
+    </main>
+
+    <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+    <?php require_once __DIR__ . '/../includes/scripts.php'; ?>
+    <script src="assets/frontoffice/js/validation.js"></script>
+</body>
+</html>

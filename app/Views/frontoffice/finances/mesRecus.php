@@ -33,6 +33,7 @@
                                     <span>Année <?php echo $r['annee']; ?></span>
                                     <span class="receipt-amount"><?php echo $r['montant']; ?><small>DT</small></span>
                                 </div>
+                                <a href="index.php?page=recu-impot&id=<?php echo $r['id']; ?>" class="button button-small button-light">Imprimer / PDF</a>
                             </li>
                         <?php endforeach; ?>
                     </ul>

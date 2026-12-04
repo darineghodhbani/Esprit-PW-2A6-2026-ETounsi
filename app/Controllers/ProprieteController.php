@@ -11,14 +11,31 @@ class ProprieteController extends Controller {
         'voiture' => 'Voiture', 'local_commercial' => 'Local commercial',
     ];
 
-    public function listerProprietes() {
+    public function listerProprietes($recherche = '', $tri = '') {
         $sql = "SELECT propriete.*, CONCAT(citoyen.prenom, ' ', citoyen.nom) AS proprietaire
-                FROM propriete JOIN citoyen ON propriete.id_citoyen = citoyen.id_citoyen
-                ORDER BY propriete.id ASC";
+                FROM propriete JOIN citoyen ON propriete.id_citoyen = citoyen.id_citoyen";
+        $parametres = [];
+
+        // recherche par référence ou adresse
+        if ($recherche != '') {
+            $sql .= " WHERE propriete.reference LIKE :motif1 OR propriete.adresse LIKE :motif2";
+            $parametres['motif1'] = '%' . $recherche . '%';
+            $parametres['motif2'] = '%' . $recherche . '%';
+        }
+
+        // tri par valeur
+        if ($tri == 'valeur_asc') {
+            $sql .= " ORDER BY propriete.valeur ASC";
+        } elseif ($tri == 'valeur_desc') {
+            $sql .= " ORDER BY propriete.valeur DESC";
+        } else {
+            $sql .= " ORDER BY propriete.id ASC";
+        }
         $db = Database::getConnection();
         try {
-            $liste = $db->query($sql);
-            return $liste->fetchAll();
+            $query = $db->prepare($sql);
+            $query->execute($parametres);
+            return $query->fetchAll();
         } catch (Exception $e) {
             echo 'Error: ' . $e->getMessage();
         }
@@ -48,11 +65,36 @@ class ProprieteController extends Controller {
         }
     }
 
-    public function compterProprietes() {
-        $sql = "SELECT COUNT(*) FROM propriete";
+    public function recupererProprieteCitoyen($id, $idCitoyen) {
+        $sql = "SELECT * FROM propriete WHERE id = :id AND id_citoyen = :id_citoyen";
         $db = Database::getConnection();
         try {
-            return $db->query($sql)->fetchColumn();
+            $query = $db->prepare($sql);
+            $query->execute(['id' => $id, 'id_citoyen' => $idCitoyen]);
+            return $query->fetch();
+        } catch (Exception $e) {
+            echo 'Error: ' . $e->getMessage();
+        }
+    }
+
+    public function compterImpotsPropriete($id) {
+        $sql = "SELECT COUNT(*) FROM impot WHERE id_propriete = :id";
+        $db = Database::getConnection();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute(['id' => $id]);
+            return $query->fetchColumn();
+        } catch (Exception $e) {
+            echo 'Error: ' . $e->getMessage();
+        }
+    }
+
+    public function statistiquesProprietes() {
+        $sql = "SELECT COUNT(*) AS nb, SUM(valeur) AS valeur_totale, COUNT(DISTINCT id_citoyen) AS nb_proprietaires
+                FROM propriete";
+        $db = Database::getConnection();
+        try {
+            return $db->query($sql)->fetch();
         } catch (Exception $e) {
             echo 'Error: ' . $e->getMessage();
         }
@@ -132,26 +174,31 @@ class ProprieteController extends Controller {
             $erreurs['id_citoyen'] = 'Veuillez choisir un citoyen.';
         }
 
-        if (!isset(self::TYPES[$d['type']])) {
+        if ($d['type'] == '') {
             $erreurs['type'] = 'Veuillez choisir un type.';
         }
 
-        if ($d['reference'] === '') {
+        // la référence est un texte (ex : TF-123456), pas un nombre
+        if ($d['reference'] == '') {
             $erreurs['reference'] = 'La référence est obligatoire.';
-        } elseif (strlen($d['reference']) < 3 || strlen($d['reference']) > 50) {
-            $erreurs['reference'] = 'La référence doit contenir 3 à 50 caractères.';
+        } elseif (is_numeric($d['reference'])) {
+            $erreurs['reference'] = 'La référence doit être un texte (ex : TF-123456).';
         }
 
-        if ($d['adresse'] === '') {
+        // l'adresse est un texte, pas un nombre
+        if ($d['adresse'] == '') {
             $erreurs['adresse'] = "L'adresse est obligatoire.";
-        } elseif (strlen($d['adresse']) < 5 || strlen($d['adresse']) > 150) {
-            $erreurs['adresse'] = "L'adresse doit contenir 5 à 150 caractères.";
+        } elseif (is_numeric($d['adresse'])) {
+            $erreurs['adresse'] = "L'adresse doit être un texte.";
         }
 
-        if ($d['valeur'] === '') {
+        // la valeur doit être un nombre plus grand que 0
+        if ($d['valeur'] == '') {
             $erreurs['valeur'] = 'La valeur est obligatoire.';
-        } elseif (!ctype_digit($d['valeur']) || $d['valeur'] == 0) {
-            $erreurs['valeur'] = 'La valeur doit être un nombre entier positif.';
+        } elseif (!is_numeric($d['valeur'])) {
+            $erreurs['valeur'] = 'La valeur doit être un nombre.';
+        } elseif ($d['valeur'] <= 0) {
+            $erreurs['valeur'] = 'La valeur doit être plus grande que 0.';
         }
 
         return $erreurs;
@@ -187,14 +234,81 @@ class ProprieteController extends Controller {
         ]);
     }
 
+    public function modifier(): void {
+        CitoyenController::requireLogin();
+        $idCitoyen = (int) $_SESSION['id_citoyen'];
+
+        $id = (int) $_GET['id'];
+        $erreurs = [];
+        $old = $this->recupererProprieteCitoyen($id, $idCitoyen);
+
+        if (!$old) {
+            header('Location: index.php?page=declarer-propriete');
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $old = self::clean($_POST);
+            $old['id_citoyen'] = $idCitoyen;
+            $erreurs = $this->verifierPropriete($old);
+
+            if (count($erreurs) == 0) {
+                $propriete = new Propriete($id, $idCitoyen, $old['type'], $old['reference'], $old['adresse'], (int) $old['valeur']);
+                $this->modifierPropriete($propriete, $id);
+                $_SESSION['flash'] = ['type' => 'success', 'message' => 'Propriété modifiée avec succès.'];
+                header('Location: index.php?page=declarer-propriete');
+                exit;
+            }
+        }
+
+        $this->renderFront('finances/modifierPropriete', [
+            'title'       => 'Modifier une propriété — E-Tounsi',
+            'currentPage' => 'declarer-propriete',
+            'id'          => $id,
+            'erreurs'     => $erreurs,
+            'old'         => $old,
+        ]);
+    }
+
+    public function supprimer(): void {
+        CitoyenController::requireLogin();
+        $idCitoyen = (int) $_SESSION['id_citoyen'];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $propriete = $this->recupererProprieteCitoyen((int) $_POST['id'], $idCitoyen);
+
+            if (!$propriete) {
+                $_SESSION['flash'] = ['type' => 'error', 'message' => 'Suppression impossible.'];
+            } elseif ($this->compterImpotsPropriete($propriete['id']) > 0) {
+                $_SESSION['flash'] = ['type' => 'error', 'message' => 'Impossible de supprimer une propriété qui a des impôts.'];
+            } else {
+                $this->supprimerPropriete($propriete['id']);
+                $_SESSION['flash'] = ['type' => 'success', 'message' => 'Propriété supprimée.'];
+            }
+        }
+        header('Location: index.php?page=declarer-propriete');
+        exit;
+    }
+
     public function listBack(): void {
         CitoyenController::requireAdmin();
+
+        $recherche = '';
+        $tri = '';
+        if (isset($_GET['q'])) {
+            $recherche = trim($_GET['q']);
+        }
+        if (isset($_GET['tri'])) {
+            $tri = $_GET['tri'];
+        }
 
         $this->renderBack('finances/proprietes', [
             'title'       => 'Propriétés — E-Tounsi',
             'currentPage' => 'admin-proprietes',
-            'liste'       => $this->listerProprietes(),
-            'total'       => $this->compterProprietes(),
+            'liste'       => $this->listerProprietes($recherche, $tri),
+            'stats'       => $this->statistiquesProprietes(),
+            'recherche'   => $recherche,
+            'tri'         => $tri,
         ]);
     }
 

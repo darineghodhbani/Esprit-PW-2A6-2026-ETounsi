@@ -46,7 +46,7 @@
       <div class="col-12 col-md-6">
         <label for="reference" class="form-label-custom">Référence (titre foncier ou immatriculation)</label>
         <input type="text" class="form-control-custom" id="reference" name="reference"
-               value="<?php echo e($old['reference']); ?>" placeholder="TF-123456" data-validate="required|min:3|max:50">
+               value="<?php echo e($old['reference']); ?>" placeholder="TF-123456" data-validate="required|text" maxlength="50">
         <?php if (isset($erreurs['reference'])): ?>
           <div class="invalid-feedback d-block server-error"><?php echo $erreurs['reference']; ?></div>
         <?php endif; ?>
@@ -64,7 +64,7 @@
       <div class="col-12">
         <label for="adresse" class="form-label-custom">Adresse</label>
         <input type="text" class="form-control-custom" id="adresse" name="adresse"
-               value="<?php echo e($old['adresse']); ?>" placeholder="12 rue de Marseille, Tunis" data-validate="required|min:5|max:150">
+               value="<?php echo e($old['adresse']); ?>" placeholder="12 rue de Marseille, Tunis" data-validate="required|text" maxlength="150">
         <?php if (isset($erreurs['adresse'])): ?>
           <div class="invalid-feedback d-block server-error"><?php echo $erreurs['adresse']; ?></div>
         <?php endif; ?>

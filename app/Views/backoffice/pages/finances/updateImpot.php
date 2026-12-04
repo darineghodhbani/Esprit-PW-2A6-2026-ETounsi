@@ -41,8 +41,13 @@
 
       <div class="col-12 col-md-6">
         <label for="montant" class="form-label-custom">Montant (DT)</label>
-        <input type="text" class="form-control-custom" id="montant" name="montant"
-               value="<?php echo e($old['montant']); ?>" placeholder="340" data-validate="required|number|positive">
+        <input type="text" class="form-control-custom" id="montant" value="Calculé automatiquement" disabled>
+        <div class="small text-muted mt-1">
+          Valeur de la propriété × taux :
+          <?php foreach (ImpotController::TAUX as $type => $taux): ?>
+            <span class="me-2"><?php echo e(ProprieteController::TYPES[$type]); ?> <strong><?php echo $taux; ?> %</strong></span>
+          <?php endforeach; ?>
+        </div>
         <?php if (isset($erreurs['montant'])): ?>
           <div class="invalid-feedback d-block server-error"><?php echo $erreurs['montant']; ?></div>
         <?php endif; ?>
@@ -51,7 +56,7 @@
       <div class="col-12 col-md-6">
         <label for="date_limite" class="form-label-custom">Date limite</label>
         <input type="date" class="form-control-custom" id="date_limite" name="date_limite"
-               value="<?php echo e($old['date_limite']); ?>" data-validate="required|date">
+               value="<?php echo e($old['date_limite']); ?>" data-validate="required">
         <?php if (isset($erreurs['date_limite'])): ?>
           <div class="invalid-feedback d-block server-error"><?php echo $erreurs['date_limite']; ?></div>
         <?php endif; ?>

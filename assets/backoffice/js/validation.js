@@ -31,6 +31,9 @@
         max: function (v, n) {
             return v.trim().length <= parseInt(n, 10) ? null : 'Au maximum ' + n + ' caractères.';
         },
+        text: function (v) {
+            return isNaN(v.trim()) ? null : 'Ce champ doit être un texte, pas un nombre.';
+        },
         number: function (v) {
             return /^[0-9]+$/.test(v.trim()) ? null : 'Entrez un nombre entier positif.';
         },
