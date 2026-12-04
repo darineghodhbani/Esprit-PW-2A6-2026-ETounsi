@@ -6,7 +6,6 @@
   </div>
   <div class="poste-table-actions">
     <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-demandes-municipales">Voir les demandes</a>
-    <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-municipalite-agents">Gérer les accès agents</a>
   </div>
 </header>
 

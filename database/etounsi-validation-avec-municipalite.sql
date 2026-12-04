@@ -391,17 +391,6 @@ CREATE TABLE IF NOT EXISTS municipalite_notification (
   INDEX idx_municipalite_notification_citoyen (id_citoyen, lu, cree_le)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Droits Municipalité attribués aux comptes Agent par un administrateur.
-CREATE TABLE IF NOT EXISTS municipalite_agent_access (
-  id_citoyen INT NOT NULL PRIMARY KEY,
-  consulter_demandes TINYINT(1) NOT NULL DEFAULT 0,
-  traiter_demandes TINYINT(1) NOT NULL DEFAULT 0,
-  modifie_par INT DEFAULT NULL,
-  modifie_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  CONSTRAINT fk_municipalite_access_agent FOREIGN KEY (id_citoyen) REFERENCES citoyen(id_citoyen) ON DELETE CASCADE,
-  CONSTRAINT fk_municipalite_access_admin FOREIGN KEY (modifie_par) REFERENCES citoyen(id_citoyen) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 INSERT INTO municipalite_service (libelle,type_formulaire,description,pieces_requises,frais,mode_traitement) VALUES
 ('Extrait de naissance','naissance','Demande de délivrance d’un extrait de naissance.','Pièce d’identité nationale (à confirmer auprès de la municipalité)',0.500,'formulaire'),
 ('Copie d’acte de naissance','naissance','Demande d’une copie d’acte de naissance.','Pièce d’identité nationale (à confirmer auprès de la municipalité)',2.000,'formulaire'),

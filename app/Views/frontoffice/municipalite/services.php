@@ -4,7 +4,6 @@
   <p>Choisissez un service pour déposer une demande ou prendre rendez-vous. Retrouvez ensuite le récépissé, le paiement et les notifications dans votre suivi.</p>
   <div class="d-flex flex-wrap gap-2">
     <a class="btn-custom btn-custom-primary" href="index.php?page=municipalite-suivi">Mes demandes et notifications</a>
-    <?php if (($utilisateur['role'] ?? '') === 'admin'): ?><a class="btn-custom btn-custom-light" href="index.php?page=admin-municipalite-agents">Accès des agents municipaux</a><?php endif; ?>
   </div>
 </section>
 <form class="search-form" method="get" action="index.php" role="search">

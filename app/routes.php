@@ -146,10 +146,8 @@ $routes['municipalite-paiement-retour'] = ['MunicipaliteModuleController', 'reto
 $routes['admin-services-municipaux'] = ['MunicipaliteModuleController', 'servicesAdmin', ['GET'], 'admin'];
 $routes['admin-services'] = ['MunicipaliteModuleController', 'servicesAdmin', ['GET'], 'admin'];
 $routes['admin-municipalite-service-save'] = ['MunicipaliteModuleController', 'enregistrerServiceAdmin', ['POST'], 'admin'];
-$routes['admin-demandes-municipales'] = ['MunicipaliteModuleController', 'demandesAdmin', ['GET'], ['agent','admin']];
-$routes['admin-demande-municipale-statut'] = ['MunicipaliteModuleController', 'statutAdmin', ['POST'], ['agent','admin']];
-$routes['admin-municipalite-agents'] = ['MunicipaliteModuleController', 'agentsMunicipalite', ['GET'], 'admin'];
-$routes['admin-municipalite-acces'] = ['MunicipaliteModuleController', 'affecterAgentMunicipalite', ['POST'], 'admin'];
+$routes['admin-demandes-municipales'] = ['MunicipaliteModuleController', 'demandesAdmin', ['GET'], 'admin'];
+$routes['admin-demande-municipale-statut'] = ['MunicipaliteModuleController', 'statutAdmin', ['POST'], 'admin'];
 
 // Politique globale : chaque route doit déclarer qui peut l'utiliser.
 $routesPubliques = [
