@@ -52,6 +52,9 @@
             today.setHours(0, 0, 0, 0);
             var d = new Date(v);
             return !isNaN(d) && d >= today ? null : "La date doit être aujourd'hui ou plus tard.";
+        },
+        recu: function (v) {
+            return /^[A-Za-z0-9][A-Za-z0-9\/-]{3,29}$/.test(v.trim()) ? null : 'La référence du reçu contient 4 à 30 caractères : lettres, chiffres, - ou /.';
         }
     };
 

@@ -233,6 +233,7 @@ return [
     "service.cnam.suivi" => "متابعة المطالب والقرارات",
     "service.transport.lignes" => "اكتشاف الخطوط",
     "service.transport.stations" => "المحطات والتعريفات",
+    "service.transport.abonnements" => "اشتراكاتي",
     "service.municipalite.services" => "الخدمات البلدية",
     "service.municipalite.suivi" => "متابعة المطالب",
     "service.municipalite.appointments" => "حجز موعد في البلدية",

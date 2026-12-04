@@ -16,6 +16,7 @@ class AuditController extends Controller {
         'ACCOUNT_SUSPENDED' => 'Suspension du compte',
         'ACCOUNT_ACTIVATED' => 'Activation du compte',
         'ACCESS_DENIED' => 'Accès refusé',
+        'ABONNEMENT_PAYE' => 'Paiement d’un abonnement transport',
     ];
 
     private PDO $db;

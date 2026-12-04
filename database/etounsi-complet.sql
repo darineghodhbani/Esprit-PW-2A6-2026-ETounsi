@@ -1,4 +1,4 @@
--- E-Tounsi : base complète (tous les modules, CNAM, Google, Municipalité) avec les données de démonstration.
+-- E-Tounsi : base complète (tous les modules, CNAM, Google, Municipalité, abonnements Transport) avec les données de démonstration.
 -- Import : phpMyAdmin > Importer ce fichier (aucune base à sélectionner). Il recrée la base `etounsi_validation`.
 -- Comptes : voir docs/comptes-demo-cnam.md et le README. Aucune donnée personnelle réelle.
 CREATE DATABASE IF NOT EXISTS `etounsi_validation` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -16,6 +16,31 @@ SET FOREIGN_KEY_CHECKS=0;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+DROP TABLE IF EXISTS `abonnement_transport`;
+CREATE TABLE `abonnement_transport` (
+  `id_abonnement` int NOT NULL AUTO_INCREMENT,
+  `id_citoyen` int NOT NULL,
+  `id_ligne` int NOT NULL,
+  `id_bureau` int NOT NULL,
+  `formule` enum('Mensuel','Trimestriel','Annuel') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `montant` decimal(8,3) NOT NULL,
+  `reference_paiement` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `statut` enum('en_attente_paiement','paye','annule') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'en_attente_paiement',
+  `reference_recu` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `date_demande` datetime NOT NULL,
+  `date_paiement` datetime DEFAULT NULL,
+  `date_debut` date DEFAULT NULL,
+  `date_fin` date DEFAULT NULL,
+  PRIMARY KEY (`id_abonnement`),
+  UNIQUE KEY `uk_abonnement_reference` (`reference_paiement`),
+  UNIQUE KEY `uk_abonnement_recu` (`reference_recu`),
+  KEY `idx_abonnement_citoyen` (`id_citoyen`),
+  KEY `idx_abonnement_ligne` (`id_ligne`),
+  KEY `idx_abonnement_bureau` (`id_bureau`),
+  CONSTRAINT `fk_abonnement_citoyen` FOREIGN KEY (`id_citoyen`) REFERENCES `citoyen` (`id_citoyen`),
+  CONSTRAINT `fk_abonnement_ligne` FOREIGN KEY (`id_ligne`) REFERENCES `ligne_transport` (`id_ligne`),
+  CONSTRAINT `fk_abonnement_bureau` FOREIGN KEY (`id_bureau`) REFERENCES `bureau_postal` (`id_bureau`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 DROP TABLE IF EXISTS `assure_social`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;

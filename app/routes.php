@@ -116,6 +116,16 @@ foreach (['ligne' => ['LigneTransportController', 'admin-lignes'],
     $routes['admin-' . $entite . '-update'] = [$module[0], 'updateBack', ['GET', 'POST'], 'admin'];
     $routes['admin-' . $entite . '-delete'] = [$module[0], 'deleteBack', ['POST'], 'admin'];
 }
+// Abonnements Transport payés dans un bureau de poste (lien Transport -> Poste).
+require_once __DIR__ . '/Controllers/AbonnementTransportController.php';
+$routes['abonnements-transport'] = ['AbonnementTransportController', 'mesAbonnements', ['GET'], ['citoyen']];
+$routes['abonnement-transport-nouveau'] = ['AbonnementTransportController', 'nouveau', ['GET', 'POST'], ['citoyen']];
+$routes['abonnement-transport'] = ['AbonnementTransportController', 'detail', ['GET'], ['citoyen']];
+$routes['abonnement-transport-annuler'] = ['AbonnementTransportController', 'annuler', ['POST'], ['citoyen']];
+$routes['admin-abonnements'] = ['AbonnementTransportController', 'listBack', ['GET'], 'admin'];
+$routes['admin-abonnement-paiement'] = ['AbonnementTransportController', 'paiementBack', ['GET', 'POST'], 'admin'];
+$routes['admin-abonnement-annuler'] = ['AbonnementTransportController', 'annulerBack', ['POST'], 'admin'];
+$routes['admin-abonnement-delete'] = ['AbonnementTransportController', 'deleteBack', ['POST'], 'admin'];
 
 // Module Municipalité : démarches citoyennes, suivi, paiement et habilitations métiers.
 require_once __DIR__ . '/Controllers/MunicipaliteModuleController.php';
