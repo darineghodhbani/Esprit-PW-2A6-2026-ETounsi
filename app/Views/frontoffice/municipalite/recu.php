@@ -20,4 +20,4 @@ $labels=['telephone_contact'=>'Téléphone','nom'=>'Nom','prenom'=>'Prénom(s)',
   .no-print{display:none!important}
 }
 </style>
-<script src="assets/frontoffice/js/municipalite.js?v=print-1"></script>
+<script src="assets/frontoffice/js/municipalite.js?v=print-2"></script>

@@ -305,8 +305,11 @@ CREATE TABLE IF NOT EXISTS municipalite_demande (
   delegation VARCHAR(150) DEFAULT NULL,
   date_souhaitee DATETIME DEFAULT NULL,
   statut_rdv ENUM('en_attente','confirme','refuse','annule') DEFAULT NULL,
+  id_propriete INT DEFAULT NULL,
   CONSTRAINT fk_municipalite_demande_service FOREIGN KEY (id_service) REFERENCES municipalite_service(id_service),
   CONSTRAINT fk_municipalite_demande_citoyen FOREIGN KEY (id_citoyen) REFERENCES citoyen(id_citoyen) ON DELETE CASCADE,
+  CONSTRAINT fk_municipalite_demande_propriete FOREIGN KEY (id_propriete) REFERENCES propriete(id) ON DELETE SET NULL,
+  INDEX idx_municipalite_demande_propriete (id_propriete),
   INDEX idx_municipalite_demande_citoyen (id_citoyen, date_depot),
   INDEX idx_municipalite_demande_statut (statut)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
