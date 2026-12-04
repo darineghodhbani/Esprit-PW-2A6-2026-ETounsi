@@ -127,6 +127,19 @@ class ImpotController extends Controller {
         }
     }
 
+    // Utilisée par le module Municipalité : nombre d'impôts non payés d'une propriété.
+    public function compterImpotsNonPayesPropriete($idPropriete) {
+        $sql = "SELECT COUNT(*) FROM impot WHERE id_propriete = :id_propriete AND statut = 'non_paye'";
+        $db = Database::getConnection();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute(['id_propriete' => $idPropriete]);
+            return $query->fetchColumn();
+        } catch (Exception $e) {
+            echo 'Error: ' . $e->getMessage();
+        }
+    }
+
     public function ajouterImpot(Impot $impot) {
         $sql = "INSERT INTO impot (id_propriete, annee, montant, date_limite, statut)
                 VALUES (:id_propriete, :annee, :montant, :date_limite, :statut)";

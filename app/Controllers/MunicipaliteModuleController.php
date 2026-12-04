@@ -8,10 +8,15 @@ require_once __DIR__ . '/../Models/RendezVous.php';
 require_once __DIR__ . '/../Models/DocumentMunicipal.php';
 require_once __DIR__ . '/../Models/PaiementMunicipal.php';
 require_once __DIR__ . '/../Models/NotificationMunicipale.php';
+require_once __DIR__ . '/ProprieteController.php';
+require_once __DIR__ . '/ImpotController.php';
 
 /** Module Municipalité intégré au compte et au thème communs E-Tounsi. */
 class MunicipaliteModuleController extends Controller
 {
+    // Lien avec la Recette des Finances : ce service concerne une propriété du citoyen.
+    public const SERVICE_DOMAINE_PUBLIC = 'Autorisation d’occupation du domaine public';
+
     private function db(): PDO
     {
         return Database::getConnection();
@@ -209,7 +214,14 @@ class MunicipaliteModuleController extends Controller
         $currentPage = 'municipalite-services';
         $title = $service['libelle'] . ' · E-Tounsi';
         $delegations = require __DIR__ . '/../Data/municipalite-delegations.php';
-        $this->renderFront('municipalite/formulaire', compact('service', 'delegations', 'currentPage', 'title'));
+
+        // Liste des propriétés du citoyen (seulement pour l'autorisation du domaine public)
+        $proprietes = [];
+        if ($service['libelle'] === self::SERVICE_DOMAINE_PUBLIC) {
+            $proprieteController = new ProprieteController();
+            $proprietes = $proprieteController->listerProprietesCitoyen($this->citoyenId());
+        }
+        $this->renderFront('municipalite/formulaire', compact('service', 'delegations', 'currentPage', 'title', 'proprietes'));
     }
     public function enregistrer(): void
     {
@@ -227,6 +239,20 @@ class MunicipaliteModuleController extends Controller
         $errors = [];
         if (!$telephone) {
             $errors[] = 'Téléphone tunisien invalide : utilisez 8 chiffres, par exemple 20123456.';
+        }
+
+        // Lien avec la Recette des Finances : la propriété doit appartenir au citoyen
+        // et ne doit avoir aucun impôt non payé.
+        $idPropriete = null;
+        if ($service['libelle'] === self::SERVICE_DOMAINE_PUBLIC) {
+            $idPropriete = (int) ($_POST['id_propriete'] ?? 0);
+            $proprieteController = new ProprieteController();
+            $impotController = new ImpotController();
+            if (!$proprieteController->recupererProprieteCitoyen($idPropriete, $this->citoyenId())) {
+                $errors[] = 'Choisissez une de vos propriétés.';
+            } elseif ($impotController->compterImpotsNonPayesPropriete($idPropriete) > 0) {
+                $errors[] = 'Cette propriété a des impôts non payés. Réglez-les dans la Recette des Finances avant de demander cette autorisation.';
+            }
         }
 
         [$details, $detailErrors, $name] = $this->details($service['type_formulaire'], $_POST);
@@ -272,12 +298,13 @@ class MunicipaliteModuleController extends Controller
             $governorate ?: null,
             $delegation ?: null,
             $appointmentDate?->format('Y-m-d H:i:s'),
+            $idPropriete,
         );
 
         $db = $this->db();
         $db->beginTransaction();
         try {
-            $insertRequest = $db->prepare('INSERT INTO municipalite_demande (id_service,id_citoyen,nom_concerne,telephone_contact,date_acte,lieu_acte,precision_demande,gouvernorat,delegation,date_souhaitee,statut_rdv) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+            $insertRequest = $db->prepare('INSERT INTO municipalite_demande (id_service,id_citoyen,nom_concerne,telephone_contact,date_acte,lieu_acte,precision_demande,gouvernorat,delegation,date_souhaitee,statut_rdv,id_propriete) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
             $insertRequest->execute([
                 $request->getServiceId(),
                 $request->getCitoyenId(),
@@ -290,6 +317,7 @@ class MunicipaliteModuleController extends Controller
                 $request->getDelegation(),
                 $request->getDateSouhaitee(),
                 $request->getDateSouhaitee() ? 'en_attente' : null,
+                $request->getIdPropriete(),
             ]);
             $requestId = (int) $db->lastInsertId();
 
