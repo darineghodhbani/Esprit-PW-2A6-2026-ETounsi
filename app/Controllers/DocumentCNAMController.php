@@ -59,16 +59,21 @@ final class DocumentCNAMController extends CnamController {
         } catch (Throwable $e) { self::effacerFichiers($stored); throw $e; }
         return $stored;
     }
-    public function attacher(int $beneficiaire, ?int $demande, array $files): void {
-        foreach ($files as $f) $this->execute('INSERT INTO document_cnam(id_beneficiaire,id_demande,type_document,fichier,nom_original,mime,taille) VALUES (?,?,?,?,?,?,?)',
-            [$beneficiaire,$demande,$f['type_document'],$f['fichier'],$f['nom_original'],$f['mime'],$f['taille']]);
+    public function attacher(int $beneficiaire, ?int $demande, array $files, ?int $documentMunicipal = null): void {
+        foreach ($files as $f) $this->execute('INSERT INTO document_cnam(id_beneficiaire,id_demande,id_document_municipal,type_document,fichier,nom_original,mime,taille) VALUES (?,?,?,?,?,?,?,?)',
+            [$beneficiaire,$demande,$documentMunicipal,$f['type_document'],$f['fichier'],$f['nom_original'],$f['mime'],$f['taille']]);
+    }
+    public function lierDernierJustificatifMunicipal(int $beneficiaire, int $documentMunicipal): void {
+        $document = $this->one('SELECT id_document FROM document_cnam WHERE id_beneficiaire=? AND id_demande IS NULL AND type_document="RATTACHEMENT" ORDER BY id_document DESC LIMIT 1 FOR UPDATE', [$beneficiaire]);
+        if (!$document) throw new DomainException('Ajoutez un justificatif CNAM avant de le relier au document municipal.', 422);
+        $this->execute('UPDATE document_cnam SET id_document_municipal=? WHERE id_document=?', [$documentMunicipal, $document['id_document']]);
     }
     public static function effacerFichiers(array $files): void {
         foreach ($files as $f) if (preg_match('/^[a-f0-9]{32}\.(pdf|png|jpg)$/D',$f['fichier']??'')) {
             $path = self::directory() . '/' . $f['fichier']; if (is_file($path)) unlink($path);
         }
     }
-    public function beneficiaire(int $id): array { return $this->all('SELECT * FROM document_cnam WHERE id_beneficiaire=? AND id_demande IS NULL ORDER BY id_document',[$id]); }
+    public function beneficiaire(int $id): array { return $this->all('SELECT d.*,m.type_document AS municipal_type_document,m.statut AS municipal_statut FROM document_cnam d LEFT JOIN municipalite_document m ON m.id_document=d.id_document_municipal WHERE d.id_beneficiaire=? AND d.id_demande IS NULL ORDER BY d.id_document',[$id]); }
     public function demande(int $id): array { return $this->all('SELECT * FROM document_cnam WHERE id_demande=? ORDER BY id_document',[$id]); }
     public function pourDemandes(array $ids): array { return $this->grouper('id_demande',$ids,false); }
     public function pourBeneficiaires(array $ids): array { return $this->grouper('id_beneficiaire',$ids,true); }
@@ -77,8 +82,8 @@ final class DocumentCNAMController extends CnamController {
         $ids=array_values(array_unique(array_filter(array_map('intval',$ids),static fn($id)=>$id>0)));
         if (!$ids) return [];
         $placeholders=implode(',',array_fill(0,count($ids),'?'));
-        $where='WHERE '.$colonne.' IN ('.$placeholders.')'.($sansDemande?' AND id_demande IS NULL':'');
-        $rows=$this->all('SELECT * FROM document_cnam '.$where.' ORDER BY id_document',$ids); $groupes=[];
+        $where='WHERE d.'.$colonne.' IN ('.$placeholders.')'.($sansDemande?' AND d.id_demande IS NULL':'');
+        $rows=$this->all('SELECT d.*,m.type_document AS municipal_type_document,m.statut AS municipal_statut FROM document_cnam d LEFT JOIN municipalite_document m ON m.id_document=d.id_document_municipal '.$where.' ORDER BY d.id_document',$ids); $groupes=[];
         foreach ($rows as $row) $groupes[(int)$row[$colonne]][]=$row;
         return $groupes;
     }
