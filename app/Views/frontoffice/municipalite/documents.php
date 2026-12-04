@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../includes/icons.php'; ?>
 <section class="poste-hero" aria-labelledby="documents-title">
   <span class="poste-hero-label">E-Tounsi · Municipalité</span>
   <h1 class="page-title" id="documents-title">Mes documents municipaux</h1>

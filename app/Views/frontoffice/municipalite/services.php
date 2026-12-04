@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../includes/icons.php'; ?>
 <section class="poste-hero" aria-labelledby="municipalite-title">
   <span class="poste-hero-label">E-Tounsi · Municipalité</span><h1 class="page-title" id="municipalite-title">Démarches municipales</h1>
   <p>Choisissez un service pour déposer une demande ou prendre rendez-vous. Retrouvez ensuite le récépissé, le paiement et les notifications dans votre suivi.</p>
