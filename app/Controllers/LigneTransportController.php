@@ -121,6 +121,7 @@ class LigneTransportController extends Controller {
     }
 
     // Les stations et les horaires de la ligne sont supprimés par les clés étrangères (ON DELETE CASCADE).
+    // Une ligne qui a des abonnements est protégée (clé étrangère sans cascade) : on renvoie null.
     public function supprimerLigne($id) {
         $sql = "DELETE FROM ligne_transport WHERE id_ligne = :id";
         $db = Database::getConnection();
@@ -128,7 +129,8 @@ class LigneTransportController extends Controller {
             $query = $db->prepare($sql);
             $query->execute(['id' => $id]);
             return $query->rowCount() === 1;
-        } catch (Exception $e) {
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') return null;
             error_log($e->getMessage());
             throw $e;
         }
@@ -280,11 +282,15 @@ class LigneTransportController extends Controller {
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrfValide($_POST['csrf'] ?? '')) {
             $id = posteId($_POST);
-            $supprime = $id !== null && $this->supprimerLigne($id);
-            $_SESSION['flash'] = [
-                'type' => $supprime ? 'success' : 'warning',
-                'message' => $supprime ? 'La ligne, ses stations et ses horaires ont été supprimés.' : 'Cette ligne n’existe plus.',
-            ];
+            $supprime = $id === null ? false : $this->supprimerLigne($id);
+            if ($supprime === null) {
+                $_SESSION['flash'] = ['type' => 'warning', 'message' => 'Cette ligne a des abonnements : désactivez-la au lieu de la supprimer.'];
+            } else {
+                $_SESSION['flash'] = [
+                    'type' => $supprime ? 'success' : 'warning',
+                    'message' => $supprime ? 'La ligne, ses stations et ses horaires ont été supprimés.' : 'Cette ligne n’existe plus.',
+                ];
+            }
         } else {
             if ($_SERVER['REQUEST_METHOD'] === 'POST') auditEvenement('ACCESS_DENIED', 'Jeton CSRF invalide pour la page ' . pageAudit() . '.');
             $_SESSION['flash'] = ['type' => 'danger', 'message' => 'Action refusée (jeton de sécurité invalide).'];
