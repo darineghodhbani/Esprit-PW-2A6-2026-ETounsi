@@ -145,6 +145,7 @@ $routes['municipalite-paiement-demo'] = ['MunicipaliteModuleController', 'payerD
 $routes['municipalite-paiement-retour'] = ['MunicipaliteModuleController', 'retourPaiement', ['GET'], ['citoyen','admin']];
 $routes['admin-services-municipaux'] = ['MunicipaliteModuleController', 'servicesAdmin', ['GET'], 'admin'];
 $routes['admin-services'] = ['MunicipaliteModuleController', 'servicesAdmin', ['GET'], 'admin'];
+$routes['admin-municipalite-service-save'] = ['MunicipaliteModuleController', 'enregistrerServiceAdmin', ['POST'], 'admin'];
 $routes['admin-demandes-municipales'] = ['MunicipaliteModuleController', 'demandesAdmin', ['GET'], ['agent','admin']];
 $routes['admin-demande-municipale-statut'] = ['MunicipaliteModuleController', 'statutAdmin', ['POST'], ['agent','admin']];
 $routes['admin-municipalite-agents'] = ['MunicipaliteModuleController', 'agentsMunicipalite', ['GET'], 'admin'];
