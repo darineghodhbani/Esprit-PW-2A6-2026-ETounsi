@@ -106,7 +106,7 @@ Développé à Esprit School of Engineering — Tunisia, dans le cadre du Projet
 
 1. Démarrer Apache et MySQL (XAMPP), puis importer **`database/etounsi-complet.sql`** dans phpMyAdmin (onglet Importer, sans sélectionner de base). Ce fichier recrée la base `etounsi_validation` complète : tous les modules, CNAM, Google, Municipalité et les comptes de démonstration ([docs/comptes-demo-cnam.md](docs/comptes-demo-cnam.md)).
 2. Les dépendances PHP sont livrées dans `vendor/` : `composer install` n’est pas nécessaire.
-3. Copier `config.local.example.php` vers `config.local.php` (base `etounsi_validation`, utilisateur `root`, mot de passe vide sous XAMPP). `app_env` reste `development` : le CAPTCHA est alors désactivé en local.
+3. Copier `config.local.example.php` vers `config.local.php` (base `etounsi_validation`, utilisateur `root`, mot de passe vide sous XAMPP). `app_env` reste `development`. Le CAPTCHA est toujours affiché : sans clés dans `config.local.php`, il utilise les clés de test de Google.
 4. Pour activer la connexion Google, placer à la racine le fichier `google.local.php` transmis en privé par Mariem Kaabi (il n’est jamais publié sur GitHub). Son adresse de retour est en mode `auto` : il suffit d’ouvrir le site à une adresse autorisée, par exemple `http://localhost/Esprit-PW-2A6-2026-ETounsi/index.php`. La liste des adresses et la marche à suivre sont dans [docs/cnam-google.md](docs/cnam-google.md#connexion-google).
 5. Ouvrir `http://localhost/NOM_DU_DOSSIER/index.php`. Avec le serveur PHP intégré : `php -S localhost:8081 -t .`, puis `http://localhost:8081/index.php`. Après chaque `git pull` qui modifie `database/etounsi-complet.sql`, le réimporter pour retrouver exactement les mêmes données.
 
@@ -118,7 +118,7 @@ Une réimportation crée les tables absentes ; elle ne modifie pas les colonnes 
 
 La migration crée les tables CNAM et Google et ajoute le rôle Agent. Elle conserve les anciennes tables CNAM en les renommant si elles sont vides ; si des données du schéma historique sont détectées, elle s’arrête pour éviter de les remplacer. Les détails du parcours, des pièces jointes et de l’OAuth sont dans [docs/cnam-google.md](docs/cnam-google.md).
 
-Les agents sont créés avec le rôle Agent dans **Utilisateurs**, puis activés par l’administrateur dans **Habilitations CNAM**. En développement sans clés configurées, le CAPTCHA est désactivé ; en production, configurez les vraies clés reCAPTCHA dans `config.local.php`.
+Les agents sont créés avec le rôle Agent dans **Utilisateurs**, puis activés par l’administrateur dans **Habilitations CNAM**. Sans clés configurées, le CAPTCHA utilise les clés de test de Google ; en production, configurez les vraies clés reCAPTCHA dans `config.local.php`.
 
 Routes principales :
 

@@ -24,12 +24,21 @@ class CitoyenController extends Controller {
         return $configuration;
     }
 
+    // clés de test officielles de Google (utilisées si config.local.php n'a pas de clés)
+    public const CAPTCHA_SITE_KEY_TEST   = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI';
+    public const CAPTCHA_SECRET_KEY_TEST = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe';
+
+    // le CAPTCHA est toujours affiché (en local aussi)
     public static function captchaEnabled(): bool {
-        return (self::localConfiguration()['app_env'] ?? 'development') !== 'development';
+        return true;
     }
 
     public static function captchaSiteKey(): string {
-        return trim((string) (self::localConfiguration()['recaptcha_site_key'] ?? ''));
+        $cle = trim((string) (self::localConfiguration()['recaptcha_site_key'] ?? ''));
+        if ($cle == '') {
+            $cle = self::CAPTCHA_SITE_KEY_TEST;
+        }
+        return $cle;
     }
 
     public function listerCitoyens() {
@@ -428,13 +437,10 @@ class CitoyenController extends Controller {
 
     public function verifierCaptcha(): bool {
         $configuration = self::localConfiguration();
-        if (($configuration['app_env'] ?? 'development') === 'development') {
-            return true;
-        }
 
         $secret = trim((string) ($configuration['recaptcha_secret_key'] ?? ''));
         if ($secret === '') {
-            return false;
+            $secret = self::CAPTCHA_SECRET_KEY_TEST;
         }
         if (!isset($_POST['g-recaptcha-response']) || $_POST['g-recaptcha-response'] == '') {
             return false;
