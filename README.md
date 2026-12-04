@@ -11,6 +11,8 @@ Projet Technologies Web, classe 2A6, Esprit School of Engineering, année univer
 - Poste : annuaire des bureaux, déclaration d’un envoi, référence unique, suivi et historique. Le citoyen saisit le nom et la date, choisit le bureau, puis peut modifier ces informations et supprimer ses propres déclarations en attente ; l’administrateur dispose du CRUD des bureaux et colis et gère leur traitement.
 - Cycle des colis : En attente → Accepté → En transit → Livré ; annulation avant départ selon les règles du module.
 - Finances : déclaration de propriétés, gestion des impôts, demande de paiement simulée, validation administrateur et reçus.
+- Transport : lignes, stations (ordre de passage) et horaires, consultables sans compte, avec le prochain départ à l’heure de Tunis ; CRUD complet des trois entités dans le Back Office.
+- Abonnements Transport payés à la Poste : le citoyen choisit une ligne, une formule (mensuelle, trimestrielle ou annuelle, prix calculé à partir du tarif de la ligne) et le bureau de poste où il paiera. La demande affiche le montant, le bureau et une référence de paiement, à l’état « En attente de paiement ». Après le paiement au guichet, l’administrateur vérifie le règlement et enregistre la référence du reçu : l’abonnement devient « Payé » et actif dès ce jour. Choisir un bureau ne valide pas le paiement.
 - Audit : connexions réussies/refusées, déconnexions, opérations sur les comptes, changements de rôle et accès 403. Consultation administrateur avec filtres et pagination.
 
 ## Tech Stack
@@ -85,7 +87,7 @@ Chef de groupe : **Mariem Kaabi**. Chaque membre a sa branche à son nom (`marie
 |---|---|---|
 | **Mariem Kaabi** (chef de groupe) | `mariem-kaabi` | Design de la template entière (Front Office et Back Office) et tout le Front Office ; module CNAM complet ; connexion Google ; intégration finale des branches |
 | Maryem Kochbati | `maryem-kochbati` | Poste (bureaux, colis, acceptation et suivi des étapes) et gestion sécurisée des utilisateurs |
-| Ranim Aissa | `ranim` | Transport (lignes, stations, horaires) |
+| Ranim Aissa | `ranim` | Transport (lignes, stations, horaires) et abonnements payés dans un bureau de poste |
 | Darine Ghodbani | `darine` | Recette des Finances (propriétés, impôts, reçus), intégration des modules, contrôle d’accès par rôle et validations |
 | Samar Debbichi | `samar` | Municipalité (services, demandes, rendez-vous, documents) |
 
@@ -114,6 +116,8 @@ Pour une base déjà installée avant l’ajout des champs de saisie des colis, 
 
 Sur ce PC, le projet est dans `C:\xampp\htdocs\ETounsi-Integration-Preview` et s’ouvre à `http://localhost/ETounsi-Integration-Preview/`. Il utilise la base commune `etounsi`, définie dans `config.php`. Les données de `etounsi_integration_preview` y ont été conservées, avec les mêmes identifiants, mots de passe hachés et relations. L’ancienne base de prévisualisation et le projet Poste d’origine sont conservés séparément. Le fichier privé `config.local.php` active les clés publiques de démonstration reCAPTCHA sur cette machine ; il est ignoré par Git.
 
+Pour une base déjà installée avant les abonnements Transport, sélectionner cette base dans phpMyAdmin et importer une seule fois `database/mise-a-jour-abonnement-transport.sql`. Ce script ajoute la table `abonnement_transport`, reliée à `citoyen`, `ligne_transport` et `bureau_postal`, sans modifier les données existantes.
+
 Une réimportation crée les tables absentes ; elle ne modifie pas les colonnes d’une table déjà installée. Utiliser la mise à jour ci-dessus uniquement pour une ancienne base qui ne contient pas encore les deux champs de déclaration des colis.
 
 La migration crée les tables CNAM et Google et ajoute le rôle Agent. Elle conserve les anciennes tables CNAM en les renommant si elles sont vides ; si des données du schéma historique sont détectées, elle s’arrête pour éviter de les remplacer. Les détails du parcours, des pièces jointes et de l’OAuth sont dans [docs/cnam-google.md](docs/cnam-google.md).
@@ -130,6 +134,9 @@ Routes principales :
 | Bureaux / suivi | `index.php?page=bureaux-poste` / `index.php?page=suivi-colis` |
 | Déclaration / mes colis | `index.php?page=declarer-envoi` / `index.php?page=mes-colis` |
 | Modifier / supprimer mon colis | `index.php?page=modifier-colis&id=ID` / `index.php?page=supprimer-colis&id=ID` |
+| Transport | `index.php?page=lignes-transport` / `index.php?page=stations-transport` |
+| Mes abonnements Transport | `index.php?page=abonnements-transport` / `index.php?page=abonnement-transport-nouveau` |
+| Transport back office | `index.php?page=admin-lignes` / `index.php?page=admin-stations` / `index.php?page=admin-horaires` / `index.php?page=admin-abonnements` |
 | Finances | `index.php?page=module&id=finances` |
 | CNAM citoyen | `index.php?page=module&id=cnam` |
 | Dossier / bénéficiaires / remboursements | `index.php?page=mon-dossier` / `index.php?page=mes-beneficiaires` / `index.php?page=mes-remboursements` |

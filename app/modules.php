@@ -38,8 +38,8 @@ return [
         'hotspot'      => ['u' => 0.361, 'v' => 0.64],
         'threshold'    => ['u' => 0.363, 'v' => 0.65],
         'approachScale' => 7,
-        'services'     => ['service.transport.lignes', 'service.transport.stations'],
-        'pages'        => ['lignes-transport', 'stations-transport'],
+        'services'     => ['service.transport.lignes', 'service.transport.stations', 'service.transport.abonnements'],
+        'pages'        => ['lignes-transport', 'stations-transport', 'abonnements-transport'],
         'route'        => 'lignes-transport',
         'ready'        => true,
         // Présentation uniquement (rue animée, façade HD, porte)

@@ -12,6 +12,7 @@ $menu = [
         ['page' => 'admin-lignes', 'label' => 'Lignes', 'icone' => 'bi-bus-front'],
         ['page' => 'admin-stations', 'label' => 'Stations', 'icone' => 'bi-geo-alt'],
         ['page' => 'admin-horaires', 'label' => 'Horaires', 'icone' => 'bi-clock'],
+        ['page' => 'admin-abonnements', 'label' => 'Abonnements', 'icone' => 'bi-ticket-perforated'],
     ]],
     ['section' => 'Municipalité', 'module' => 'municipalite', 'items' => [
         ['page' => 'admin-services', 'label' => 'Services', 'icone' => 'bi-building'],

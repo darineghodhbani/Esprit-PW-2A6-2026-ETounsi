@@ -242,6 +242,7 @@ return [
     "service.cnam.suivi" => "Suivre mes demandes et décisions",
     "service.transport.lignes" => "Explorer les lignes",
     "service.transport.stations" => "Stations et tarifs",
+    "service.transport.abonnements" => "Mes abonnements",
     "service.municipalite.services" => "Consulter les services municipaux",
     "service.municipalite.suivi" => "Suivre mes demandes",
     "service.municipalite.appointments" => "Prendre un rendez-vous municipal",

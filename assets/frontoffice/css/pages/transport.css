@@ -274,3 +274,91 @@
     padding: 16px;
   }
 }
+
+/* Abonnements payés dans un bureau de poste */
+.status-badge:is([data-statut="en_attente_paiement"]) {
+  --tone: #8a6a2a;
+}
+.status-badge:is([data-statut="actif"], [data-statut="a_venir"]) {
+  --tone: var(--color-success);
+}
+.status-badge:is([data-statut="annule"]) {
+  --tone: var(--color-error);
+}
+.abonnement-page .abonnement-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: 16px;
+}
+.abonnement-page .abonnement-actions .icon {
+  width: 18px;
+  height: 18px;
+}
+.abonnement-page .abonnement-ville {
+  display: block;
+  color: var(--color-text-muted);
+}
+.abonnement-page .abonnement-fiche {
+  padding: 22px 24px;
+  border-inline-start: 4px solid var(--module-accent);
+}
+.abonnement-page .abonnement-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 18px;
+}
+.abonnement-page .abonnement-libelle {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+.abonnement-page .abonnement-reference {
+  margin: 2px 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.abonnement-page .abonnement-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px 24px;
+  margin: 0;
+}
+.abonnement-page .abonnement-details dt {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+.abonnement-page .abonnement-details dd {
+  margin: 2px 0 0;
+}
+.abonnement-page .abonnement-montant {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.abonnement-page .abonnement-etapes {
+  margin: 0;
+  padding: 18px 24px 18px 44px;
+  display: grid;
+  gap: 8px;
+}
+[dir="rtl"] .abonnement-page .abonnement-etapes {
+  padding: 18px 44px 18px 24px;
+}
+.abonnement-page .abonnement-annulation {
+  margin-block: 12px 20px;
+}
+.abonnement-page .abonnement-ref,
+.abonnement-page .abonnement-nowrap {
+  white-space: nowrap;
+}
+.abonnement-page .abonnement-ref {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+}
+.abonnement-page .abonnement-note {
+  margin-block-start: 10px;
+}
