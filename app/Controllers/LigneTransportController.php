@@ -7,12 +7,6 @@ require_once __DIR__ . '/StationController.php';
 require_once __DIR__ . '/HoraireController.php';
 
 class LigneTransportController extends Controller {
-
-    // ==============================================================
-    // REQUÊTES SQL
-    // ==============================================================
-
-    // Lignes avec leur nombre de stations et d'horaires. $recherche filtre le numéro ou le nom.
     public function listerLignes($recherche = '', $actifSeulement = false) {
         $sql = "SELECT l.*,
                        (SELECT COUNT(*) FROM station s WHERE s.id_ligne = l.id_ligne) AS nb_stations,
@@ -53,8 +47,6 @@ class LigneTransportController extends Controller {
             throw $e;
         }
     }
-
-    // Compteurs du Back Office : total, lignes actives, tarif le plus bas et le plus élevé.
     public function statistiquesLignes() {
         $sql = "SELECT COUNT(*) AS total,
                        COALESCE(SUM(CASE WHEN actif = 1 THEN 1 ELSE 0 END), 0) AS actives,
@@ -120,8 +112,6 @@ class LigneTransportController extends Controller {
         }
     }
 
-    // Les stations et les horaires de la ligne sont supprimés par les clés étrangères (ON DELETE CASCADE).
-    // Une ligne qui a des abonnements est protégée (clé étrangère sans cascade) : on renvoie null.
     public function supprimerLigne($id) {
         $sql = "DELETE FROM ligne_transport WHERE id_ligne = :id";
         $db = Database::getConnection();
@@ -135,10 +125,6 @@ class LigneTransportController extends Controller {
             throw $e;
         }
     }
-
-    // ==============================================================
-    // VALIDATION
-    // ==============================================================
 
     public static function clean(array $post): array {
         return [
@@ -175,10 +161,6 @@ class LigneTransportController extends Controller {
     private function nouvelleLigne(array $d, $id = null): LigneTransport {
         return new LigneTransport($id, $d['numero'], $d['nom'], round((float) $d['tarif'], 2), (int) $d['actif']);
     }
-
-    // ==============================================================
-    // BACK OFFICE
-    // ==============================================================
 
     public function listBack(): void {
         CitoyenController::requireAdmin();
@@ -299,10 +281,6 @@ class LigneTransportController extends Controller {
         header('Location: index.php?page=admin-lignes', true, 303);
         exit;
     }
-
-    // ==============================================================
-    // FRONT OFFICE : lignes actives, stations, horaires et prochain départ
-    // ==============================================================
 
     public function listFront(): void {
         $recherche = mb_substr(posteText($_GET, 'q'), 0, 100);
