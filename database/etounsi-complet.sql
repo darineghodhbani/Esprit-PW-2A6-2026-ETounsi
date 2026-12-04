@@ -365,6 +365,7 @@ CREATE TABLE `document_cnam` (
   `id_document` int NOT NULL AUTO_INCREMENT,
   `id_beneficiaire` int NOT NULL,
   `id_demande` int DEFAULT NULL,
+  `id_document_municipal` int DEFAULT NULL,
   `type_document` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `fichier` varchar(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `date_ajout` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -375,6 +376,7 @@ CREATE TABLE `document_cnam` (
   UNIQUE KEY `fichier` (`fichier`),
   KEY `cnam_document_beneficiaire` (`id_beneficiaire`),
   KEY `cnam_document_coherent` (`id_demande`,`id_beneficiaire`),
+  KEY `idx_document_cnam_municipalite` (`id_document_municipal`),
   CONSTRAINT `cnam_document_beneficiaire` FOREIGN KEY (`id_beneficiaire`) REFERENCES `beneficiaire` (`id_beneficiaire`),
   CONSTRAINT `cnam_document_coherent` FOREIGN KEY (`id_demande`, `id_beneficiaire`) REFERENCES `demande_remboursement` (`id_demande`, `id_beneficiaire`)
 ) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -572,6 +574,11 @@ CREATE TABLE `municipalite_document` (
   CONSTRAINT `fk_municipalite_document_demande` FOREIGN KEY (`id_demande`) REFERENCES `municipalite_demande` (`id_demande`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+ALTER TABLE `document_cnam`
+  ADD CONSTRAINT `fk_document_cnam_municipalite`
+  FOREIGN KEY (`id_document_municipal`) REFERENCES `municipalite_document` (`id_document`)
+  ON DELETE SET NULL ON UPDATE CASCADE;
 
 LOCK TABLES `municipalite_document` WRITE;
 /*!40000 ALTER TABLE `municipalite_document` DISABLE KEYS */;

@@ -10,8 +10,9 @@ class DocumentCNAM {
     private ?string $nomOriginal;
     private ?string $mime;
     private ?int $taille;
+    private ?int $idDocumentMunicipal;
 
-    public function __construct(?int $id, ?int $idBeneficiaire, ?int $idDemande, ?string $typeDocument, ?string $fichier, ?string $dateAjout, ?string $nomOriginal, ?string $mime, ?int $taille) {
+    public function __construct(?int $id, ?int $idBeneficiaire, ?int $idDemande, ?string $typeDocument, ?string $fichier, ?string $dateAjout, ?string $nomOriginal, ?string $mime, ?int $taille, ?int $idDocumentMunicipal = null) {
         $this->id = $id;
         $this->idBeneficiaire = $idBeneficiaire;
         $this->idDemande = $idDemande;
@@ -21,6 +22,7 @@ class DocumentCNAM {
         $this->nomOriginal = $nomOriginal;
         $this->mime = $mime;
         $this->taille = $taille;
+        $this->idDocumentMunicipal = $idDocumentMunicipal;
     }
 
     public function getId(): ?int {
@@ -93,5 +95,13 @@ class DocumentCNAM {
 
     public function setTaille(?int $taille): void {
         $this->taille = $taille;
+    }
+
+    public function getIdDocumentMunicipal(): ?int {
+        return $this->idDocumentMunicipal;
+    }
+
+    public function setIdDocumentMunicipal(?int $idDocumentMunicipal): void {
+        $this->idDocumentMunicipal = $idDocumentMunicipal;
     }
 }
