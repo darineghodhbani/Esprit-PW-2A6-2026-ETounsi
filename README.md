@@ -191,15 +191,15 @@ Esprit School of Engineering et l’équipe pédagogique pour les supports et at
 
 Contrôle de revue du 22 novembre 2026 : installation sur base vide vérifiée ; parcours Poste/Finances avec un compte commun et journal d’audit testés ; neuf états d’interface contrôlés sans anomalie automatisée WCAG A/AA et 2.1 AA. Ces contrôles complètent les essais fonctionnels et visuels. Les fichiers et les données du projet Poste d’origine ont été comparés à la sauvegarde et sont inchangés.
 
-## Municipalité et habilitations par rôle
+## Municipalité et contrôle d’accès
 
-Pour installer le Back Office Municipalité sur un autre ordinateur, configurer la base, les comptes et les droits agents, suivre le guide [docs/installation-validation-municipalite.md](docs/installation-validation-municipalite.md). Le code est partagé par Git ; les bases MySQL, comptes et habilitations restent propres à chaque installation.
+Pour installer le Back Office Municipalité sur un autre ordinateur, configurer la base et les comptes selon le guide [docs/installation-validation-municipalite.md](docs/installation-validation-municipalite.md). Le code est partagé par Git ; les bases MySQL et les comptes restent propres à chaque installation.
 
 Le module Municipalité est activé dans le portail : formulaires d’état civil, demandes avec rendez-vous, suivi, récépissé imprimable, notifications, paiement de démonstration et gestion des services. Les anciens modèles et tables `ServiceMunicipal` / `DemandeMunicipale` restent en place ; le nouveau flux utilise ses tables `municipalite_*` dédiées.
 
 Pour une installation neuve, importez database/etounsi-complet.sql pour créer la base complète etounsi_validation, Municipalité incluse. Sur une base existante, importez uniquement database/municipalite-integration.sql dans la base configurée par config.local.php.
 
-Un administrateur peut créer ou modifier un compte avec le rôle global Agent, puis lui attribuer les droits municipaux « consultation » et « traitement » depuis **Back Office → Municipalité → Accès des agents municipaux**. Le traitement inclut la consultation. Les permissions sont vérifiées côté serveur et leurs changements sont inscrits au journal d’audit. Les Agents CNAM ne reçoivent aucun droit municipal automatiquement.
+Le Back Office Municipalité (services, tarifs, demandes et mise à jour des statuts) est accessible à tout compte actif dont le rôle global est `admin`. Aucun rôle Agent ni autorisation municipale séparée n’est nécessaire. Chaque membre doit avoir un compte `admin` dans la base MySQL utilisée sur la machine de validation ; Git ne synchronise pas les comptes entre bases locales.
 
 Le paiement par carte reste en mode de démonstration locale tant qu’un fournisseur de paiement n’est pas configuré. Aucune donnée de carte bancaire réelle n’est enregistrée par cette démonstration.
 
@@ -207,7 +207,7 @@ Les sélecteurs Gouvernorat / Délégation reposent sur `app/Data/municipalite-d
 
 Les quatre entités métier principales demandées pour la Municipalité sont `MunicipaliteService`, `DemandeMunicipale`, `RendezVous` et `DocumentMunicipal`. Paiement et notification restent aussi pris en charge comme fonctions transversales du module. La migration crée notamment les tables dédiées `municipalite_rendez_vous` et `municipalite_document`, sans supprimer les données déjà enregistrées. Les attributs et cardinalités sont décrits dans [docs/entites-municipalite.md](docs/entites-municipalite.md).
 
-Le contrôle d'accès global par rôle est appliqué dans `index.php` à partir des règles de `app/routes.php` ; chaque route est publique, réservée aux utilisateurs connectés ou limitée à un ou plusieurs rôles. Les habilitations métier supplémentaires de la Municipalité sont centralisées dans `app/Security/MunicipaliteAuthorization.php` et expliquées dans [docs/controle-acces-municipalite.md](docs/controle-acces-municipalite.md). Un Agent sans habilitation n'accède à aucune demande municipale ; l'administrateur attribue lecture ou traitement depuis le Back Office.
+Le contrôle d’accès est appliqué côté serveur par `index.php` selon les règles de `app/routes.php`. Les règles du module Municipalité sont décrites dans [docs/controle-acces-municipalite.md](docs/controle-acces-municipalite.md) : toute route Back Office du module exige le rôle `admin`.
 
 ## Exemples Poste facultatifs
 

@@ -519,26 +519,6 @@ INSERT INTO `ligne_transport` (`id_ligne`, `numero`, `nom`, `tarif`, `actif`) VA
 INSERT INTO `ligne_transport` (`id_ligne`, `numero`, `nom`, `tarif`, `actif`) VALUES (2,'T2','Tunis - Sousse',12.00,1);
 /*!40000 ALTER TABLE `ligne_transport` ENABLE KEYS */;
 UNLOCK TABLES;
-DROP TABLE IF EXISTS `municipalite_agent_access`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `municipalite_agent_access` (
-  `id_citoyen` int NOT NULL,
-  `consulter_demandes` tinyint(1) NOT NULL DEFAULT '0',
-  `traiter_demandes` tinyint(1) NOT NULL DEFAULT '0',
-  `modifie_par` int DEFAULT NULL,
-  `modifie_le` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id_citoyen`),
-  KEY `fk_municipalite_access_admin` (`modifie_par`),
-  CONSTRAINT `fk_municipalite_access_admin` FOREIGN KEY (`modifie_par`) REFERENCES `citoyen` (`id_citoyen`) ON DELETE SET NULL,
-  CONSTRAINT `fk_municipalite_access_agent` FOREIGN KEY (`id_citoyen`) REFERENCES `citoyen` (`id_citoyen`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
-LOCK TABLES `municipalite_agent_access` WRITE;
-/*!40000 ALTER TABLE `municipalite_agent_access` DISABLE KEYS */;
-/*!40000 ALTER TABLE `municipalite_agent_access` ENABLE KEYS */;
-UNLOCK TABLES;
 DROP TABLE IF EXISTS `municipalite_demande`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
