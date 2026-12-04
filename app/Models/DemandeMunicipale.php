@@ -15,7 +15,13 @@ final class DemandeMunicipale
         private ?string $gouvernorat = null,
         private ?string $delegation = null,
         private ?string $dateSouhaitee = null,
+        private ?int $idPropriete = null,
     ) {}
+
+    public function getIdPropriete(): ?int
+    {
+        return $this->idPropriete;
+    }
 
     public function getServiceId(): int
     {

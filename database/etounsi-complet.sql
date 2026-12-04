@@ -557,13 +557,16 @@ CREATE TABLE `municipalite_demande` (
   `delegation` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `date_souhaitee` datetime DEFAULT NULL,
   `statut_rdv` enum('en_attente','confirme','refuse','annule') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `id_propriete` int DEFAULT NULL,
   PRIMARY KEY (`id_demande`),
   KEY `fk_municipalite_demande_service` (`id_service`),
   KEY `idx_municipalite_demande_citoyen` (`id_citoyen`,`date_depot`),
   KEY `idx_municipalite_demande_statut` (`statut`),
+  KEY `idx_municipalite_demande_propriete` (`id_propriete`),
   CONSTRAINT `fk_municipalite_demande_citoyen` FOREIGN KEY (`id_citoyen`) REFERENCES `citoyen` (`id_citoyen`) ON DELETE CASCADE,
-  CONSTRAINT `fk_municipalite_demande_service` FOREIGN KEY (`id_service`) REFERENCES `municipalite_service` (`id_service`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  CONSTRAINT `fk_municipalite_demande_service` FOREIGN KEY (`id_service`) REFERENCES `municipalite_service` (`id_service`),
+  CONSTRAINT `fk_municipalite_demande_propriete` FOREIGN KEY (`id_propriete`) REFERENCES `propriete` (`id`) ON DELETE SET NULL
+)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `municipalite_demande` WRITE;
