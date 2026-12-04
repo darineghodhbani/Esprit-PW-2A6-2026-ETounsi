@@ -197,11 +197,13 @@ Pour installer le Back Office Municipalité sur un autre ordinateur, configurer 
 
 Le module Municipalité est activé dans le portail : formulaires d’état civil, demandes avec rendez-vous, suivi, récépissé imprimable, notifications, paiement de démonstration et gestion des services. Les anciens modèles et tables `ServiceMunicipal` / `DemandeMunicipale` restent en place ; le nouveau flux utilise ses tables `municipalite_*` dédiées.
 
-Pour une installation neuve, importez database/etounsi-complet.sql pour créer la base complète etounsi_validation, Municipalité incluse. Sur une base existante, importez uniquement database/municipalite-integration.sql dans la base configurée par config.local.php.
+Pour une installation neuve, importez `database/etounsi-complet.sql` pour créer la base complète `etounsi_validation`, Municipalité incluse. Sur une base existante, importez `database/municipalite-integration.sql` dans la base configurée par `config.local.php`, puis les migrations relationnelles décrites dans [docs/relations-municipalite-cnam-finances.md](docs/relations-municipalite-cnam-finances.md).
 
 Le Back Office Municipalité (services, tarifs, demandes et mise à jour des statuts) est accessible à tout compte actif dont le rôle global est `admin`. Aucun rôle Agent ni autorisation municipale séparée n’est nécessaire. Chaque membre doit avoir un compte `admin` dans la base MySQL utilisée sur la machine de validation ; Git ne synchronise pas les comptes entre bases locales.
 
 Le paiement par carte reste en mode de démonstration locale tant qu’un fournisseur de paiement n’est pas configuré. Aucune donnée de carte bancaire réelle n’est enregistrée par cette démonstration.
+
+Les relations Municipalité ↔ CNAM et Municipalité ↔ Finances, leurs clés étrangères et les étapes de migration sont décrites dans [docs/relations-municipalite-cnam-finances.md](docs/relations-municipalite-cnam-finances.md).
 
 Les sélecteurs Gouvernorat / Délégation reposent sur `app/Data/municipalite-delegations.php` (découpage INS) et `assets/frontoffice/js/municipalite.js`. Pour réappliquer le schéma et réinstaller le contenu UTF-8 des services, lancez `php scripts/migrate-municipalite.php` depuis le dossier du projet.
 
