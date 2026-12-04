@@ -18,11 +18,16 @@ class DashboardController extends Controller {
     // L’activité Poste a quitté le tableau de bord : elle vit avec les autres pages Poste.
     public function poste(): void {
         CitoyenController::requireAdmin();
+        $controleur = new ColisController();
+        $erreursFiltres = [];
+        $filtres = $controleur->preparerFiltres($_GET, $erreursFiltres);
 
         $this->renderBack('poste/activite', [
             'title'       => 'Activité Poste — E-Tounsi',
             'currentPage' => 'admin-poste',
-            'poste' => (new ColisController())->statistiques(),
+            'poste' => $controleur->statistiques($filtres),
+            'filtres' => $filtres, 'erreursFiltres' => $erreursFiltres,
+            'bureaux' => (new BureauPostalController())->listerBureaux(),
         ]);
     }
 

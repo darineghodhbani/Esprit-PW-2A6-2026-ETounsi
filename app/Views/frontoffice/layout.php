@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="<?= et_lang() ?>" dir="<?= et_dir() ?>">
 <head><?php require __DIR__ . '/includes/head.php'; ?></head>
-<body class="page-profile page-poste">
+<body class="page-profile page-poste<?= $currentPage === 'recu-colis' ? ' page-poste-recu' : '' ?>">
 <?php require __DIR__ . '/includes/spinner.php'; ?>
 <?php require __DIR__ . '/includes/navbar.php'; ?>
 <main id="main"><div class="workspace container">

@@ -28,6 +28,7 @@ $menu = [
         ['page' => 'admin-poste', 'label' => 'Activité', 'icone' => 'bi-activity'],
         ['page' => 'admin-bureaux', 'label' => 'Bureaux postaux', 'icone' => 'bi-envelope'],
         ['page' => 'admin-colis', 'label' => 'Colis', 'icone' => 'bi-box-seam'],
+        ['page' => 'admin-paiements-postaux', 'label' => 'Paiements postaux', 'icone' => 'bi-receipt'],
     ]],
     ['section' => 'Finances',     'module' => 'finances', 'items' => [
         ['page' => 'admin-proprietes', 'label' => 'Propriétés', 'icone' => 'bi-house'],

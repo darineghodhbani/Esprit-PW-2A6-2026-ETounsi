@@ -22,7 +22,7 @@
     <p class="alert alert-warning">Aucun compte citoyen disponible pour enregistrer un colis.</p>
   <?php else: ?>
     <p class="text-main">Le code de suivi sera généré automatiquement et le statut initial sera « En attente ».</p>
-  <form method="post" action="index.php?page=admin-colis-add" novalidate data-validate-form data-poste-save>
+  <form method="post" action="index.php?page=admin-colis-add" novalidate data-validate-form data-poste-save data-poste-tarif="<?php echo e(json_encode(posteBareme())); ?>">
     <input type="hidden" name="csrf" value="<?php echo e($csrfToken); ?>">
     <div class="row g-3">
       <div class="col-12 col-md-6">
@@ -53,6 +53,41 @@
         <?php echo errorFor($erreurs, 'id_citoyen'); ?>
       </div>
 
+      <div class="col-12 col-md-4">
+        <label for="poids_grammes" class="form-label-custom">Poids du colis (g)</label>
+        <input type="number" id="poids_grammes" name="poids_grammes" min="1" max="30000" step="1" required data-validate="required|number"
+               class="form-control-custom<?php echo invalidClass($erreurs, 'poids_grammes'); ?>" value="<?php echo e($old['poids_grammes'] ?? ''); ?>"
+               aria-describedby="aide-poids<?php if (isset($erreurs['poids_grammes'])) echo ' erreur-poids_grammes'; ?>"<?php if (isset($erreurs['poids_grammes'])) echo ' aria-invalid="true"'; ?>>
+        <small id="aide-poids" class="form-text">De 1 g à 30 000 g.</small>
+        <?php echo errorFor($erreurs, 'poids_grammes'); ?>
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="type_envoi" class="form-label-custom">Type d’envoi</label>
+        <select id="type_envoi" name="type_envoi" required data-validate="required" class="form-select-custom<?php echo invalidClass($erreurs, 'type_envoi'); ?>"
+                <?php if (isset($erreurs['type_envoi'])): ?>aria-invalid="true" aria-describedby="erreur-type_envoi"<?php endif; ?>>
+          <option value="">-- Choisir un type --</option>
+          <option value="standard" <?php if (($old['type_envoi'] ?? '') === 'standard') echo 'selected'; ?>>Standard</option>
+          <option value="express" <?php if (($old['type_envoi'] ?? '') === 'express') echo 'selected'; ?>>Express</option>
+        </select>
+        <?php echo errorFor($erreurs, 'type_envoi'); ?>
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="zone_destination" class="form-label-custom">Zone de destination</label>
+        <select id="zone_destination" name="zone_destination" required data-validate="required" class="form-select-custom<?php echo invalidClass($erreurs, 'zone_destination'); ?>"
+                <?php if (isset($erreurs['zone_destination'])): ?>aria-invalid="true" aria-describedby="erreur-zone_destination"<?php endif; ?>>
+          <option value="">-- Choisir une zone --</option>
+          <option value="locale" <?php if (($old['zone_destination'] ?? '') === 'locale') echo 'selected'; ?>>Locale — même ville</option>
+          <option value="nationale" <?php if (($old['zone_destination'] ?? '') === 'nationale') echo 'selected'; ?>>Nationale — autre ville en Tunisie</option>
+        </select>
+        <?php echo errorFor($erreurs, 'zone_destination'); ?>
+      </div>
+      <div class="col-12">
+        <div class="poste-tarif-apercu">
+          <strong>Estimation de l’envoi</strong>
+          <output data-poste-estimation data-estimation-vide="Renseignez le poids, le type et la destination." data-estimation-tarif="Tarif estimé" data-estimation-delai="Délai indicatif" data-estimation-jours="jours calendaires" aria-live="polite">Renseignez le poids, le type et la destination.</output>
+          <p>Barème de démonstration : premier kilogramme inclus, puis supplément par kilogramme commencé. Cette estimation ne constitue pas un paiement.</p>
+        </div>
+      </div>
       <div class="col-12 d-flex gap-2 flex-wrap">
         <button class="btn-custom btn-custom-primary" type="submit">Ajouter</button>
         <a href="index.php?page=admin-colis" class="btn-custom btn-custom-light text-decoration-none">Annuler</a>

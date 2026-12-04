@@ -15,6 +15,15 @@ Projet Technologies Web, classe 2A6, Esprit School of Engineering, année univer
 - Abonnements Transport payés à la Poste : le citoyen choisit une ligne, une formule (mensuelle, trimestrielle ou annuelle, prix calculé à partir du tarif de la ligne) et le bureau de poste où il paiera. La demande affiche le montant, le bureau et une référence de paiement, à l’état « En attente de paiement ». Après le paiement au guichet, l’administrateur vérifie le règlement et enregistre la référence du reçu : l’abonnement devient « Payé » et actif dès ce jour. Choisir un bureau ne valide pas le paiement.
 - Audit : connexions réussies/refusées, déconnexions, opérations sur les comptes, changements de rôle et accès 403. Consultation administrateur avec filtres et pagination.
 
+### Métiers avancés Poste
+
+- Tarif calculé côté serveur selon le poids en grammes, le type Standard/Express et la zone locale/nationale, avec une estimation JavaScript dans le formulaire. Les montants sont stockés en millimes et affichés en TND avec trois décimales. Le barème est pédagogique et ne représente pas les tarifs officiels de la Poste.
+- Récépissé de **déclaration**, consultable par le propriétaire et l’administrateur : impression ou enregistrement en PDF depuis la boîte d’impression du navigateur. Il ne constitue pas une preuve de paiement ni de dépôt physique du colis.
+- Recherche combinée par référence ou nom, bureau, statut et période, avec pagination de dix colis par page ; statistiques administrateur filtrées.
+- Historique des changements de statut avec date réelle et auteur, délai indicatif et signalement des retards après acceptation. Les anciens colis conservent leurs données : aucun prix, délai ou événement passé n’est inventé.
+
+Le règlement d’un impôt peut être demandé depuis **Finances** en choisissant un bureau de poste. La table `paiement_postal` relie l’impôt, le bureau et le citoyen et fournit une référence à présenter au bureau. Le choix du bureau laisse le règlement en attente ; l’administrateur confirme ensuite le règlement avec une référence de reçu. Cette confirmation met à jour le paiement postal et le statut de l’impôt dans une même transaction. Le citoyen retrouve alors le reçu dans les Finances et le suivi dans **Poste → Paiements à la Poste**.
+
 ## Tech Stack
 
 PHP 8.2+, PDO, MySQL 8+, Composer, `google/auth`, HTML5, CSS3 et JavaScript. Le code utilise les classes, les sessions, les requêtes préparées et les formulaires étudiés en cours. Les vues réutilisent les ressources Front Office et Back Office présentes dans la branche d’intégration.
@@ -63,13 +72,13 @@ E-Tounsi/
 ├── assets/
 │   ├── frontoffice/  css / js / img / fonts / lib
 │   └── backoffice/   css / js / img / lib
-├── database/etounsi.sql
+├── database/etounsi-complet.sql
 ├── database/cnam-google.sql
 ├── docs/cnam-google.md
 └── uploads/cnam/  (marqueur uniquement ; les pièces sont stockées hors du site)
 ```
 
-Les dix-sept modèles suivent la classe `Impot` fournie en référence : attributs privés typés, constructeur explicite, getters et setters uniquement. Ils ne contiennent ni SQL, ni connexion PDO, ni méthodes CRUD, ni constantes métier. Les listes de rôles, statuts et actions se trouvent dans les contrôleurs.
+Les modèles suivent la classe `Impot` fournie en référence : attributs privés typés, constructeur explicite, getters et setters uniquement. Ils ne contiennent ni SQL, ni connexion PDO, ni méthodes CRUD, ni constantes métier. Les listes de rôles, statuts et actions se trouvent dans les contrôleurs.
 
 Les contrôleurs contiennent les requêtes SQL et les traitements : `$sql`, connexion avec `Database::getConnection()`, `try/catch`, `prepare()` et `execute()`. Les objets sont transmis aux méthodes d’ajout et de modification ; leurs getters fournissent les valeurs des paramètres SQL. La connexion PDO est centralisée dans `config.php`. Les méthodes de validation `clean()` et `verifier...()` préparent les valeurs `$old` et les erreurs `$erreurs`.
 
@@ -106,21 +115,30 @@ Développé à Esprit School of Engineering — Tunisia, dans le cadre du Projet
 
 ## Getting Started
 
-1. Démarrer Apache et MySQL (XAMPP), puis importer **`database/etounsi-complet.sql`** dans phpMyAdmin (onglet Importer, sans sélectionner de base). Ce fichier recrée la base `etounsi_validation` complète : tous les modules, CNAM, Google, Municipalité et les comptes de démonstration ([docs/comptes-demo-cnam.md](docs/comptes-demo-cnam.md)).
+1. Pour une **installation neuve**, démarrer Apache et MySQL (XAMPP), puis importer **`database/etounsi-complet.sql`** dans phpMyAdmin (onglet Importer, sans sélectionner de base). Ce fichier installe les tables de `etounsi_validation` avec tous les modules et les comptes de démonstration ([docs/comptes-demo-cnam.md](docs/comptes-demo-cnam.md)). Il supprime et recrée les tables présentes : sur une base contenant votre travail, utiliser les migrations nécessaires plutôt que ce fichier complet.
 2. Les dépendances PHP sont livrées dans `vendor/` : `composer install` n’est pas nécessaire.
 3. Copier `config.local.example.php` vers `config.local.php` (base `etounsi_validation`, utilisateur `root`, mot de passe vide sous XAMPP). `app_env` reste `development`. Le CAPTCHA est toujours affiché : sans clés dans `config.local.php`, il utilise les clés de test de Google.
 4. Pour activer la connexion Google, placer à la racine le fichier `google.local.php` transmis en privé par Mariem Kaabi (il n’est jamais publié sur GitHub). Son adresse de retour est en mode `auto` : il suffit d’ouvrir le site à une adresse autorisée, par exemple `http://localhost/Esprit-PW-2A6-2026-ETounsi/index.php`. La liste des adresses et la marche à suivre sont dans [docs/cnam-google.md](docs/cnam-google.md#connexion-google).
-5. Ouvrir `http://localhost/NOM_DU_DOSSIER/index.php`. Avec le serveur PHP intégré : `php -S localhost:8081 -t .`, puis `http://localhost:8081/index.php`. Après chaque `git pull` qui modifie `database/etounsi-complet.sql`, le réimporter pour retrouver exactement les mêmes données.
+5. Ouvrir `http://localhost/NOM_DU_DOSSIER/index.php`. Avec le serveur PHP intégré : `php -S localhost:8081 -t .`, puis `http://localhost:8081/index.php`. Lors d'une mise à jour du code, conserver la base existante et appliquer uniquement les migrations requises par les changements.
 
-Pour une base déjà installée avant l’ajout des champs de saisie des colis, sélectionner cette base dans phpMyAdmin et importer une seule fois `database/mise-a-jour-colis.sql`. Cette mise à jour ajoute le nom saisi et la date choisie sans remplacer les colis existants. Sur une installation neuve, `database/etounsi.sql` contient déjà ces colonnes.
+Pour une base déjà installée avant l’ajout des champs de saisie des colis, sélectionner cette base dans phpMyAdmin et importer une seule fois `database/mise-a-jour-colis.sql`, uniquement si les colonnes `nom_citoyen` et `date_declaration` sont absentes. Cette mise à jour conserve les colis existants. Sur une installation neuve, `database/etounsi-complet.sql` contient déjà ces colonnes.
 
-Sur ce PC, le projet est dans `C:\xampp\htdocs\ETounsi-Integration-Preview` et s’ouvre à `http://localhost/ETounsi-Integration-Preview/`. Il utilise la base commune `etounsi`, définie dans `config.php`. Les données de `etounsi_integration_preview` y ont été conservées, avec les mêmes identifiants, mots de passe hachés et relations. L’ancienne base de prévisualisation et le projet Poste d’origine sont conservés séparément. Le fichier privé `config.local.php` active les clés publiques de démonstration reCAPTCHA sur cette machine ; il est ignoré par Git.
+### Mise à jour Poste sur une base existante
 
-Pour une base déjà installée avant les abonnements Transport, sélectionner cette base dans phpMyAdmin et importer une seule fois `database/mise-a-jour-abonnement-transport.sql`. Ce script ajoute la table `abonnement_transport`, reliée à `citoyen`, `ligne_transport` et `bureau_postal`, sans modifier les données existantes.
+Pour les abonnements Transport, importer aussi `database/mise-a-jour-abonnement-transport.sql` dans la base configurée. Ce script crée la table `abonnement_transport`, reliée à `citoyen`, `ligne_transport` et `bureau_postal`, sans modifier les données existantes. Cette migration est également appliquée sur ce PC.
 
-Une réimportation crée les tables absentes ; elle ne modifie pas les colonnes d’une table déjà installée. Utiliser la mise à jour ci-dessus uniquement pour une ancienne base qui ne contient pas encore les deux champs de déclaration des colis.
+Sauvegarder d’abord `etounsi_validation` par un export phpMyAdmin, puis sélectionner cette base et importer les migrations Poste dans cet ordre :
 
-La migration crée les tables CNAM et Google et ajoute le rôle Agent. Elle conserve les anciennes tables CNAM en les renommant si elles sont vides ; si des données du schéma historique sont détectées, elle s’arrête pour éviter de les remplacer. Les détails du parcours, des pièces jointes et de l’OAuth sont dans [docs/cnam-google.md](docs/cnam-google.md).
+1. [`database/mise-a-jour-poste-avance.sql`](database/mise-a-jour-poste-avance.sql), **une seule fois**, si cette migration n’a pas déjà été appliquée. Ses `ALTER TABLE` ne sont pas idempotents : les réexécuter provoque des erreurs de colonnes déjà présentes.
+2. [`database/mise-a-jour-paiements-postaux.sql`](database/mise-a-jour-paiements-postaux.sql), qui crée `paiement_postal` avec `CREATE TABLE IF NOT EXISTS` et peut être réexécuté sans recréer une table existante.
+
+Ces deux migrations sont déjà appliquées sur ce PC. Elles conservent les données existantes ; les nouveaux champs des anciens colis restent à `NULL` et aucun historique fictif n’est ajouté. **Ne jamais réimporter `database/etounsi-complet.sql` sur une base existante : il contient des `DROP TABLE` et remplace les données.** Pour une installation neuve seulement, ce script complet contient déjà les tables et champs Poste ainsi que les paiements postaux : les deux migrations ci-dessus ne sont alors pas nécessaires.
+
+Sur ce PC, le projet final est dans `C:\xampp\htdocs\Esprit-PW-2A6-2026-ETounsi-main (1)\Esprit-PW-2A6-2026-ETounsi-main1` et s’ouvre à `http://localhost/Esprit-PW-2A6-2026-ETounsi-main%20(1)/Esprit-PW-2A6-2026-ETounsi-main1/index.php?page=home`. Il utilise la base `etounsi_validation` avec la connexion PDO commune de `config.php`. Le fichier `config.local.php` est facultatif pour les paramètres locaux et reste ignoré par Git.
+
+`database/etounsi.sql` est une archive de l'ancien schéma et ne doit pas être utilisé pour installer ou mettre à jour le projet final. Utiliser le script complet pour une installation neuve et uniquement les migrations nécessaires pour une base existante.
+
+La migration CNAM (`scripts/migrate-cnam.php`) crée les tables CNAM et Google et ajoute le rôle Agent. Elle conserve les anciennes tables CNAM en les renommant si elles sont vides ; si des données du schéma historique sont détectées, elle s’arrête pour éviter de les remplacer. Les détails du parcours, des pièces jointes et de l’OAuth sont dans [docs/cnam-google.md](docs/cnam-google.md).
 
 Les agents sont créés avec le rôle Agent dans **Utilisateurs**, puis activés par l’administrateur dans **Habilitations CNAM**. Sans clés configurées, le CAPTCHA utilise les clés de test de Google ; en production, configurez les vraies clés reCAPTCHA dans `config.local.php`.
 
@@ -145,7 +163,7 @@ Routes principales :
 | Utilisateurs | `index.php?page=admin-utilisateurs` |
 | Journal d’audit | `index.php?page=admin-audit` |
 
-Sur une installation vide, le script crée `admin@etounsi.tn` (administrateur) et `citoyen@etounsi.tn` (citoyen), avec le mot de passe de démonstration `password`. Lors d’une réimportation sur une base remplie, les comptes et mots de passe existants sont conservés.
+Sur une installation neuve, le script complet fournit `admin@etounsi.tn` (administrateur) et `citoyen@etounsi.tn` (citoyen), avec le mot de passe de démonstration `password`. Réimporter ce script remplace les tables et les comptes par les données du fichier. Pour conserver les comptes et mots de passe existants, utiliser uniquement les migrations adaptées.
 
 Le flux OAuth utilise `state`, `nonce`, PKCE et la vérification serveur de l’identité Google. Un compte déjà existant se lie depuis son profil après confirmation du mot de passe ; Google ne peut pas attribuer les rôles Agent ou Administrateur.
 

@@ -22,6 +22,7 @@
         <a href="index.php?page=mes-recus" <?php if ($currentPage == 'mes-recus') echo 'aria-current="page"'; ?>>
             <span class="guichet-no" aria-hidden="true">03</span> Mes reçus
         </a>
+        <a href="index.php?page=mes-paiements-postaux"><span class="guichet-no" aria-hidden="true">04</span> Paiements à la Poste</a>
     </nav>
     <a class="sidebar-logout" href="index.php?page=module&id=finances">
         <?php echo et_icon('arrow-left'); ?> Retour à la Recette des Finances
