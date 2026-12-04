@@ -255,7 +255,7 @@ class BureauPostalController extends Controller {
             $supprime = $id !== null && $this->supprimerBureau($id);
             $_SESSION['flash'] = [
                 'type' => $supprime ? 'success' : 'warning',
-                'message' => $supprime ? 'Le bureau a été supprimé.' : 'Bureau introuvable ou associé à des colis : suppression refusée.',
+                'message' => $supprime ? 'Le bureau a été supprimé.' : 'Bureau introuvable ou associé à des colis, paiements ou abonnements : suppression refusée.',
             ];
         } else {
             if ($_SERVER['REQUEST_METHOD'] === 'POST') auditEvenement('ACCESS_DENIED', 'Jeton CSRF invalide pour la page ' . pageAudit() . '.');

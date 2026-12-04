@@ -12,3 +12,52 @@
   .wordmark { font-size: 1.1rem; gap: 4px; }
   .header-actions { gap: 4px; }
 }
+
+/* Métiers avancés : estimation, recherche et récépissé de déclaration. */
+.page-poste .poste-tarif { min-width: 0; padding: 0; border: 0; margin: 0; }
+.page-poste .poste-tarif legend { font-weight: 700; margin-block-end: 16px; }
+.page-poste .poste-tarif-grid,
+.page-poste .poste-filtres-avances { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+.page-poste .poste-filtres-avances { margin-block: 20px; }
+.page-poste .poste-filtre-actions { align-self: end; }
+.page-poste .poste-estimation { display: block; border: 1px solid var(--line, #ddd); border-radius: 12px; padding: 16px; margin-block: 16px 8px; font-weight: 700; }
+.page-poste .poste-resultats { margin-block: 20px; }
+.page-poste .poste-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; margin-block-start: 24px; }
+.page-poste .poste-retard { display: block; margin-block-start: 6px; font-weight: 700; }
+.page-poste .poste-recu { margin-block-end: 24px; }
+.page-poste .poste-recu-entete { border-block-end: 1px solid var(--line, #ddd); margin-block-end: 24px; padding-block-end: 16px; }
+.page-poste .poste-recu-entete h2 { margin-block: 12px; }
+.page-poste .poste-recu-reference { font-weight: 700; overflow-wrap: anywhere; }
+.page-poste .poste-details-envoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 0; }
+.page-poste .poste-details-envoi dt { font-weight: 700; margin-block-end: 6px; }
+.page-poste .poste-details-envoi dd { margin: 0; overflow-wrap: anywhere; }
+.page-poste .poste-recu-note { margin-block-start: 24px; }
+.page-poste .poste-evenements { padding-inline-start: 24px; }
+.page-poste .poste-evenements li { padding-block: 16px; border-block-end: 1px solid var(--line, #ddd); }
+.page-poste .poste-evenements time { display: block; margin-block: 6px; }
+.page-poste .poste-evenements p { margin-block: 6px; }
+@media (max-width: 480px) {
+    .page-poste .poste-tarif-grid,
+    .page-poste .poste-filtres-avances,
+    .page-poste .poste-details-envoi { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+    .page-poste-recu { background: white !important; color: black !important; }
+    .page-poste-recu .site-header,
+    .page-poste-recu .site-footer,
+    .page-poste-recu .workspace-sidebar,
+    .page-poste-recu .workspace-band,
+    .page-poste-recu .skip-link,
+    .page-poste-recu #backToTop,
+    .page-poste-recu #preloader,
+    .page-poste-recu .poste-no-print,
+    .page-poste-recu .workspace-content > h1,
+    .page-poste-recu .workspace-content > .page-lead { display: none !important; }
+    .page-poste-recu #main,
+    .page-poste-recu .workspace,
+    .page-poste-recu .workspace-content,
+    .page-poste-recu .poste-section { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+    .page-poste-recu .poste-recu { border: 0 !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; background: white !important; color: black !important; backdrop-filter: none !important; }
+    .page-poste-recu * { animation: none !important; transition: none !important; }
+    .page-poste-recu .poste-details-envoi { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+}

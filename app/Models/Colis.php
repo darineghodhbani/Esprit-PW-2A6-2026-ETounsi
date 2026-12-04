@@ -8,8 +8,21 @@ class Colis {
     private ?string $statut;
     private ?string $nomCitoyen;
     private ?string $dateDeclaration;
+    private ?int $poidsGrammes;
+    private ?string $typeEnvoi;
+    private ?string $zoneDestination;
+    private ?int $tarifMillimes;
+    private ?int $delaiPrevuJours;
+    private ?string $dateAcceptation;
+    private ?string $dateLivraison;
 
-    public function __construct(?int $id, ?int $idBureau, ?int $idCitoyen, ?string $numeroSuivi, ?string $statut, ?string $nomCitoyen, ?string $dateDeclaration) {
+    public function __construct(
+        ?int $id, ?int $idBureau, ?int $idCitoyen, ?string $numeroSuivi,
+        ?string $statut, ?string $nomCitoyen, ?string $dateDeclaration,
+        ?int $poidsGrammes = null, ?string $typeEnvoi = null, ?string $zoneDestination = null,
+        ?int $tarifMillimes = null, ?int $delaiPrevuJours = null,
+        ?string $dateAcceptation = null, ?string $dateLivraison = null
+    ) {
         $this->id = $id;
         $this->idBureau = $idBureau;
         $this->idCitoyen = $idCitoyen;
@@ -17,6 +30,13 @@ class Colis {
         $this->statut = $statut;
         $this->nomCitoyen = $nomCitoyen;
         $this->dateDeclaration = $dateDeclaration;
+        $this->poidsGrammes = $poidsGrammes;
+        $this->typeEnvoi = $typeEnvoi;
+        $this->zoneDestination = $zoneDestination;
+        $this->tarifMillimes = $tarifMillimes;
+        $this->delaiPrevuJours = $delaiPrevuJours;
+        $this->dateAcceptation = $dateAcceptation;
+        $this->dateLivraison = $dateLivraison;
     }
 
     public function getId(): ?int {
@@ -73,5 +93,61 @@ class Colis {
 
     public function setDateDeclaration(?string $dateDeclaration): void {
         $this->dateDeclaration = $dateDeclaration;
+    }
+
+    public function getPoidsGrammes(): ?int {
+        return $this->poidsGrammes;
+    }
+
+    public function setPoidsGrammes(?int $poidsGrammes): void {
+        $this->poidsGrammes = $poidsGrammes;
+    }
+
+    public function getTypeEnvoi(): ?string {
+        return $this->typeEnvoi;
+    }
+
+    public function setTypeEnvoi(?string $typeEnvoi): void {
+        $this->typeEnvoi = $typeEnvoi;
+    }
+
+    public function getZoneDestination(): ?string {
+        return $this->zoneDestination;
+    }
+
+    public function setZoneDestination(?string $zoneDestination): void {
+        $this->zoneDestination = $zoneDestination;
+    }
+
+    public function getTarifMillimes(): ?int {
+        return $this->tarifMillimes;
+    }
+
+    public function setTarifMillimes(?int $tarifMillimes): void {
+        $this->tarifMillimes = $tarifMillimes;
+    }
+
+    public function getDelaiPrevuJours(): ?int {
+        return $this->delaiPrevuJours;
+    }
+
+    public function setDelaiPrevuJours(?int $delaiPrevuJours): void {
+        $this->delaiPrevuJours = $delaiPrevuJours;
+    }
+
+    public function getDateAcceptation(): ?string {
+        return $this->dateAcceptation;
+    }
+
+    public function setDateAcceptation(?string $dateAcceptation): void {
+        $this->dateAcceptation = $dateAcceptation;
+    }
+
+    public function getDateLivraison(): ?string {
+        return $this->dateLivraison;
+    }
+
+    public function setDateLivraison(?string $dateLivraison): void {
+        $this->dateLivraison = $dateLivraison;
     }
 }

@@ -5,6 +5,7 @@
             <th scope="col">Nº de suivi</th>
             <th scope="col">Bureau de départ</th>
             <th scope="col">Statut</th>
+            <th scope="col">Tarif estimé</th>
             <?php if ($section === 'colis'): ?>
                 <th scope="col">Nom déclaré</th>
                 <th scope="col">Date de déclaration</th>
@@ -16,13 +17,16 @@
             <tr>
                 <th scope="row" class="table-order-id"><?php echo e($colis['numero_suivi']); ?></th>
                 <td><strong><?php echo e($colis['bureau']); ?></strong><br><small class="text-muted-green"><?php echo e($colis['ville']); ?></small></td>
-                <td><span class="poste-status"><?php echo e($colis['statut']); ?></span></td>
+                <td><span class="poste-status"><?php echo e($colis['statut']); ?></span><?php if (posteEstEnRetard($colis)): ?><small class="poste-retard">Délai indicatif dépassé</small><?php endif; ?></td>
+                <td><?php echo e(posteMontant($colis['tarif_millimes'] ?? null)); ?></td>
                 <?php if ($section === 'colis'): ?>
                     <td><?php echo e($colis['nom_citoyen']); ?><br><small>Compte nº <?php echo e($colis['id_citoyen']); ?></small></td>
                     <td><?php echo e(date('d/m/Y', strtotime($colis['date_declaration']))); ?></td>
                 <?php endif; ?>
                 <td>
                     <div class="poste-table-actions">
+                        <a class="btn-custom btn-custom-light btn-custom-sm" href="index.php?page=recu-colis&amp;id=<?php echo (int) $colis['id_colis']; ?>" aria-label="Récépissé du colis <?php echo e($colis['numero_suivi']); ?>">Récépissé</a>
+                        <a class="btn-custom btn-custom-light btn-custom-sm" href="index.php?page=historique-colis&amp;id=<?php echo (int) $colis['id_colis']; ?>" aria-label="Historique du colis <?php echo e($colis['numero_suivi']); ?>">Historique</a>
                         <?php if ($colis['statut'] === 'En attente'): ?>
                             <form method="post" action="?espace=admin&amp;page=colis-accepter" data-poste-save novalidate>
                                 <input type="hidden" name="csrf" value="<?php echo e($csrf); ?>">

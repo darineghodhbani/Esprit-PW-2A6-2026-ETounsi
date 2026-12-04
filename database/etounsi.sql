@@ -1,7 +1,9 @@
--- E-Tounsi : base commune du projet.
--- Importer ce fichier dans phpMyAdmin, onglet Importer.
--- Les tables et les donnees existantes sont conservees lors d'une reimportation.
--- Sur une base vide, des comptes et des donnees de demonstration sont ajoutes.
+-- ARCHIVE : ancien schema E-Tounsi, conserve comme reference historique.
+-- Ce fichier cree l'ancienne base `etounsi` et n'est pas le script du projet main1.
+-- Son schema CNAM (id_remboursement/id_assure) differe du schema actuel.
+-- Installation neuve : utiliser `database/etounsi-complet.sql`.
+-- Base existante : appliquer seulement la migration necessaire ; ne pas reimporter
+-- le script complet, qui remplace les tables et leurs donnees.
 
 CREATE DATABASE IF NOT EXISTS `etounsi` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `etounsi`;

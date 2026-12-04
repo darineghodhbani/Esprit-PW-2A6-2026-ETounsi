@@ -47,6 +47,10 @@ $routes['declarer-envoi'] = ['ColisController', 'declarer', ['GET', 'POST']];
 $routes['mes-colis'] = ['ColisController', 'mesColis', ['GET', 'POST']];
 $routes['modifier-colis'] = ['ColisController', 'modifierFront', ['GET', 'POST']];
 $routes['supprimer-colis'] = ['ColisController', 'supprimerFront', ['GET', 'POST']];
+$routes['recu-colis'] = ['ColisController', 'recu', ['GET'], ['citoyen','admin']];
+$routes['historique-colis'] = ['ColisController', 'historique', ['GET'], ['citoyen','admin']];
+$routes['mes-paiements-postaux'] = ['PaiementPostalController', 'mesPaiements', ['GET'], ['citoyen']];
+$routes['admin-paiements-postaux'] = ['PaiementPostalController', 'listBack', ['GET', 'POST'], 'admin'];
 
 $modulesAdmin = [
     'bureau' => ['BureauPostalController', 'admin-bureaux'],

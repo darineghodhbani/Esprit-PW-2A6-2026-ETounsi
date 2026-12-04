@@ -27,13 +27,24 @@
                     <form method="post" action="index.php?page=payer-impot&id=<?php echo $impot['id']; ?>">
                         <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
                         <input type="hidden" name="mode" value="poste">
-                        <button type="submit" class="button button-dark">Payer à la poste</button>
+                        <div class="field">
+                            <label for="id_bureau">Bureau de poste</label>
+                            <select id="id_bureau" name="id_bureau" required>
+                                <option value="">— Choisir un bureau —</option>
+                                <?php foreach ($bureaux as $bureau): ?>
+                                    <option value="<?= (int) $bureau['id_bureau'] ?>" <?= (string) $bureauChoisi === (string) $bureau['id_bureau'] ? 'selected' : '' ?>><?= e($bureau['nom'] . ' — ' . $bureau['ville']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <?php if (isset($erreurs['id_bureau'])): ?><p class="field-error" role="alert"><?= e($erreurs['id_bureau']) ?></p><?php endif; ?>
+                        </div>
+                        <button type="submit" class="button button-dark">Préparer le règlement à la Poste</button>
                     </form>
                 </div>
 
                 <!-- Choix 2 : payer par carte -->
                 <div class="profile-card surface">
-                    <h2>Payer par carte</h2>
+                    <h2>Simulation de paiement par carte</h2>
+                    <p>Exercice pédagogique : aucun débit bancaire. Utilisez uniquement des numéros fictifs.</p>
                     <form method="post" action="index.php?page=payer-impot&id=<?php echo $impot['id']; ?>" class="stack" novalidate data-validate-form>
                         <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
                         <input type="hidden" name="mode" value="carte">
@@ -55,7 +66,7 @@
                                 <?php endif; ?>
                             </div>
                         </div>
-                        <button type="submit" class="button button-brand">Payer par carte</button>
+                        <button type="submit" class="button button-brand">Simuler le paiement</button>
                     </form>
                 </div>
 

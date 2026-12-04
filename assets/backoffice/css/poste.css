@@ -176,3 +176,46 @@
 .pa-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .pa-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .pa-metrics { grid-template-columns: 1fr; } }
+
+/* Formulaires, recherche et indicateurs du module Poste. */
+.poste-admin .poste-recherche { padding: 22px; margin-block-end: 24px; }
+.poste-admin .poste-recherche h2 { margin: 0 0 16px; }
+.poste-admin .poste-filtres-avances { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; }
+.poste-admin .poste-filtres-statistiques { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.poste-admin .poste-filtre-champ { min-width: 0; }
+.poste-admin .poste-filtre-champ label { display: block; margin-block-end: 8px; }
+.poste-admin .poste-filtre-champ input,
+.poste-admin .poste-filtre-champ select { width: 100%; min-width: 0; }
+.poste-admin .poste-filtre-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.poste-admin .poste-resultats-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 18px 22px; }
+.poste-admin .poste-resultats-entete p,
+.poste-admin .poste-resultats-entete h2 { margin: 0; }
+.poste-admin .poste-resultats-entete small,
+.poste-admin .poste-note { color: var(--text-muted-green); line-height: 1.5; }
+.poste-admin .poste-note { margin: 16px 0 0; font-size: .85rem; }
+.poste-admin .poste-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; padding: 20px; }
+.poste-admin .poste-tarif-apercu { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--border-light); border-radius: var(--radius-md); }
+.poste-admin .poste-tarif-apercu output { display: block; font-weight: 650; }
+.poste-admin .poste-tarif-apercu p { margin: 0; color: var(--text-muted-green); font-size: .85rem; line-height: 1.5; }
+.poste-admin .poste-retard { display: block; color: #9e1b2a; margin-block-start: 6px; font-size: .78rem; }
+.poste-admin .poste-activity .poste-recherche { margin-block-end: 0; }
+.poste-admin .poste-indicateurs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.poste-admin .poste-indicateurs li { display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 1px solid var(--border-light); border-radius: 22px; background: var(--card-background); min-width: 0; }
+.poste-admin .poste-indicateurs span { color: var(--text-muted-green); font-size: .85rem; font-weight: 600; }
+.poste-admin .poste-indicateurs strong { font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; color: var(--text-main); }
+.poste-admin .poste-indicateurs small { line-height: 1.5; color: var(--text-muted-green); }
+.poste-admin .poste-statistiques-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.poste-admin .poste-statistiques-grille > section { min-width: 0; }
+@media (max-width: 1100px) {
+  .poste-admin .poste-filtres-statistiques,
+  .poste-admin .poste-indicateurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .poste-admin .poste-statistiques-grille { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .poste-admin .poste-filtres-avances,
+  .poste-admin .poste-filtres-statistiques,
+  .poste-admin .poste-indicateurs { grid-template-columns: 1fr; }
+  .poste-admin .poste-recherche { padding: 18px; }
+  .poste-admin .poste-filtre-actions { align-items: stretch; }
+  .poste-admin .poste-filtre-actions > * { flex: 1 1 auto; }
+}

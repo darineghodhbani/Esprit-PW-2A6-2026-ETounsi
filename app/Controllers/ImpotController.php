@@ -4,6 +4,8 @@ require_once __DIR__ . '/Controller.php';
 require_once __DIR__ . '/ProprieteController.php';
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../Models/Impot.php';
+require_once __DIR__ . '/PaiementPostalController.php';
+require_once __DIR__ . '/BureauPostalController.php';
 
 class ImpotController extends Controller {
 
@@ -144,32 +146,43 @@ class ImpotController extends Controller {
     }
 
     public function modifierImpot(Impot $impot, $id) {
-        $sql = "UPDATE impot SET id_propriete = :id_propriete, annee = :annee, montant = :montant,
-                date_limite = :date_limite, statut = :statut WHERE id = :id";
         $db = Database::getConnection();
+        $db->beginTransaction();
         try {
-            $query = $db->prepare($sql);
-            $query->execute([
-                'id_propriete' => $impot->getIdPropriete(),
-                'annee' => $impot->getAnnee(),
-                'montant' => $impot->getMontant(),
-                'date_limite' => $impot->getDateLimite(),
-                'statut' => $impot->getStatut(),
-                'id' => $id
-            ]);
-        } catch (Exception $e) {
-            echo 'Error: ' . $e->getMessage();
+            $query = $db->prepare('SELECT id FROM impot WHERE id = :id FOR UPDATE');
+            $query->execute(['id'=>$id]);
+            $query->fetch();
+            $query = $db->prepare('SELECT id_paiement FROM paiement_postal WHERE id_impot = :id');
+            $query->execute(['id'=>$id]);
+            if ($query->fetch()) throw new DomainException('Cet impôt est lié à un règlement postal. Utilisez la page Paiements postaux pour sa confirmation.');
+            $query = $db->prepare("UPDATE impot SET id_propriete = :id_propriete, annee = :annee, montant = :montant,
+                date_limite = :date_limite, statut = :statut WHERE id = :id");
+            $query->execute(['id_propriete'=>$impot->getIdPropriete(), 'annee'=>$impot->getAnnee(),
+                'montant'=>$impot->getMontant(), 'date_limite'=>$impot->getDateLimite(),
+                'statut'=>$impot->getStatut(), 'id'=>$id]);
+            $db->commit();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            throw $e;
         }
     }
 
     public function supprimerImpot($id) {
-        $sql = "DELETE FROM impot WHERE id = :id";
         $db = Database::getConnection();
+        $db->beginTransaction();
         try {
-            $query = $db->prepare($sql);
-            $query->execute(['id' => $id]);
-        } catch (Exception $e) {
-            echo 'Error: ' . $e->getMessage();
+            $query = $db->prepare('SELECT id FROM impot WHERE id = :id FOR UPDATE');
+            $query->execute(['id'=>$id]);
+            $query->fetch();
+            $query = $db->prepare('SELECT id_paiement FROM paiement_postal WHERE id_impot = :id');
+            $query->execute(['id'=>$id]);
+            if ($query->fetch()) throw new DomainException('Cet impôt est lié à un règlement postal. Utilisez la page Paiements postaux pour sa confirmation.');
+            $query = $db->prepare('DELETE FROM impot WHERE id = :id');
+            $query->execute(['id'=>$id]);
+            $db->commit();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            throw $e;
         }
     }
 
@@ -205,13 +218,16 @@ class ImpotController extends Controller {
     }
 
     public function changerStatut($id, $statut) {
-        $sql = "UPDATE impot SET statut = :statut WHERE id = :id";
+        $sql = "UPDATE impot SET statut = :statut WHERE id = :id AND statut = 'non_paye'
+                AND NOT EXISTS (SELECT 1 FROM paiement_postal WHERE id_impot = impot.id)";
         $db = Database::getConnection();
         try {
             $query = $db->prepare($sql);
             $query->execute(['statut' => $statut, 'id' => $id]);
+            return $query->rowCount() === 1;
         } catch (Exception $e) {
-            echo 'Error: ' . $e->getMessage();
+            error_log($e->getMessage());
+            throw $e;
         }
     }
 
@@ -273,21 +289,30 @@ class ImpotController extends Controller {
             $erreurs = [];
 
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                $mode = $_POST['mode'];
+                $mode = posteText($_POST, 'mode');
 
-                if ($mode == 'poste') {
-                    // espèces : l'admin validera après le paiement à la poste
-                    $this->changerStatut($impot['id'], 'en_attente');
-                    $_SESSION['flash'] = ['type' => 'success', 'message' =>
-                        "Demande enregistrée. Rendez-vous au bureau de poste pour régler le montant. Votre impôt sera marqué « Payé » après validation par l'administration."];
-                    header('Location: index.php?page=payer-impot');
-                    exit;
+                if ($mode === 'poste') {
+                    try {
+                        $idBureau = posteId($_POST, 'id_bureau');
+                        if ($idBureau === null) throw new DomainException('Choisissez un bureau de poste.');
+                        (new PaiementPostalController())->demander((int) $impot['id'], $idBureau, $idCitoyen);
+                        $_SESSION['flash'] = ['type' => 'success', 'message' =>
+                            'Demande enregistrée. Présentez sa référence au bureau choisi pour régler votre impôt.'];
+                        header('Location: index.php?page=mes-paiements-postaux', true, 303);
+                        exit;
+                    } catch (DomainException $e) {
+                        $erreurs['id_bureau'] = $e->getMessage();
+                        http_response_code(422);
+                    }
+                } elseif ($mode !== 'carte') {
+                    $erreurs['id_bureau'] = 'Choisissez un mode de règlement disponible.';
+                    http_response_code(422);
                 }
 
                 if ($mode == 'carte') {
                     // carte : on vérifie le numéro et le code (ils ne sont pas enregistrés)
-                    $numero = trim($_POST['numero_carte']);
-                    $code = trim($_POST['code_carte']);
+                    $numero = posteText($_POST, 'numero_carte');
+                    $code = posteText($_POST, 'code_carte');
 
                     if (!preg_match('/^[0-9]{16}$/', $numero)) {
                         $erreurs['numero_carte'] = 'Le numéro de carte doit contenir 16 chiffres.';
@@ -297,10 +322,13 @@ class ImpotController extends Controller {
                     }
 
                     if (count($erreurs) == 0) {
-                        $this->changerStatut($impot['id'], 'paye');
-                        $_SESSION['flash'] = ['type' => 'success', 'message' => 'Paiement par carte réussi. Votre impôt est payé.'];
-                        header('Location: index.php?page=payer-impot');
-                        exit;
+                        if ($this->changerStatut($impot['id'], 'paye')) {
+                            $_SESSION['flash'] = ['type' => 'success', 'message' => 'Simulation de paiement réussie. Aucun débit bancaire n’a été effectué.'];
+                            header('Location: index.php?page=payer-impot', true, 303);
+                            exit;
+                        }
+                        $erreurs['numero_carte'] = 'Cet impôt a déjà été traité. Rechargez la liste des impôts.';
+                        http_response_code(409);
                     }
                 }
             }
@@ -309,6 +337,8 @@ class ImpotController extends Controller {
                 'title'       => 'Payer un impôt — E-Tounsi',
                 'currentPage' => 'payer-impot',
                 'impot'       => $impot,
+                'bureaux'     => (new BureauPostalController())->listerBureaux(),
+                'bureauChoisi' => posteText($_POST, 'id_bureau'),
                 'erreurs'     => $erreurs,
             ]);
             return;
@@ -428,10 +458,15 @@ class ImpotController extends Controller {
 
             if (count($erreurs) == 0) {
                 $impot = new Impot($id, $old['id_propriete'], (int) $old['annee'], (int) $old['montant'], $old['date_limite'], $old['statut']);
-                $this->modifierImpot($impot, $id);
-                $_SESSION['flash'] = ['type' => 'success', 'message' => 'Impôt modifié avec succès.'];
-                header('Location: index.php?page=admin-impots');
-                exit;
+                try {
+                    $this->modifierImpot($impot, $id);
+                    $_SESSION['flash'] = ['type' => 'success', 'message' => 'Impôt modifié avec succès.'];
+                    header('Location: index.php?page=admin-impots');
+                    exit;
+                } catch (DomainException $e) {
+                    $erreurs['statut'] = $e->getMessage();
+                    http_response_code(409);
+                }
             }
         }
 
@@ -450,8 +485,12 @@ class ImpotController extends Controller {
         CitoyenController::requireAdmin();
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->supprimerImpot((int) $_POST['id']);
-            $_SESSION['flash'] = ['type' => 'success', 'message' => 'Impôt supprimé.'];
+            try {
+                $this->supprimerImpot((int) $_POST['id']);
+                $_SESSION['flash'] = ['type' => 'success', 'message' => 'Impôt supprimé.'];
+            } catch (DomainException $e) {
+                $_SESSION['flash'] = ['type'=>'warning', 'message'=>$e->getMessage()];
+            }
         }
         header('Location: index.php?page=admin-impots');
         exit;

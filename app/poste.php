@@ -65,3 +65,59 @@ function posteMatches($query, $text)
     }
     return mb_stripos($text, $query, 0, 'UTF-8') !== false;
 }
+
+// Barème pédagogique en millimes : il ne représente pas les tarifs officiels.
+function posteBareme(): array
+{
+    return [
+        'types' => [
+            'standard' => ['base' => 5000, 'supplement' => 2000, 'delai' => 5],
+            'express' => ['base' => 8000, 'supplement' => 3000, 'delai' => 2],
+        ],
+        'zones' => [
+            'locale' => ['supplement' => 0, 'delai' => 0],
+            'nationale' => ['supplement' => 3000, 'delai' => 2],
+        ],
+        'poids_max' => 30000,
+    ];
+}
+
+function posteCalculerTarif(int $poids, string $type, string $zone): array
+{
+    $bareme = posteBareme();
+    if ($poids < 1 || $poids > $bareme['poids_max']
+        || !isset($bareme['types'][$type]) || !isset($bareme['zones'][$zone])) {
+        throw new InvalidArgumentException('Choisissez un poids, un type et une zone valides.');
+    }
+
+    $tarifType = $bareme['types'][$type];
+    $tarifZone = $bareme['zones'][$zone];
+    $tranches = (int) ceil($poids / 1000);
+
+    return [
+        'tarif_millimes' => $tarifType['base'] + ($tranches - 1) * $tarifType['supplement'] + $tarifZone['supplement'],
+        'delai_prevu_jours' => $tarifType['delai'] + $tarifZone['delai'],
+    ];
+}
+
+function posteMontant(?int $millimes): string
+{
+    if ($millimes === null) {
+        return function_exists('t') ? t('poste.non_renseigne') : 'Non renseigné';
+    }
+    return number_format($millimes / 1000, 3, ',', ' ') . ' TND';
+}
+
+function posteEstEnRetard(array $colis): bool
+{
+    if (!in_array($colis['statut'] ?? '', ['Accepté', 'En transit'], true)
+        || empty($colis['date_acceptation']) || !isset($colis['delai_prevu_jours'])
+        || (int) $colis['delai_prevu_jours'] < 1) {
+        return false;
+    }
+
+    $acceptation = strtotime($colis['date_acceptation']);
+    if ($acceptation === false) return false;
+    $limite = strtotime('+' . (int) $colis['delai_prevu_jours'] . ' days', $acceptation);
+    return $limite !== false && $limite < time();
+}

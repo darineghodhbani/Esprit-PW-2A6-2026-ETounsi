@@ -16,6 +16,7 @@ SET FOREIGN_KEY_CHECKS=0;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+DROP TABLE IF EXISTS `paiement_postal`;
 DROP TABLE IF EXISTS `abonnement_transport`;
 CREATE TABLE `abonnement_transport` (
   `id_abonnement` int NOT NULL AUTO_INCREMENT,
@@ -213,6 +214,7 @@ LOCK TABLES `cnam_schema_versions` WRITE;
 INSERT INTO `cnam_schema_versions` (`version`, `sha256`, `applied_at`) VALUES ('20261122-cnam-google','37f38f59dce56747f656ee5cce7a48b83b2ba481519ffa1b52fa6ef8d46e98d9','2026-11-22 19:23:40');
 /*!40000 ALTER TABLE `cnam_schema_versions` ENABLE KEYS */;
 UNLOCK TABLES;
+DROP TABLE IF EXISTS `historique_colis`;
 DROP TABLE IF EXISTS `colis`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -225,6 +227,13 @@ CREATE TABLE `colis` (
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `nom_citoyen` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
   `date_declaration` date NOT NULL,
+  `poids_grammes` int DEFAULT NULL,
+  `type_envoi` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `zone_destination` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `tarif_millimes` int DEFAULT NULL,
+  `delai_prevu_jours` int DEFAULT NULL,
+  `date_acceptation` datetime DEFAULT NULL,
+  `date_livraison` datetime DEFAULT NULL,
   PRIMARY KEY (`id_colis`),
   UNIQUE KEY `numero_suivi` (`numero_suivi`),
   KEY `fk_poste_bureau` (`id_bureau_depart`),
@@ -241,6 +250,21 @@ INSERT INTO `colis` (`id_colis`, `id_bureau_depart`, `id_citoyen`, `numero_suivi
 INSERT INTO `colis` (`id_colis`, `id_bureau_depart`, `id_citoyen`, `numero_suivi`, `statut`, `created_at`, `nom_citoyen`, `date_declaration`) VALUES (3,3,2,'ET000003TN','Livré','2026-11-22 18:52:49','Citoyen Demonstration','2026-11-20');
 /*!40000 ALTER TABLE `colis` ENABLE KEYS */;
 UNLOCK TABLES;
+CREATE TABLE `historique_colis` (
+    `id_historique` INT NOT NULL AUTO_INCREMENT,
+    `id_colis` INT NOT NULL,
+    `ancien_statut` VARCHAR(20) NULL DEFAULT NULL,
+    `nouveau_statut` VARCHAR(20) NOT NULL,
+    `id_auteur` INT NULL DEFAULT NULL,
+    `nom_auteur` VARCHAR(161) NOT NULL DEFAULT '',
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id_historique`),
+    KEY `idx_historique_colis_date` (`id_colis`, `created_at`, `id_historique`),
+    KEY `fk_historique_auteur` (`id_auteur`),
+    CONSTRAINT `fk_historique_colis` FOREIGN KEY (`id_colis`) REFERENCES `colis` (`id_colis`) ON DELETE CASCADE,
+    CONSTRAINT `fk_historique_auteur` FOREIGN KEY (`id_auteur`) REFERENCES `citoyen` (`id_citoyen`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 DROP TABLE IF EXISTS `decision_cnam`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -451,6 +475,31 @@ INSERT INTO `impot` (`id`, `id_propriete`, `annee`, `montant`, `date_limite`, `s
 INSERT INTO `impot` (`id`, `id_propriete`, `annee`, `montant`, `date_limite`, `statut`, `created_at`) VALUES (3,1,2025,100,'2025-12-31','paye','2026-11-22 17:52:49');
 /*!40000 ALTER TABLE `impot` ENABLE KEYS */;
 UNLOCK TABLES;
+CREATE TABLE IF NOT EXISTS `paiement_postal` (
+    `id_paiement` INT NOT NULL AUTO_INCREMENT,
+    `id_impot` INT NOT NULL,
+    `id_bureau` INT NOT NULL,
+    `id_citoyen` INT NOT NULL,
+    `reference` VARCHAR(32) NOT NULL,
+    `montant_millimes` BIGINT NOT NULL,
+    `statut` VARCHAR(20) NOT NULL DEFAULT 'en_attente',
+    `reference_recu` VARCHAR(64) NULL DEFAULT NULL,
+    `date_paiement` DATETIME NULL DEFAULT NULL,
+    `id_admin` INT NULL DEFAULT NULL,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id_paiement`),
+    UNIQUE KEY `uq_paiement_postal_impot` (`id_impot`),
+    UNIQUE KEY `uq_paiement_postal_reference` (`reference`),
+    UNIQUE KEY `uq_paiement_postal_recu` (`reference_recu`),
+    KEY `idx_paiement_postal_bureau` (`id_bureau`),
+    KEY `idx_paiement_postal_citoyen` (`id_citoyen`),
+    KEY `idx_paiement_postal_admin` (`id_admin`),
+    CONSTRAINT `fk_paiement_postal_impot` FOREIGN KEY (`id_impot`) REFERENCES `impot` (`id`) ON DELETE RESTRICT,
+    CONSTRAINT `fk_paiement_postal_bureau` FOREIGN KEY (`id_bureau`) REFERENCES `bureau_postal` (`id_bureau`) ON DELETE RESTRICT,
+    CONSTRAINT `fk_paiement_postal_citoyen` FOREIGN KEY (`id_citoyen`) REFERENCES `citoyen` (`id_citoyen`) ON DELETE RESTRICT,
+    CONSTRAINT `fk_paiement_postal_admin` FOREIGN KEY (`id_admin`) REFERENCES `citoyen` (`id_citoyen`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 DROP TABLE IF EXISTS `ligne_transport`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
