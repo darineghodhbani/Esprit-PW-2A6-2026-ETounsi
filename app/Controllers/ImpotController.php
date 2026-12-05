@@ -4,6 +4,7 @@ require_once __DIR__ . '/Controller.php';
 require_once __DIR__ . '/ProprieteController.php';
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../Models/Impot.php';
+// Lien avec le module La Poste : paiement d'un impôt dans un bureau de poste
 require_once __DIR__ . '/PaiementPostalController.php';
 require_once __DIR__ . '/BureauPostalController.php';
 
@@ -160,21 +161,27 @@ class ImpotController extends Controller {
 
     public function modifierImpot(Impot $impot, $id) {
         $db = Database::getConnection();
+        // transaction : soit toutes les requêtes réussissent, soit aucune
         $db->beginTransaction();
         try {
+            // FOR UPDATE : on bloque cet impôt pendant la modification
             $query = $db->prepare('SELECT id FROM impot WHERE id = :id FOR UPDATE');
             $query->execute(['id'=>$id]);
             $query->fetch();
+            // si l'impôt a un paiement à la poste, on ne peut pas le modifier ici
             $query = $db->prepare('SELECT id_paiement FROM paiement_postal WHERE id_impot = :id');
             $query->execute(['id'=>$id]);
             if ($query->fetch()) throw new DomainException('Cet impôt est lié à un règlement postal. Utilisez la page Paiements postaux pour sa confirmation.');
+            // sinon on modifie l'impôt
             $query = $db->prepare("UPDATE impot SET id_propriete = :id_propriete, annee = :annee, montant = :montant,
                 date_limite = :date_limite, statut = :statut WHERE id = :id");
             $query->execute(['id_propriete'=>$impot->getIdPropriete(), 'annee'=>$impot->getAnnee(),
                 'montant'=>$impot->getMontant(), 'date_limite'=>$impot->getDateLimite(),
                 'statut'=>$impot->getStatut(), 'id'=>$id]);
+            // tout est bon : on enregistre
             $db->commit();
         } catch (Throwable $e) {
+            // erreur : on annule tout, puis on envoie l'erreur à updateBack()
             if ($db->inTransaction()) $db->rollBack();
             throw $e;
         }
@@ -182,18 +189,24 @@ class ImpotController extends Controller {
 
     public function supprimerImpot($id) {
         $db = Database::getConnection();
+        // transaction : soit toutes les requêtes réussissent, soit aucune
         $db->beginTransaction();
         try {
+            // FOR UPDATE : on bloque cet impôt pendant la suppression
             $query = $db->prepare('SELECT id FROM impot WHERE id = :id FOR UPDATE');
             $query->execute(['id'=>$id]);
             $query->fetch();
+            // si l'impôt a un paiement à la poste, on ne peut pas le supprimer
             $query = $db->prepare('SELECT id_paiement FROM paiement_postal WHERE id_impot = :id');
             $query->execute(['id'=>$id]);
             if ($query->fetch()) throw new DomainException('Cet impôt est lié à un règlement postal. Utilisez la page Paiements postaux pour sa confirmation.');
+            // sinon on supprime l'impôt
             $query = $db->prepare('DELETE FROM impot WHERE id = :id');
             $query->execute(['id'=>$id]);
+            // tout est bon : on enregistre
             $db->commit();
         } catch (Throwable $e) {
+            // erreur : on annule tout, puis on envoie l'erreur à deleteBack()
             if ($db->inTransaction()) $db->rollBack();
             throw $e;
         }
@@ -231,14 +244,18 @@ class ImpotController extends Controller {
     }
 
     public function changerStatut($id, $statut) {
+        // on change le statut seulement si l'impôt est encore non payé
+        // et s'il n'a pas déjà un paiement à la poste
         $sql = "UPDATE impot SET statut = :statut WHERE id = :id AND statut = 'non_paye'
                 AND NOT EXISTS (SELECT 1 FROM paiement_postal WHERE id_impot = impot.id)";
         $db = Database::getConnection();
         try {
             $query = $db->prepare($sql);
             $query->execute(['statut' => $statut, 'id' => $id]);
+            // rowCount() = nombre de lignes modifiées : 1 veut dire que le statut a changé
             return $query->rowCount() === 1;
         } catch (Exception $e) {
+            // on garde l'erreur dans le journal de PHP, puis on la renvoie
             error_log($e->getMessage());
             throw $e;
         }
@@ -302,9 +319,11 @@ class ImpotController extends Controller {
             $erreurs = [];
 
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                // mode de paiement choisi : 'poste' ou 'carte'
                 $mode = posteText($_POST, 'mode');
 
                 if ($mode === 'poste') {
+                    // poste : le citoyen choisit un bureau, le module La Poste enregistre la demande
                     try {
                         $idBureau = posteId($_POST, 'id_bureau');
                         if ($idBureau === null) throw new DomainException('Choisissez un bureau de poste.');
@@ -314,10 +333,12 @@ class ImpotController extends Controller {
                         header('Location: index.php?page=mes-paiements-postaux', true, 303);
                         exit;
                     } catch (DomainException $e) {
+                        // problème (bureau non choisi...) : on affiche le message sous le champ
                         $erreurs['id_bureau'] = $e->getMessage();
                         http_response_code(422);
                     }
                 } elseif ($mode !== 'carte') {
+                    // ni poste ni carte : mode refusé
                     $erreurs['id_bureau'] = 'Choisissez un mode de règlement disponible.';
                     http_response_code(422);
                 }
@@ -335,11 +356,13 @@ class ImpotController extends Controller {
                     }
 
                     if (count($erreurs) == 0) {
+                        // changerStatut() renvoie true seulement si l'impôt était encore non payé
                         if ($this->changerStatut($impot['id'], 'paye')) {
                             $_SESSION['flash'] = ['type' => 'success', 'message' => 'Simulation de paiement réussie. Aucun débit bancaire n’a été effectué.'];
                             header('Location: index.php?page=payer-impot', true, 303);
                             exit;
                         }
+                        // sinon l'impôt a déjà été payé ou envoyé à la poste
                         $erreurs['numero_carte'] = 'Cet impôt a déjà été traité. Rechargez la liste des impôts.';
                         http_response_code(409);
                     }
@@ -350,6 +373,7 @@ class ImpotController extends Controller {
                 'title'       => 'Payer un impôt — E-Tounsi',
                 'currentPage' => 'payer-impot',
                 'impot'       => $impot,
+                // liste des bureaux de poste (module La Poste) pour le choix du citoyen
                 'bureaux'     => (new BureauPostalController())->listerBureaux(),
                 'bureauChoisi' => posteText($_POST, 'id_bureau'),
                 'erreurs'     => $erreurs,
@@ -477,6 +501,7 @@ class ImpotController extends Controller {
                     header('Location: index.php?page=admin-impots');
                     exit;
                 } catch (DomainException $e) {
+                    // impôt lié à un paiement postal : on affiche le message dans le formulaire
                     $erreurs['statut'] = $e->getMessage();
                     http_response_code(409);
                 }
@@ -502,6 +527,7 @@ class ImpotController extends Controller {
                 $this->supprimerImpot((int) $_POST['id']);
                 $_SESSION['flash'] = ['type' => 'success', 'message' => 'Impôt supprimé.'];
             } catch (DomainException $e) {
+                // impôt lié à un paiement postal : suppression refusée, on affiche le message
                 $_SESSION['flash'] = ['type'=>'warning', 'message'=>$e->getMessage()];
             }
         }
