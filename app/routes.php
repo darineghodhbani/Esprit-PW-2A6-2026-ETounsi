@@ -105,6 +105,12 @@ $routes['cnam-valider-beneficiaire'] = ['BeneficiaireController', 'traiterValida
 $routes['cnam-prise-en-charge'] = ['DemandeRemboursementController', 'prendreEnCharge', ['POST'], 'admin'];
 $routes['cnam-decision'] = ['DemandeRemboursementController', 'decision', ['POST'], 'admin'];
 $routes['cnam-versement'] = ['DemandeRemboursementController', 'versement', ['POST'], 'admin'];
+// Lien CNAM -> Poste : barème du calcul automatique et mandats postaux de remboursement.
+require_once __DIR__ . '/Controllers/CnamCalculController.php';
+require_once __DIR__ . '/Controllers/MandatPostalController.php';
+$routes['admin-bareme-cnam'] = ['CnamCalculController', 'adminBareme', ['GET', 'POST'], 'admin'];
+$routes['admin-mandats-cnam'] = ['MandatPostalController', 'adminListe', ['GET'], 'admin'];
+$routes['mandat-action'] = ['MandatPostalController', 'action', ['POST'], 'admin'];
 
 // Module Transport (Ranim Aissa) : lignes, stations et horaires.
 require_once __DIR__ . '/Controllers/LigneTransportController.php';
@@ -148,6 +154,28 @@ $routes['admin-services'] = ['MunicipaliteModuleController', 'servicesAdmin', ['
 $routes['admin-municipalite-service-save'] = ['MunicipaliteModuleController', 'enregistrerServiceAdmin', ['POST'], 'admin'];
 $routes['admin-demandes-municipales'] = ['MunicipaliteModuleController', 'demandesAdmin', ['GET'], 'admin'];
 $routes['admin-demande-municipale-statut'] = ['MunicipaliteModuleController', 'statutAdmin', ['POST'], 'admin'];
+// Accès des agents municipaux : page conservée dans son propre contrôleur (utilisée par « Questions Aslema »).
+require_once __DIR__ . '/Controllers/MunicipaliteAgentsController.php';
+$routes['admin-municipalite-agents'] = ['MunicipaliteAgentsController', 'agentsMunicipalite', ['GET'], 'admin'];
+$routes['admin-municipalite-acces'] = ['MunicipaliteAgentsController', 'affecterAgentMunicipalite', ['POST'], 'admin'];
+
+// Assistant Aslema : questions, réponses et avis. « aslema-contexte » est réservé à n8n (jeton signé).
+require_once __DIR__ . '/Controllers/ChatbotController.php';
+$routes['aslema-question'] = ['ChatbotController', 'question', ['POST'], 'public'];
+$routes['aslema-reponse'] = ['ChatbotController', 'reponse', ['POST'], 'public'];
+$routes['aslema-avis'] = ['ChatbotController', 'avis', ['POST'], 'public'];
+$routes['aslema-contexte'] = ['ChatbotController', 'contexte', ['GET'], 'public'];
+// Transfert à un agent et nouvelles du citoyen : réservés au citoyen connecté, vérifié dans le contrôleur.
+$routes['aslema-agent'] = ['ChatbotController', 'agent', ['POST'], 'public'];
+$routes['aslema-nouveautes'] = ['ChatbotController', 'nouveautes', ['POST'], 'public'];
+$routes['aslema-lues'] = ['ChatbotController', 'lues', ['POST'], 'public'];
+// Conversation des dernières 24 heures du citoyen connecté (vide pour un visiteur).
+$routes['aslema-historique'] = ['ChatbotController', 'historique', ['POST'], 'public'];
+require_once __DIR__ . '/Controllers/AslemaQualiteController.php';
+$routes['admin-aslema'] = ['AslemaQualiteController', 'index', ['GET'], 'admin'];
+$routes['admin-aslema-agents'] = ['AslemaQualiteController', 'agents', ['GET'], ['agent', 'admin']];
+$routes['admin-aslema-repondre'] = ['AslemaQualiteController', 'repondre', ['POST'], ['agent', 'admin']];
+$routes['admin-aslema-rapport'] = ['AslemaQualiteController', 'rapport', ['GET'], 'admin'];
 
 // Politique globale : chaque route doit déclarer qui peut l'utiliser.
 $routesPubliques = [

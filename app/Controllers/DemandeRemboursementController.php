@@ -6,6 +6,8 @@ require_once __DIR__ . '/../Models/DemandeRemboursement.php';
 require_once __DIR__ . '/BeneficiaireController.php';
 require_once __DIR__ . '/DocumentCNAMController.php';
 require_once __DIR__ . '/DecisionCNAMController.php';
+require_once __DIR__ . '/CnamCalculController.php';
+require_once __DIR__ . '/MandatPostalController.php';
 
 class DemandeRemboursementController extends CnamController {
     public const STATUTS = ['BROUILLON','DEPOSEE','EN_ETUDE','A_COMPLETER','ACCEPTEE','REFUSEE','PAYEE'];
@@ -54,6 +56,8 @@ class DemandeRemboursementController extends CnamController {
                     $id = (int)$this->db->lastInsertId();
                 } else $this->execute('UPDATE demande_remboursement SET date_soins=?,nature_soins=?,montant_demande=?,version=version+1 WHERE id_demande=?',
                     [$d['date_soins'],$d['nature_soins'],$d['montant_demande'],$id]);
+                // CNAM -> Poste : type de soin (pour le calcul) et bureau de retrait du mandat.
+                (new CnamCalculController($this->db))->enregistrerChoix($id,$data,$deposer);
                 $documents->attacher($d['id_beneficiaire'],$id,$stored);
                 if ($deposer) {
                     if (!$documents->demande($id)) throw new DomainException('Ajoutez au moins un justificatif pour déposer la demande.',422);
@@ -85,8 +89,9 @@ class DemandeRemboursementController extends CnamController {
 
     public function liste(): void {
         $user=exigerRole(['citoyen']);
+        $liste=$this->duCitoyen($user['id']);
         $this->renderFront('cnam/remboursements',['title'=>tr('Mes remboursements','استرجاع مصاريفي'),'currentPage'=>'mes-remboursements',
-            'liste'=>$this->duCitoyen($user['id'])]);
+            'liste'=>$liste,'mandats'=>(new MandatPostalController())->derniersParDemandes(array_column($liste,'id_demande'))]);
     }
 
     public function formulaire(): void {
@@ -108,7 +113,8 @@ class DemandeRemboursementController extends CnamController {
         $beneficiaires=array_values(array_filter((new BeneficiaireController())->duCitoyen($user['id']),fn($b)=>$b['statut_validation']==='VALIDE'));
         $this->renderFront('cnam/remboursementForm',['title'=>tr('Demander un remboursement','طلب استرجاع مصاريف'),'currentPage'=>'remboursement-form',
             'old'=>$old,'erreurs'=>$erreurs,'beneficiaires'=>$beneficiaires,'documents'=>$id?(new DocumentCNAMController())->demande($id):[],
-            'creationToken'=>bin2hex(random_bytes(16))]);
+            'creationToken'=>bin2hex(random_bytes(16)),
+            'baremes'=>(new CnamCalculController())->baremes(),'bureaux'=>(new CnamCalculController())->bureaux()]);
     }
 
     public function supprimer(): void {
@@ -150,7 +156,9 @@ class DemandeRemboursementController extends CnamController {
         $liste=$this->toutes($statut); $ids=array_column($liste,'id_demande');
         $this->renderBack('cnam/demandes',['title'=>'Demandes CNAM','currentPage'=>'admin-demandes-cnam',
             'liste'=>$liste,'documentsParDemande'=>(new DocumentCNAMController())->pourDemandes($ids),
-            'decisionsParDemande'=>(new DecisionCNAMController())->historiquesParDemandes($ids),'peutTraiter'=>true]);
+            'decisionsParDemande'=>(new DecisionCNAMController())->historiquesParDemandes($ids),'peutTraiter'=>true,
+            'calculs'=>(new CnamCalculController())->propositions($liste),'preuves'=>(new CnamCalculController())->preuves($ids),
+            'mandats'=>(new MandatPostalController())->derniersParDemandes($ids)]);
     }
     public function prendreEnCharge(): void {
         exigerRole(['admin']);

@@ -64,6 +64,9 @@ final class GoogleSignIn {
         return $this->verify($tokens['id_token'],$flow['nonce']);
     }
     public function verify(string $token, string $nonce): array {
+        // Tolère un petit écart d'horloge avec Google : sans cela, un PC en retard d'une seconde
+        // voit un jeton tout neuf comme « émis dans le futur » et la connexion échoue.
+        if (class_exists(Firebase\JWT\JWT::class)) Firebase\JWT\JWT::$leeway = max(Firebase\JWT\JWT::$leeway, 60);
         $claims = $this->verifier->verify($token,['audience'=>$this->config['client_id']]);
         if (!$claims || !in_array($claims['iss']??'',['https://accounts.google.com','accounts.google.com'],true)
             || ($claims['aud']??null)!==$this->config['client_id'] || ($claims['azp']??$this->config['client_id'])!==$this->config['client_id']

@@ -9,15 +9,16 @@
       imagesrcset="assets/frontoffice/img/street/v2/street-back-2560.avif 2560w, assets/frontoffice/img/street/v2/street-back.avif 5120w"
       imagesizes="(max-width: 700px) 320vw, 290vw" fetchpriority="high">
 <?php endif; ?>
-<script src="assets/frontoffice/js/reveal.js"></script>
+<?php $etVersion = static fn(string $f): int => (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/' . $f); ?>
+<script src="assets/frontoffice/js/reveal.js?v=<?= $etVersion('js/reveal.js') ?>"></script>
 <link rel="stylesheet" href="assets/frontoffice/lib/lenis/lenis.css">
 <link rel="stylesheet" href="assets/frontoffice/css/tokens.css">
 <link rel="stylesheet" href="assets/frontoffice/css/base.css">
 <link rel="stylesheet" href="assets/frontoffice/css/components.css">
 <link rel="stylesheet" href="assets/frontoffice/css/layouts.css">
 <link rel="stylesheet" href="assets/frontoffice/css/etounsi.css">
-<link rel="stylesheet" href="assets/frontoffice/css/glass.css">
-<link rel="stylesheet" href="assets/frontoffice/css/transitions.css">
+<link rel="stylesheet" href="assets/frontoffice/css/glass.css?v=<?= $etVersion('css/glass.css') ?>">
+<link rel="stylesheet" href="assets/frontoffice/css/transitions.css?v=<?= $etVersion('css/transitions.css') ?>">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/home.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/auth.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/module.css">
@@ -27,3 +28,5 @@
 <link rel="stylesheet" href="assets/frontoffice/css/pages/poste.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/transport.css">
 <link rel="stylesheet" href="assets/frontoffice/css/liquid.css">
+<link rel="stylesheet" href="assets/frontoffice/css/cnam-poste.css?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/css/cnam-poste.css') ?>">
+<link rel="stylesheet" href="assets/frontoffice/css/aslema.css?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/css/aslema.css') ?>">
