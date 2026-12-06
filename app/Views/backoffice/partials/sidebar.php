@@ -7,6 +7,8 @@ $menu = [
         ['page' => 'dashboard', 'label' => 'Tableau de bord', 'icone' => 'bi-grid-fill'],
         ['page' => 'admin-utilisateurs', 'label' => 'Utilisateurs', 'icone' => 'bi-people'],
         ['page' => 'admin-audit', 'label' => 'Journal d’audit', 'icone' => 'bi-clock-history'],
+        ['page' => 'admin-aslema', 'label' => 'Qualité Aslema', 'icone' => 'bi-chat-dots'],
+        ['page' => 'admin-aslema-agents', 'label' => 'Questions pour un agent', 'icone' => 'bi-headset'],
     ]],
     ['section' => 'Transport',    'module' => 'transport', 'items' => [
         ['page' => 'admin-lignes', 'label' => 'Lignes', 'icone' => 'bi-bus-front'],
@@ -23,12 +25,14 @@ $menu = [
         ['page' => 'admin-assures', 'label' => 'Assurés', 'icone' => 'bi-person-vcard'],
         ['page' => 'admin-beneficiaires', 'label' => 'Bénéficiaires', 'icone' => 'bi-people'],
         ['page' => 'admin-demandes-cnam', 'label' => 'Demandes de remboursement', 'icone' => 'bi-file-earmark-medical'],
+        ['page' => 'admin-bareme-cnam', 'label' => 'Barème de remboursement', 'icone' => 'bi-percent'],
     ]],
     ['section' => 'Poste',        'module' => 'poste', 'items' => [
         ['page' => 'admin-poste', 'label' => 'Activité', 'icone' => 'bi-activity'],
         ['page' => 'admin-bureaux', 'label' => 'Bureaux postaux', 'icone' => 'bi-envelope'],
         ['page' => 'admin-colis', 'label' => 'Colis', 'icone' => 'bi-box-seam'],
         ['page' => 'admin-paiements-postaux', 'label' => 'Paiements postaux', 'icone' => 'bi-receipt'],
+        ['page' => 'admin-mandats-cnam', 'label' => 'Mandats CNAM', 'icone' => 'bi-cash-coin'],
     ]],
     ['section' => 'Finances',     'module' => 'finances', 'items' => [
         ['page' => 'admin-proprietes', 'label' => 'Propriétés', 'icone' => 'bi-house'],
@@ -37,6 +41,15 @@ $menu = [
 ];
 if ($role !== 'admin') {
     $menu = [];
+    // Les demandes municipales sont réservées aux admins ; un agent municipal autorisé répond aux questions transmises par Aslema.
+    require_once __DIR__ . '/../../../Controllers/MunicipaliteAgentsController.php';
+    if ($role === 'agent' && MunicipaliteAgentsController::hasMunicipalitePermission((int) ($_SESSION['id_citoyen'] ?? 0), 'consulter_demandes')) {
+        $menu[] = ['section' => 'Municipalité', 'module' => 'municipalite', 'items' => [
+            ['page' => 'admin-aslema-agents', 'label' => 'Questions Aslema', 'icone' => 'bi-headset'],
+        ]];
+    }
+} else {
+    $menu[2]['items'][] = ['page' => 'admin-municipalite-agents', 'label' => 'Accès des agents municipaux', 'icone' => 'bi-person-lock'];
 }
 ?>
 <div class="sidebar-wrapper" id="sidebar">

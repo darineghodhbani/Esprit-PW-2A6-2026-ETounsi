@@ -1,0 +1,120 @@
+/* CNAM -> Poste : calcul proposé, mandat d'une demande, page « Mandats CNAM » et barème. */
+
+.cnam-calcul {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 42%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 72%);
+}
+.cnam-calcul-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; }
+.cnam-calcul-head .cnam-section-title { margin: 0; }
+.cnam-calcul-soin { font-size: .82rem; font-weight: 650; color: var(--text-main); }
+.cnam-calcul-etapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+  gap: 10px 14px;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cnam-calcul-etapes li { display: grid; gap: 2px; align-content: start; min-width: 0; }
+.cnam-calcul-etapes span { font-size: .72rem; font-weight: 650; color: var(--text-muted-green); }
+.cnam-calcul-etapes strong { font-size: 1rem; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums; }
+.cnam-calcul-etapes small { font-size: .74rem; line-height: 1.35; color: var(--text-muted-green); }
+.cnam-calcul-etapes li.is-total {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 70%);
+  box-shadow: inset 0 0 0 1px rgb(29 100 60 / 22%);
+}
+.cnam-calcul-etapes li.is-total strong { font-size: 1.12rem; color: #1d643c; }
+.cnam-calcul-absent { margin: 0; }
+.cnam-action small.cnam-sub { display: block; margin-top: 4px; font-size: .72rem; }
+.cnam-preuve { margin: 0; font-size: .8rem; }
+
+.cnam-mandat-admin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 50%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 72%);
+}
+.cnam-mandat-admin > i { font-size: 1.25rem; color: var(--tone-ink, var(--text-main)); }
+.cnam-mandat-admin > div { flex: 1 1 240px; min-width: 0; display: grid; gap: 2px; }
+.cnam-mandat-admin strong { font-size: .88rem; color: var(--tone-ink, var(--text-main)); }
+.cnam-mandat-admin small { font-size: .78rem; color: var(--text-muted-green); }
+.cnam-mandat-admin form { margin: 0; }
+
+/* page « Mandats CNAM » */
+.mandat-compteurs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+.mandat-compteurs a {
+  display: grid;
+  gap: 2px;
+  min-width: 132px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: var(--text-main);
+  background: rgb(255 255 255 / 52%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 76%), 0 10px 24px -20px rgb(60 40 20 / 40%);
+  transition: background-color .15s ease, transform .15s ease;
+}
+.mandat-compteurs a:hover { background: rgb(255 255 255 / 80%); }
+.mandat-compteurs a:active { transform: scale(.98); }
+.mandat-compteurs a[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--tone-ink, var(--text-main)); }
+.mandat-compteurs span { font-size: .74rem; font-weight: 650; color: var(--tone-ink, var(--text-muted-green)); }
+.mandat-compteurs strong { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.mandat-etat { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 650; color: var(--tone-ink, var(--text-main)); white-space: nowrap; }
+.mandat-etat::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.mandat-actions { display: grid; gap: 8px; min-width: 168px; }
+.mandat-actions .btn { white-space: normal; }
+.mandat-table td:nth-child(4) { width: 150px; }
+.mandat-montant { display: block; font-size: 1rem; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mandat-numero { display: block; white-space: nowrap; font-size: .78rem; font-weight: 650; color: var(--text-muted-green); letter-spacing: .01em; }
+.mandat-numero + small { display: block; }
+.mandat-table th, .mandat-table td { white-space: normal; vertical-align: top; }
+.mandat-table td:nth-child(2) { min-width: 176px; }
+.mandat-table td:nth-child(3) { min-width: 104px; }
+.mandat-table td:nth-child(2) .cnam-sub { max-width: 32ch; line-height: 1.4; }
+.mandat-actions form { display: grid; gap: 8px; margin: 0; }
+.mandat-actions label { display: flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 600; color: var(--text-main); }
+.mandat-retard { font-size: .76rem; font-weight: 650; color: #93182f; }
+
+/* barème */
+.bareme-liste { display: grid; margin: 0; padding: 8px 18px; list-style: none; }
+.bareme-ligne {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) auto;
+  gap: 12px 24px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid rgb(120 96 70 / 12%);
+}
+.bareme-ligne:last-child { border-bottom: 0; }
+.bareme-ligne.is-off .bareme-soin { opacity: .6; }
+.bareme-soin { min-width: 0; }
+.bareme-soin h2 { margin: 0; font-size: .95rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text-main); }
+.bareme-soin p { margin: 2px 0 0; font-size: .8rem; color: var(--text-muted-green); text-align: start; }
+.bareme-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.bareme-tags:empty { display: none; }
+.bareme-tags span { padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 650; color: var(--text-main); background: rgb(255 255 255 / 65%); box-shadow: inset 0 0 0 1px rgb(120 96 70 / 14%); }
+.bareme-form { display: grid; grid-template-columns: 86px 104px 104px auto auto; gap: 10px; align-items: end; margin: 0; }
+.bareme-form > label { display: grid; gap: 4px; font-size: .72rem; font-weight: 650; color: var(--text-muted-green); }
+.bareme-form .form-control-custom { min-height: 40px; padding-inline: 12px; }
+.bareme-checks { display: grid; gap: 4px; padding-bottom: 2px; }
+.bareme-check { display: flex; align-items: center; gap: 6px; font-size: .76rem; font-weight: 600; color: var(--text-main); white-space: nowrap; }
+.bareme-note { margin: 0; padding: 4px 18px 18px; }
+@media (max-width: 1200px) {
+  .bareme-ligne { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .bareme-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bareme-checks, .bareme-form .btn-custom { grid-column: 1 / -1; }
+}

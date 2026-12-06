@@ -93,6 +93,35 @@
   border-radius: inherit !important;
   pointer-events: none;
   overflow: visible;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+/* glass.js ajoute .liquid-on quand le verre WebGL est dessiné : il apparaît en
+   fondu pendant que le verre CSS s'efface, sans saut. */
+.liquid-on .liquid-layer {
+  opacity: 1;
+}
+.street-rail.has-liquid {
+  transition:
+    opacity var(--dur-slow) var(--ease-out-expo),
+    transform var(--dur-slow) var(--ease-out-expo),
+    background-color 420ms var(--ease-out-expo),
+    -webkit-backdrop-filter 420ms var(--ease-out-expo),
+    backdrop-filter 420ms var(--ease-out-expo);
+}
+.module-welcome.has-liquid {
+  transition:
+    background-color 420ms var(--ease-out-expo, ease-out),
+    -webkit-backdrop-filter 420ms var(--ease-out-expo, ease-out),
+    backdrop-filter 420ms var(--ease-out-expo, ease-out);
+}
+.glass-pill.has-liquid {
+  transition:
+    transform var(--dur-base) var(--ease-out-expo),
+    box-shadow var(--dur-base) var(--ease-out-expo),
+    background-color 420ms var(--ease-out-expo),
+    -webkit-backdrop-filter 420ms var(--ease-out-expo),
+    backdrop-filter 420ms var(--ease-out-expo);
 }
 .liquid-layer > canvas {
   border-radius: inherit;

@@ -1,0 +1,13 @@
+/* CNAM -> Poste : le mandat de remboursement dans « Mes remboursements ». */
+.status-badge[data-statut="MANDAT_EMIS"] { --tone: var(--color-cnam); }
+.status-badge[data-statut="MANDAT_DISPONIBLE"] { --tone: var(--color-poste); }
+.status-badge[data-statut="MANDAT_PAYE"] { --tone: var(--color-success); }
+.status-badge[data-statut="MANDAT_EXPIRE"] { --tone: var(--color-error); }
+
+.cnam-mandat { display: grid; gap: 4px; min-width: 0; max-width: 30ch; }
+.cnam-mandat p { margin: 0; font-size: 0.86rem; font-weight: 600; color: var(--color-text, #17283d); }
+.cnam-mandat bdi { white-space: nowrap; }
+.cnam-mandat .cnam-mandat-montant { font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cnam-mandat .cnam-mandat-lieu { font-weight: 500; color: var(--color-muted, #526071); }
+.cnam-mandat small { font-size: 0.78rem; line-height: 1.4; color: var(--color-muted, #526071); }
+.cnam-mandat[data-statut="DISPONIBLE"] small { color: var(--color-text, #17283d); font-weight: 600; }

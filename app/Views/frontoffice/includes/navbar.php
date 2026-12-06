@@ -16,11 +16,13 @@ $autreLangue = et_lang() === 'fr' ? 'ar' : 'fr';
     </a>
 
     <nav class="main-nav" aria-label="<?= e(t('nav.primary')) ?>" id="main-nav" data-collapsed="true">
-        <a href="index.php?page=home"
+        <?php /* Sur l’accueil (une seule page), smooth.js fait glisser vers la section
+                 et colore le lien de la section lue (data-nav-section). */ ?>
+        <a href="index.php?page=home" data-nav-section="top"
            <?= $currentPage === 'home' ? 'aria-current="page"' : '' ?>><?= e(t('nav.home')) ?></a>
-        <a href="index.php?page=administrations"
+        <a href="index.php?page=home#administrations" data-nav-section="administrations"
            <?= $currentPage === 'administrations' ? 'aria-current="page"' : '' ?>><?= e(t('nav.services')) ?></a>
-        <a href="index.php?page=aide"
+        <a href="index.php?page=home#aide" data-nav-section="aide"
            <?= $currentPage === 'aide' ? 'aria-current="page"' : '' ?>><?= e(t('nav.help')) ?></a>
     </nav>
 

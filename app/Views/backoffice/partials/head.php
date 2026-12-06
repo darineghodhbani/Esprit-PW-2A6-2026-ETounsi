@@ -11,5 +11,7 @@
     <link rel="stylesheet" href="assets/frontoffice/lib/lenis/lenis.css">
     <link rel="stylesheet" href="assets/backoffice/css/apple.css">
     <link rel="stylesheet" href="assets/backoffice/css/cnam.css">
+    <link rel="stylesheet" href="assets/backoffice/css/cnam-poste.css?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/backoffice/css/cnam-poste.css') ?>">
     <link rel="stylesheet" href="assets/backoffice/css/finances.css">
+    <link rel="stylesheet" href="assets/backoffice/css/entetes.css?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/backoffice/css/entetes.css') ?>">
 </head>
