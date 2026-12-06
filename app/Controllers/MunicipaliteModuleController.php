@@ -13,7 +13,7 @@ require_once __DIR__ . '/ImpotController.php';
 /** Module Municipalité intégré au compte et au thème communs E-Tounsi. */
 class MunicipaliteModuleController extends Controller
 {
-    // Lien avec la Recette des Finances : ce service concerne une propriété du citoyen.
+    // ce service concerne une propriété du citoyen.
     public const SERVICE_DOMAINE_PUBLIC = 'Autorisation d’occupation du domaine public';
 
     private function db(): PDO
@@ -231,7 +231,7 @@ class MunicipaliteModuleController extends Controller
         }
 
         // Lien avec la Recette des Finances : la propriété doit appartenir au citoyen
-        // et ne doit avoir aucun impôt non payé.
+        // et ne doit avoir aucun impôt non payé
         $idPropriete = null;
         if ($service['libelle'] === self::SERVICE_DOMAINE_PUBLIC) {
             $idPropriete = (int) ($_POST['id_propriete'] ?? 0);
@@ -241,6 +241,13 @@ class MunicipaliteModuleController extends Controller
                 $errors[] = 'Choisissez une de vos propriétés.';
             } elseif ($impotController->compterImpotsNonPayesPropriete($idPropriete) > 0) {
                 $errors[] = 'Cette propriété a des impôts non payés. Réglez-les dans la Recette des Finances avant de demander cette autorisation.';
+            }
+
+            $nomConcerne = trim($_POST['nom_concerne'] ?? '');
+            if (strlen($nomConcerne) < 3) {
+                $errors[] = 'Le nom et prénom doit contenir au moins 3 caractères.';
+            } elseif (is_numeric($nomConcerne)) {
+                $errors[] = 'Le nom et prénom doit être un texte, pas un nombre.';
             }
         }
 
@@ -293,21 +300,9 @@ class MunicipaliteModuleController extends Controller
         $db = $this->db();
         $db->beginTransaction();
         try {
-            // Les anciennes bases locales n'ont pas encore id_propriete. Les demandes
-            // courantes doivent rester enregistrables pendant que la migration se propage.
-            $hasPropertyRelation = (bool) $db->query("SHOW COLUMNS FROM municipalite_demande LIKE 'id_propriete'")->fetch();
-            if ($request->getIdPropriete() !== null && !$hasPropertyRelation) {
-                throw new RuntimeException('La base doit recevoir la migration relation-propriete-municipalite.sql.');
-            }
-
-            $columns = 'id_service,id_citoyen,nom_concerne,telephone_contact,date_acte,lieu_acte,precision_demande,gouvernorat,delegation,date_souhaitee,statut_rdv';
-            $values = '?,?,?,?,?,?,?,?,?,?,?';
-            if ($hasPropertyRelation) {
-                $columns .= ',id_propriete';
-                $values .= ',?';
-            }
-            $insertRequest = $db->prepare("INSERT INTO municipalite_demande ($columns) VALUES ($values)");
-            $requestValues = [
+            //finances
+            $insertRequest = $db->prepare('INSERT INTO municipalite_demande (id_service,id_citoyen,nom_concerne,telephone_contact,date_acte,lieu_acte,precision_demande,gouvernorat,delegation,date_souhaitee,statut_rdv,id_propriete) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+            $insertRequest->execute([
                 $request->getServiceId(),
                 $request->getCitoyenId(),
                 $request->getNomConcerne(),
@@ -319,11 +314,8 @@ class MunicipaliteModuleController extends Controller
                 $request->getDelegation(),
                 $request->getDateSouhaitee(),
                 $request->getDateSouhaitee() ? 'en_attente' : null,
-            ];
-            if ($hasPropertyRelation) {
-                $requestValues[] = $request->getIdPropriete();
-            }
-            $insertRequest->execute($requestValues);
+                $request->getIdPropriete(),
+            ]);
             $requestId = (int) $db->lastInsertId();
 
             $document = new DocumentMunicipal(null, $requestId, (string) $service['libelle'], null, null, null, null, 'en_attente_demande');
@@ -359,10 +351,7 @@ class MunicipaliteModuleController extends Controller
             }
 
             error_log($exception->getMessage());
-            $message = str_contains($exception->getMessage(), 'relation-propriete-municipalite.sql')
-                ? 'La base doit être mise à jour : importez database/relation-propriete-municipalite.sql dans phpMyAdmin.'
-                : 'La demande n’a pas pu être enregistrée. Vérifiez que le schéma municipal est installé dans la base utilisée.';
-            $this->flash('danger', $message);
+            $this->flash('danger', 'La demande n’a pas pu être enregistrée. Vérifiez que le schéma municipal est installé dans la base utilisée.');
             $this->redirect('municipalite-services');
         }
 
