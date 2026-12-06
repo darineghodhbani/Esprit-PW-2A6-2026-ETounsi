@@ -139,6 +139,7 @@ $routes['admin-abonnement-delete'] = ['AbonnementTransportController', 'deleteBa
 
 // Module Municipalité : démarches citoyennes, suivi, paiement et habilitations métiers.
 require_once __DIR__ . '/Controllers/MunicipaliteModuleController.php';
+require_once __DIR__ . '/Controllers/PaiementMunicipalFinancesController.php';
 $routes['municipalite-services'] = ['MunicipaliteModuleController', 'services', ['GET'], ['citoyen','admin']];
 $routes['municipalite-rendez-vous'] = ['MunicipaliteModuleController', 'rendezVous', ['GET'], ['citoyen','admin']];
 $routes['municipalite-documents'] = ['MunicipaliteModuleController', 'documents', ['GET'], ['citoyen','admin']];
@@ -153,11 +154,13 @@ $routes['admin-services-municipaux'] = ['MunicipaliteModuleController', 'service
 $routes['admin-services'] = ['MunicipaliteModuleController', 'servicesAdmin', ['GET'], 'admin'];
 $routes['admin-municipalite-service-save'] = ['MunicipaliteModuleController', 'enregistrerServiceAdmin', ['POST'], 'admin'];
 $routes['admin-demandes-municipales'] = ['MunicipaliteModuleController', 'demandesAdmin', ['GET'], 'admin'];
+$routes['admin-municipalite-relations-cnam'] = ['MunicipaliteModuleController', 'relationsCNAMAdmin', ['GET'], 'admin'];
+$routes['admin-municipalite-relations-finances'] = ['MunicipaliteModuleController', 'relationsFinancesAdmin', ['GET'], 'admin'];
+$routes['admin-paiements-municipalite'] = ['PaiementMunicipalFinancesController', 'adminListe', ['GET','POST'], 'admin'];
 $routes['admin-demande-municipale-statut'] = ['MunicipaliteModuleController', 'statutAdmin', ['POST'], 'admin'];
 // Accès des agents municipaux : page conservée dans son propre contrôleur (utilisée par « Questions Aslema »).
 require_once __DIR__ . '/Controllers/MunicipaliteAgentsController.php';
 $routes['admin-municipalite-agents'] = ['MunicipaliteAgentsController', 'agentsMunicipalite', ['GET'], 'admin'];
-$routes['admin-municipalite-acces'] = ['MunicipaliteAgentsController', 'affecterAgentMunicipalite', ['POST'], 'admin'];
 
 // Assistant Aslema : questions, réponses et avis. « aslema-contexte » est réservé à n8n (jeton signé).
 require_once __DIR__ . '/Controllers/ChatbotController.php';

@@ -7,6 +7,8 @@ require_once __DIR__ . '/../Models/RendezVous.php';
 require_once __DIR__ . '/../Models/DocumentMunicipal.php';
 require_once __DIR__ . '/../Models/PaiementMunicipal.php';
 require_once __DIR__ . '/../Models/NotificationMunicipale.php';
+require_once __DIR__ . '/../Models/RelationMunicipaliteCNAM.php';
+require_once __DIR__ . '/../Models/RelationMunicipaliteFinances.php';
 require_once __DIR__ . '/ProprieteController.php';
 require_once __DIR__ . '/ImpotController.php';
 
@@ -318,6 +320,11 @@ class MunicipaliteModuleController extends Controller
             ]);
             $requestId = (int) $db->lastInsertId();
 
+            // Matérialise dans l'entité municipale le lien déjà validé avec les Finances.
+            if ($request->getIdPropriete() !== null) {
+                RelationMunicipaliteFinances::lier($db, $requestId, $request->getIdPropriete());
+            }
+
             $document = new DocumentMunicipal(null, $requestId, (string) $service['libelle'], null, null, null, null, 'en_attente_demande');
             $db->prepare('INSERT INTO municipalite_document (id_demande,type_document,statut) VALUES (?,?,?)')
                 ->execute([$document->getIdDemande(), $document->getTypeDocument(), $document->getStatut()]);
@@ -335,13 +342,16 @@ class MunicipaliteModuleController extends Controller
             }
 
             if ((float) $service['frais'] > 0) {
-                $insertPayment = $db->prepare('INSERT INTO municipalite_paiement (id_demande,montant) VALUES (?,?)');
-                $insertPayment->execute([$requestId, $service['frais']]);
+                $canal = $request->getIdPropriete() !== null ? 'finances_guichet' : 'demo';
+                $insertPayment = $db->prepare('INSERT INTO municipalite_paiement (id_demande,montant,mode_paiement) VALUES (?,?,?)');
+                $insertPayment->execute([$requestId, $service['frais'], $canal]);
             }
 
-            $message = $appointmentDate
+            $message = $request->getIdPropriete() !== null
+                ? 'Votre demande est reçue. Réglez les frais de ' . number_format((float) $service['frais'], 3, ',', ' ') . ' DT au guichet de l’administration des Finances avec la référence DM-' . str_pad((string) $requestId, 5, '0', STR_PAD_LEFT) . '. La municipalité traitera le dossier après confirmation du paiement.'
+                : ($appointmentDate
                 ? 'Votre demande de rendez-vous est reçue et attend la confirmation de la municipalité.'
-                : 'Votre demande a été enregistrée. Vous recevrez une notification lorsque son état changera.';
+                : 'Votre demande a été enregistrée. Vous recevrez une notification lorsque son état changera.');
             $insertNotification = $db->prepare('INSERT INTO municipalite_notification (id_citoyen,id_demande,titre,message) VALUES (?,?,?,?)');
             $insertNotification->execute([$this->citoyenId(), $requestId, 'Demande reçue', $message]);
             $db->commit();
@@ -360,7 +370,7 @@ class MunicipaliteModuleController extends Controller
     }
     public function suivi(): void
     {
-        $query = $this->db()->prepare('SELECT d.*, s.libelle, s.frais, s.mode_traitement, p.statut AS paiement_statut, p.id_paiement, p.reference AS paiement_reference, doc.statut AS document_statut, doc.type_document AS document_type FROM municipalite_demande d JOIN municipalite_service s ON s.id_service = d.id_service LEFT JOIN municipalite_paiement p ON p.id_demande = d.id_demande LEFT JOIN municipalite_document doc ON doc.id_demande = d.id_demande WHERE d.id_citoyen = ? ORDER BY d.date_depot DESC, d.id_demande DESC');
+        $query = $this->db()->prepare('SELECT d.*, s.libelle, s.frais, s.mode_traitement, p.statut AS paiement_statut, p.mode_paiement, p.id_paiement, p.reference AS paiement_reference, doc.statut AS document_statut, doc.type_document AS document_type FROM municipalite_demande d JOIN municipalite_service s ON s.id_service = d.id_service LEFT JOIN municipalite_paiement p ON p.id_demande = d.id_demande LEFT JOIN municipalite_document doc ON doc.id_demande = d.id_demande WHERE d.id_citoyen = ? ORDER BY d.date_depot DESC, d.id_demande DESC');
         $query->execute([$this->citoyenId()]);
         $demandes = $query->fetchAll();
 
@@ -381,7 +391,7 @@ class MunicipaliteModuleController extends Controller
     public function recu(): void
     {
         $id = (int) ($_GET['id'] ?? 0);
-        $query = $this->db()->prepare('SELECT d.*, s.libelle, s.frais, s.mode_traitement, p.statut AS paiement_statut, p.id_paiement, p.reference AS paiement_reference, doc.statut AS document_statut, doc.type_document AS document_type FROM municipalite_demande d JOIN municipalite_service s ON s.id_service = d.id_service LEFT JOIN municipalite_paiement p ON p.id_demande = d.id_demande LEFT JOIN municipalite_document doc ON doc.id_demande = d.id_demande WHERE d.id_demande = ? AND d.id_citoyen = ?');
+        $query = $this->db()->prepare('SELECT d.*, s.libelle, s.frais, s.mode_traitement, p.statut AS paiement_statut, p.mode_paiement, p.id_paiement, p.reference AS paiement_reference, doc.statut AS document_statut, doc.type_document AS document_type FROM municipalite_demande d JOIN municipalite_service s ON s.id_service = d.id_service LEFT JOIN municipalite_paiement p ON p.id_demande = d.id_demande LEFT JOIN municipalite_document doc ON doc.id_demande = d.id_demande WHERE d.id_demande = ? AND d.id_citoyen = ?');
         $query->execute([$id, $this->citoyenId()]);
         $demande = $query->fetch();
 
@@ -403,6 +413,7 @@ class MunicipaliteModuleController extends Controller
     public function payer(): void {
         $id=(int)($_POST['id_demande']??0);$q=$this->db()->prepare('SELECT p.*,d.id_citoyen FROM municipalite_paiement p JOIN municipalite_demande d ON d.id_demande=p.id_demande WHERE p.id_demande=? AND d.id_citoyen=? AND p.statut="en_attente"');$q->execute([$id,$this->citoyenId()]);$p=$q->fetch();
         if(!$p){$this->flash('warning','Aucun paiement en attente pour cette demande.');$this->redirect('municipalite-suivi');}
+        if (($p['mode_paiement'] ?? '') === 'finances_guichet') {$this->flash('info','Ces frais sont à régler au guichet de l’administration des Finances avec votre référence de demande.');$this->redirect('municipalite-suivi');}
         $cfg=is_file(__DIR__.'/../../config.local.php')?require __DIR__.'/../../config.local.php':[];
         if(!empty($cfg['konnect_api_key'])&&!empty($cfg['konnect_wallet_id'])){
             try{$root=rtrim((string)($cfg['public_url']??''),'/').'/index.php';if($root==='/index.php')throw new RuntimeException('Définissez public_url dans config.local.php.');$payload=['receiverWalletId'=>$cfg['konnect_wallet_id'],'token'=>'TND','amount'=>(int)round((float)$p['montant']*1000),'type'=>'immediate','description'=>'Frais de demande municipale #'.$id,'acceptedPaymentMethods'=>['bank_card'],'lifespan'=>20,'checkoutForm'=>true,'addPaymentFeesToAmount'=>false,'orderId'=>'ETM-'.$id.'-'.$p['id_paiement'],'successUrl'=>$root.'?page=municipalite-paiement-retour&id='.$id,'failUrl'=>$root.'?page=municipalite-paiement-retour&id='.$id.'&cancel=1'];$ctx=stream_context_create(['http'=>['method'=>'POST','header'=>"Accept: application/json\r\nContent-Type: application/json\r\nx-api-key: ".$cfg['konnect_api_key']."\r\n",'content'=>json_encode($payload),'timeout'=>20,'ignore_errors'=>true]]);$raw=file_get_contents(rtrim($cfg['konnect_api_base']??'https://api.sandbox.konnect.network/api/v2','/').'/payments/init-payment',false,$ctx);$j=json_decode((string)$raw,true);$pay=$j['payment']??$j;if(empty($pay['payUrl'])||empty($pay['paymentRef'])||!str_ends_with(strtolower((string)parse_url($pay['payUrl'],PHP_URL_HOST)),'konnect.network'))throw new RuntimeException('Lien hébergé Konnect absent ou invalide.');$u=$this->db()->prepare('UPDATE municipalite_paiement SET mode_paiement="konnect",reference=? WHERE id_paiement=?');$u->execute([$pay['paymentRef'],$p['id_paiement']]);header('Location: '.$pay['payUrl']);exit;}catch(Throwable $e){$this->flash('danger','Paiement Konnect non initialisé. Vérifiez sa configuration puis réessayez.');error_log('Konnect municipalite: '.$e->getMessage());$this->redirect('municipalite-suivi');}
@@ -411,6 +422,7 @@ class MunicipaliteModuleController extends Controller
     }
     public function retourPaiement(): void {
         $id=(int)($_GET['id']??0);$q=$this->db()->prepare('SELECT p.*,d.id_citoyen FROM municipalite_paiement p JOIN municipalite_demande d ON d.id_demande=p.id_demande WHERE p.id_demande=? AND d.id_citoyen=?');$q->execute([$id,$this->citoyenId()]);$p=$q->fetch();if(!$p){$this->redirect('municipalite-suivi');}
+        if(($p['mode_paiement']??'')==='finances_guichet'){$this->flash('info','Le paiement de ce dossier se confirme au guichet des Finances.');$this->redirect('municipalite-recu',['id'=>$id]);}
         if(isset($_GET['cancel'])){$this->flash('warning','Paiement interrompu : aucun règlement n’a été confirmé.');$this->redirect('municipalite-suivi');}
         $cfg=is_file(__DIR__.'/../../config.local.php')?require __DIR__.'/../../config.local.php':[];try{$ctx=stream_context_create(['http'=>['method'=>'GET','header'=>"Accept: application/json\r\nx-api-key: ".($cfg['konnect_api_key']??'')."\r\n",'timeout'=>20,'ignore_errors'=>true]]);$raw=file_get_contents(rtrim($cfg['konnect_api_base']??'https://api.sandbox.konnect.network/api/v2','/').'/payments/'.rawurlencode((string)$p['reference']),false,$ctx);$json=json_decode((string)$raw,true);$pay=$json['payment']??[];$expected='ETM-'.$id.'-'.$p['id_paiement'];$success=false;foreach(($pay['transactions']??[]) as $tx)if(($tx['status']??'')==='success')$success=true;$ok=($pay['status']??'')==='completed'&&($pay['token']??'')==='TND'&&(int)($pay['amount']??-1)===(int)round((float)$p['montant']*1000)&&(int)($pay['reachedAmount']??-1)>=(int)round((float)$p['montant']*1000)&&($pay['orderId']??'')===$expected&&$success;if($ok){$this->db()->prepare('UPDATE municipalite_paiement SET statut="payee",paye_le=NOW() WHERE id_paiement=? AND statut="en_attente"')->execute([$p['id_paiement']]);$this->flash('success','Paiement par carte confirmé.');}else $this->flash('warning','Le paiement n’est pas encore confirmé par Konnect.');}catch(Throwable $e){$this->flash('danger','La confirmation de paiement est momentanément indisponible.');}
         $this->redirect('municipalite-recu',['id'=>$id]);
@@ -418,7 +430,7 @@ class MunicipaliteModuleController extends Controller
     public function payerDemo(): void {
         $cfg=is_file(__DIR__.'/../../config.local.php')?require __DIR__.'/../../config.local.php':[];
         if(($cfg['app_env']??'production')!=='development'){$this->flash('danger','Le paiement de démonstration est désactivé hors du mode développement.');$this->redirect('municipalite-suivi');}
-        $id=(int)($_POST['id_demande']??0);$q=$this->db()->prepare('SELECT p.id_paiement FROM municipalite_paiement p JOIN municipalite_demande d ON d.id_demande=p.id_demande WHERE p.id_demande=? AND d.id_citoyen=? AND p.statut="en_attente"');$q->execute([$id,$this->citoyenId()]);$p=$q->fetch();if(!$p){$this->flash('warning','Aucun paiement en attente.');$this->redirect('municipalite-suivi');}
+        $id=(int)($_POST['id_demande']??0);$q=$this->db()->prepare('SELECT p.id_paiement,p.mode_paiement FROM municipalite_paiement p JOIN municipalite_demande d ON d.id_demande=p.id_demande WHERE p.id_demande=? AND d.id_citoyen=? AND p.statut="en_attente"');$q->execute([$id,$this->citoyenId()]);$p=$q->fetch();if(!$p){$this->flash('warning','Aucun paiement en attente.');$this->redirect('municipalite-suivi');}if(($p['mode_paiement']??'')==='finances_guichet'){$this->flash('info','Ces frais doivent être réglés au guichet des Finances.');$this->redirect('municipalite-suivi');}
         $ref='DEMO-ETM-'.$id.'-'.bin2hex(random_bytes(4));$this->db()->prepare('UPDATE municipalite_paiement SET statut="payee",mode_paiement="demo",reference=?,paye_le=NOW() WHERE id_paiement=?')->execute([$ref,$p['id_paiement']]);$this->db()->prepare('INSERT INTO municipalite_notification (id_citoyen,id_demande,titre,message) VALUES (?,?,?,?)')->execute([$this->citoyenId(),$id,'Paiement de démonstration','Le paiement de démonstration a été enregistré. Aucune transaction bancaire réelle n’a eu lieu.']);$this->flash('info','Paiement de démonstration enregistré. Aucune somme n’a été débitée.');$this->redirect('municipalite-recu',['id'=>$id]);
     }
     public function demandesAdmin(): void
@@ -437,6 +449,24 @@ class MunicipaliteModuleController extends Controller
 
         $this->renderBack('municipalite/demandes', compact('demandes', 'currentPage', 'title', 'peutTraiter'));
     }
+
+    public function relationsCNAMAdmin(): void
+    {
+        CitoyenController::requireAdmin();
+        $relations = RelationMunicipaliteCNAM::lister($this->db());
+        $currentPage = 'admin-municipalite-relations-cnam';
+        $title = 'Relation Municipalité–CNAM · Back Office';
+        $this->renderBack('municipalite/relations-cnam', compact('relations', 'currentPage', 'title'));
+    }
+
+    public function relationsFinancesAdmin(): void
+    {
+        CitoyenController::requireAdmin();
+        $relations = RelationMunicipaliteFinances::lister($this->db());
+        $currentPage = 'admin-municipalite-relations-finances';
+        $title = 'Relation Municipalité–Finances · Back Office';
+        $this->renderBack('municipalite/relations-finances', compact('relations', 'currentPage', 'title'));
+    }
     public function statutAdmin(): void
     {
         CitoyenController::requireAdmin();
@@ -450,12 +480,19 @@ class MunicipaliteModuleController extends Controller
         }
 
         $db = $this->db();
-        $query = $db->prepare('SELECT d.id_citoyen, d.statut, s.libelle FROM municipalite_demande d JOIN municipalite_service s ON s.id_service = d.id_service WHERE d.id_demande = ?');
+        $query = $db->prepare('SELECT d.id_citoyen, d.statut, d.id_propriete, s.libelle, p.statut AS paiement_statut FROM municipalite_demande d JOIN municipalite_service s ON s.id_service = d.id_service LEFT JOIN municipalite_paiement p ON p.id_demande=d.id_demande WHERE d.id_demande = ?');
         $query->execute([$id]);
         $before = $query->fetch();
 
         if (!$before) {
             $this->flash('danger', 'Demande introuvable.');
+            $this->redirect('admin-demandes-municipales');
+        }
+
+        if ($before['libelle'] === self::SERVICE_DOMAINE_PUBLIC
+            && in_array($status, ['en_cours', 'approuvee', 'document_pret'], true)
+            && ($before['paiement_statut'] ?? '') !== 'payee') {
+            $this->flash('warning', 'La demande ne peut pas être traitée avant la confirmation du règlement par l’administration des Finances.');
             $this->redirect('admin-demandes-municipales');
         }
 

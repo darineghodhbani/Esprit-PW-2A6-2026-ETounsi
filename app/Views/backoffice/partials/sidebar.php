@@ -19,6 +19,8 @@ $menu = [
     ['section' => 'Municipalité', 'module' => 'municipalite', 'items' => [
         ['page' => 'admin-services', 'label' => 'Services', 'icone' => 'bi-building'],
         ['page' => 'admin-demandes-municipales', 'label' => 'Demandes', 'icone' => 'bi-inbox'],
+        ['page' => 'admin-municipalite-relations-cnam', 'label' => 'Relation avec la CNAM', 'icone' => 'bi-heart-pulse'],
+        ['page' => 'admin-municipalite-relations-finances', 'label' => 'Relation avec les Finances', 'icone' => 'bi-bank'],
     ]],
     ['section' => 'CNAM',         'module' => 'cnam', 'items' => [
         ['page' => 'admin-cnam', 'label' => 'Suivi', 'icone' => 'bi-activity'],
@@ -37,6 +39,7 @@ $menu = [
     ['section' => 'Finances',     'module' => 'finances', 'items' => [
         ['page' => 'admin-proprietes', 'label' => 'Propriétés', 'icone' => 'bi-house'],
         ['page' => 'admin-impots', 'label' => 'Impôts', 'icone' => 'bi-receipt'],
+        ['page' => 'admin-paiements-municipalite', 'label' => 'Frais municipaux', 'icone' => 'bi-cash-coin'],
     ]],
 ];
 if ($role !== 'admin') {
@@ -48,8 +51,6 @@ if ($role !== 'admin') {
             ['page' => 'admin-aslema-agents', 'label' => 'Questions Aslema', 'icone' => 'bi-headset'],
         ]];
     }
-} else {
-    $menu[2]['items'][] = ['page' => 'admin-municipalite-agents', 'label' => 'Accès des agents municipaux', 'icone' => 'bi-person-lock'];
 }
 ?>
 <div class="sidebar-wrapper" id="sidebar">
