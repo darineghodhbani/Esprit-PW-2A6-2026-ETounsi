@@ -48,8 +48,6 @@ if ($role !== 'admin') {
             ['page' => 'admin-aslema-agents', 'label' => 'Questions Aslema', 'icone' => 'bi-headset'],
         ]];
     }
-} else {
-    $menu[2]['items'][] = ['page' => 'admin-municipalite-agents', 'label' => 'Accès des agents municipaux', 'icone' => 'bi-person-lock'];
 }
 ?>
 <div class="sidebar-wrapper" id="sidebar">

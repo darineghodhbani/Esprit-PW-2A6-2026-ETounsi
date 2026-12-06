@@ -154,11 +154,6 @@ $routes['admin-services'] = ['MunicipaliteModuleController', 'servicesAdmin', ['
 $routes['admin-municipalite-service-save'] = ['MunicipaliteModuleController', 'enregistrerServiceAdmin', ['POST'], 'admin'];
 $routes['admin-demandes-municipales'] = ['MunicipaliteModuleController', 'demandesAdmin', ['GET'], 'admin'];
 $routes['admin-demande-municipale-statut'] = ['MunicipaliteModuleController', 'statutAdmin', ['POST'], 'admin'];
-// Accès des agents municipaux : page conservée dans son propre contrôleur (utilisée par « Questions Aslema »).
-require_once __DIR__ . '/Controllers/MunicipaliteAgentsController.php';
-$routes['admin-municipalite-agents'] = ['MunicipaliteAgentsController', 'agentsMunicipalite', ['GET'], 'admin'];
-$routes['admin-municipalite-acces'] = ['MunicipaliteAgentsController', 'affecterAgentMunicipalite', ['POST'], 'admin'];
-
 // Assistant Aslema : questions, réponses et avis. « aslema-contexte » est réservé à n8n (jeton signé).
 require_once __DIR__ . '/Controllers/ChatbotController.php';
 $routes['aslema-question'] = ['ChatbotController', 'question', ['POST'], 'public'];
