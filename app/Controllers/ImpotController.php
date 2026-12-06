@@ -4,7 +4,6 @@ require_once __DIR__ . '/Controller.php';
 require_once __DIR__ . '/ProprieteController.php';
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../Models/Impot.php';
-// Lien avec le module La Poste : paiement d'un impôt dans un bureau de poste
 require_once __DIR__ . '/PaiementPostalController.php';
 require_once __DIR__ . '/BureauPostalController.php';
 
@@ -12,7 +11,7 @@ class ImpotController extends Controller {
 
     public const STATUTS = ['non_paye' => 'Non payé', 'en_attente' => 'En attente de validation', 'paye' => 'Payé'];
 
-    // Taux de l'impôt en % de la valeur de la propriété, selon son type.
+    // Taux de l'impôt en % 
     public const TAUX = [
         'maison' => 0.1, 'appartement' => 0.1, 'terrain' => 0.05,
         'local_commercial' => 0.2, 'voiture' => 0.3,
@@ -178,10 +177,10 @@ class ImpotController extends Controller {
             $query->execute(['id_propriete'=>$impot->getIdPropriete(), 'annee'=>$impot->getAnnee(),
                 'montant'=>$impot->getMontant(), 'date_limite'=>$impot->getDateLimite(),
                 'statut'=>$impot->getStatut(), 'id'=>$id]);
-            // tout est bon : on enregistre
+            
             $db->commit();
         } catch (Throwable $e) {
-            // erreur : on annule tout, puis on envoie l'erreur à updateBack()
+            
             if ($db->inTransaction()) $db->rollBack();
             throw $e;
         }
@@ -189,7 +188,7 @@ class ImpotController extends Controller {
 
     public function supprimerImpot($id) {
         $db = Database::getConnection();
-        // transaction : soit toutes les requêtes réussissent, soit aucune
+        
         $db->beginTransaction();
         try {
             // FOR UPDATE : on bloque cet impôt pendant la suppression
@@ -252,10 +251,10 @@ class ImpotController extends Controller {
         try {
             $query = $db->prepare($sql);
             $query->execute(['statut' => $statut, 'id' => $id]);
-            // rowCount() = nombre de lignes modifiées : 1 veut dire que le statut a changé
+            // 1 si le statut a changé
             return $query->rowCount() === 1;
         } catch (Exception $e) {
-            // on garde l'erreur dans le journal de PHP, puis on la renvoie
+            
             error_log($e->getMessage());
             throw $e;
         }
@@ -323,7 +322,7 @@ class ImpotController extends Controller {
                 $mode = posteText($_POST, 'mode');
 
                 if ($mode === 'poste') {
-                    // poste : le citoyen choisit un bureau, le module La Poste enregistre la demande
+                    
                     try {
                         $idBureau = posteId($_POST, 'id_bureau');
                         if ($idBureau === null) throw new DomainException('Choisissez un bureau de poste.');
@@ -333,18 +332,18 @@ class ImpotController extends Controller {
                         header('Location: index.php?page=mes-paiements-postaux', true, 303);
                         exit;
                     } catch (DomainException $e) {
-                        // problème (bureau non choisi...) : on affiche le message sous le champ
+                       
                         $erreurs['id_bureau'] = $e->getMessage();
                         http_response_code(422);
                     }
                 } elseif ($mode !== 'carte') {
-                    // ni poste ni carte : mode refusé
+                    
                     $erreurs['id_bureau'] = 'Choisissez un mode de règlement disponible.';
                     http_response_code(422);
                 }
 
                 if ($mode == 'carte') {
-                    // carte : on vérifie le numéro et le code (ils ne sont pas enregistrés)
+                    
                     $numero = posteText($_POST, 'numero_carte');
                     $code = posteText($_POST, 'code_carte');
 
