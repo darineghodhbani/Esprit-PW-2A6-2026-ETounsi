@@ -13,6 +13,7 @@ Projet Technologies Web, classe 2A6, Esprit School of Engineering, année univer
 - Finances : déclaration de propriétés, gestion des impôts, demande de paiement simulée, validation administrateur et reçus.
 - Transport : lignes, stations (ordre de passage) et horaires, consultables sans compte, avec le prochain départ à l’heure de Tunis ; CRUD complet des trois entités dans le Back Office.
 - Abonnements Transport payés à la Poste : le citoyen choisit une ligne, une formule (mensuelle, trimestrielle ou annuelle, prix calculé à partir du tarif de la ligne) et le bureau de poste où il paiera. La demande affiche le montant, le bureau et une référence de paiement, à l’état « En attente de paiement ». Après le paiement au guichet, l’administrateur vérifie le règlement et enregistre la référence du reçu : l’abonnement devient « Payé » et actif dès ce jour. Choisir un bureau ne valide pas le paiement.
+- Carte du Transport (Leaflet et OpenStreetMap) : les stations des lignes actives et le tracé de chaque ligne ; « Utiliser ma position » ou un clic sur la carte donne les 3 stations les plus proches (distance calculée par la formule de Haversine) avec leur prochain départ. Dans le Back Office, l’administrateur place une station d’un clic sur la carte (latitude et longitude limitées à la Tunisie). Les tuiles de la carte demandent une connexion Internet.
 - Audit : connexions réussies/refusées, déconnexions, opérations sur les comptes, changements de rôle et accès 403. Consultation administrateur avec filtres et pagination.
 
 ### Métiers avancés Poste
@@ -96,7 +97,7 @@ Chef de groupe : **Mariem Kaabi**. Chaque membre a sa branche à son nom (`marie
 |---|---|---|
 | **Mariem Kaabi** (chef de groupe) | `mariem-kaabi` | Design de la template entière (Front Office et Back Office) et tout le Front Office ; module CNAM complet ; connexion Google ; intégration finale des branches |
 | Maryem Kochbati | `maryem-kochbati` | Poste (bureaux, colis, acceptation et suivi des étapes) et gestion sécurisée des utilisateurs |
-| Ranim Aissa | `ranim` | Transport (lignes, stations, horaires) et abonnements payés dans un bureau de poste |
+| Ranim Aissa | `ranim` | Transport (lignes, stations, horaires), carte des lignes et abonnements payés dans un bureau de poste |
 | Darine Ghodbani | `darine` | Recette des Finances (propriétés, impôts, reçus), intégration des modules, contrôle d’accès par rôle et validations |
 | Samar Debbichi | `samar` | Municipalité (services, demandes, rendez-vous, documents) |
 
@@ -127,6 +128,8 @@ Pour une base déjà installée avant l’ajout des champs de saisie des colis, 
 
 Pour les abonnements Transport, importer aussi `database/mise-a-jour-abonnement-transport.sql` dans la base configurée. Ce script crée la table `abonnement_transport`, reliée à `citoyen`, `ligne_transport` et `bureau_postal`, sans modifier les données existantes. Cette migration est également appliquée sur ce PC.
 
+Pour la carte du Transport, importer `database/mise-a-jour-carte-transport.sql` dans la base configurée. Ce script ajoute les colonnes facultatives `latitude` et `longitude` à `station` et place les 3 stations de démonstration ; il peut être relancé sans risque. La bibliothèque Leaflet 1.9.4 est fournie dans `assets/frontoffice/lib/leaflet/` (licence BSD-2-Clause).
+
 Sauvegarder d’abord `etounsi_validation` par un export phpMyAdmin, puis sélectionner cette base et importer les migrations Poste dans cet ordre :
 
 1. [`database/mise-a-jour-poste-avance.sql`](database/mise-a-jour-poste-avance.sql), **une seule fois**, si cette migration n’a pas déjà été appliquée. Ses `ALTER TABLE` ne sont pas idempotents : les réexécuter provoque des erreurs de colonnes déjà présentes.
@@ -152,7 +155,7 @@ Routes principales :
 | Bureaux / suivi | `index.php?page=bureaux-poste` / `index.php?page=suivi-colis` |
 | Déclaration / mes colis | `index.php?page=declarer-envoi` / `index.php?page=mes-colis` |
 | Modifier / supprimer mon colis | `index.php?page=modifier-colis&id=ID` / `index.php?page=supprimer-colis&id=ID` |
-| Transport | `index.php?page=lignes-transport` / `index.php?page=stations-transport` |
+| Transport | `index.php?page=lignes-transport` / `index.php?page=stations-transport` / `index.php?page=carte-transport` |
 | Mes abonnements Transport | `index.php?page=abonnements-transport` / `index.php?page=abonnement-transport-nouveau` |
 | Transport back office | `index.php?page=admin-lignes` / `index.php?page=admin-stations` / `index.php?page=admin-horaires` / `index.php?page=admin-abonnements` |
 | Finances | `index.php?page=module&id=finances` |

@@ -8,6 +8,9 @@
     <link rel="stylesheet" href="assets/backoffice/css/main.css">
 <link rel="stylesheet" href="assets/backoffice/css/poste.css">
 <link rel="stylesheet" href="assets/backoffice/css/transport.css">
+<?php if (in_array($_GET['page'] ?? '', ['admin-station-add', 'admin-station-update'], true)): ?>
+    <link rel="stylesheet" href="assets/frontoffice/lib/leaflet/leaflet.css">
+<?php endif; ?>
     <link rel="stylesheet" href="assets/frontoffice/lib/lenis/lenis.css">
     <link rel="stylesheet" href="assets/backoffice/css/apple.css">
     <link rel="stylesheet" href="assets/backoffice/css/cnam.css">

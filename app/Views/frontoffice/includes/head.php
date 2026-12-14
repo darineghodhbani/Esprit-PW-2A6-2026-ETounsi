@@ -27,6 +27,9 @@
 
 <link rel="stylesheet" href="assets/frontoffice/css/pages/poste.css">
 <link rel="stylesheet" href="assets/frontoffice/css/pages/transport.css">
+<?php if (($currentPage ?? '') === 'carte-transport'): ?>
+<link rel="stylesheet" href="assets/frontoffice/lib/leaflet/leaflet.css">
+<?php endif; ?>
 <link rel="stylesheet" href="assets/frontoffice/css/liquid.css">
 <link rel="stylesheet" href="assets/frontoffice/css/cnam-poste.css?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/css/cnam-poste.css') ?>">
 <link rel="stylesheet" href="assets/frontoffice/css/aslema.css?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/css/aslema.css') ?>">

@@ -55,6 +55,8 @@
         <?php echo errorFor($erreurs, 'adresse'); ?>
       </div>
 
+      <?php require __DIR__ . '/carteStation.php'; ?>
+
       <div class="col-12 d-flex gap-2 flex-wrap">
         <button class="btn-custom btn-custom-primary" type="submit">Enregistrer</button>
         <a href="index.php?page=admin-stations&amp;ligne=<?php echo (int) $old['id_ligne']; ?>" class="btn-custom btn-custom-light text-decoration-none">Annuler</a>

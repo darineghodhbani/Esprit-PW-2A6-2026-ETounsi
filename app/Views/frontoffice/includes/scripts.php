@@ -6,6 +6,10 @@
 <?php if (in_array($currentPage ?? '', ['declarer-envoi','mes-colis','recu-colis','historique-colis'], true)): ?>
 <script src="assets/frontoffice/js/poste.js" defer></script>
 <?php endif; ?>
+<?php if (($currentPage ?? '') === 'carte-transport'): ?>
+<script src="assets/frontoffice/lib/leaflet/leaflet.js"></script>
+<script src="assets/frontoffice/js/carte-transport.js"></script>
+<?php endif; ?>
 <?php if (in_array($currentPage ?? '', ['home'], true)): ?>
 <script src="assets/frontoffice/lib/liquid-glass/container.js"></script>
 <script src="assets/frontoffice/lib/liquid-glass/button.js"></script>
