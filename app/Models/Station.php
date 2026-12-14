@@ -1,7 +1,6 @@
 <?php
 
 class Station {
-    // Zone acceptée pour une station : la Tunisie (latitude et longitude en degrés).
     public const ZONE = ['latitude' => [30, 38], 'longitude' => [7, 12]];
 
     private ?int $idStation;

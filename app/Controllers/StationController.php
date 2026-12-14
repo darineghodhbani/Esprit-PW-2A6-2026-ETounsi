@@ -5,6 +5,7 @@ require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../Models/Station.php';
 require_once __DIR__ . '/LigneTransportController.php';
 require_once __DIR__ . '/HoraireController.php';
+require_once __DIR__ . '/PositionBureauController.php';
 
 class StationController extends Controller {
 
@@ -135,6 +136,12 @@ class StationController extends Controller {
         $dLng = deg2rad($lng2 - $lng1);
         $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
         return $rayonTerre * 2 * atan2(sqrt($a), sqrt(1 - $a));
+    }
+
+    public static function distanceTexte(float $km): string {
+        return $km < 1
+            ? (int) round($km * 1000) . ' ' . tr('m', 'م')
+            : number_format($km, 1, ',', ' ') . ' ' . tr('km', 'كم');
     }
 
     public function stationsProches(float $lat, float $lng, int $limite = 3, $idLigne = 0): array {
@@ -377,9 +384,11 @@ class StationController extends Controller {
                 'tarif' => number_format((float) $ligne['tarif'], 3, '.', ' '), 'arrets' => $arrets];
         }
 
+        $bureaux = (new PositionBureauController())->bureauxPlaces();
         $position = null;
         $erreurPosition = '';
         $proches = [];
+        $bureauProche = null;
         $lat = str_replace(',', '.', posteText($_GET, 'lat'));
         $lng = str_replace(',', '.', posteText($_GET, 'lng'));
         if ($lat !== '' || $lng !== '') {
@@ -390,6 +399,7 @@ class StationController extends Controller {
                     $station['prochain'] = HoraireController::prochainDepart($horaireC->listerHoraires((int) $station['id_ligne']));
                     $proches[] = $station;
                 }
+                $bureauProche = PositionBureauController::bureauLePlusProche($position['lat'], $position['lng'], $bureaux);
             } else {
                 $erreurPosition = tr('Cette position est en dehors de la Tunisie. Cliquez sur la carte pour choisir un point.',
                     'هذا الموقع خارج تونس. انقر على الخريطة لاختيار نقطة.');
@@ -406,6 +416,8 @@ class StationController extends Controller {
             'position' => $position,
             'erreurPosition' => $erreurPosition,
             'proches' => $proches,
+            'bureaux' => PositionBureauController::pointsCarte($bureaux),
+            'bureauProche' => $bureauProche,
         ]);
     }
 }

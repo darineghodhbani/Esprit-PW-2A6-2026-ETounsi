@@ -4,20 +4,19 @@ $intro = tr('Les stations des lignes actives sur la carte. Utilisez votre positi
     'محطّات الخطوط النشطة على الخريطة. استعمل موقعك أو انقر على الخريطة لإيجاد أقرب المحطّات.');
 require __DIR__ . '/../poste/page-heading.php';
 
-$distance = static function (float $km): string {
-    return $km < 1
-        ? (int) round($km * 1000) . ' ' . tr('m', 'م')
-        : number_format($km, 1, ',', ' ') . ' ' . tr('km', 'كم');
-};
+$distance = static fn(float $km): string => StationController::distanceTexte($km);
 $donneesCarte = [
     'lignes' => $lignesCarte,
     'position' => $position,
     'proches' => array_map(static fn($s) => ['nom' => $s['nom'], 'lat' => (float) $s['latitude'], 'lng' => (float) $s['longitude']], $proches),
+    'bureaux' => $bureaux,
+    'bureauProche' => $bureauProche === null ? null : (int) $bureauProche['id_bureau'],
     'textes' => [
         'vous' => tr('Votre position', 'موقعك'),
         'ligne' => tr('Ligne', 'الخطّ'),
         'arret' => tr('arrêt', 'محطّة'),
         'tarif' => tr('Tarif', 'التعريفة'),
+        'bureau' => tr('Bureau de poste', 'مكتب بريد'),
     ],
 ];
 ?>
@@ -47,8 +46,14 @@ $donneesCarte = [
     </form>
 
     <div class="carte-layout">
-        <div class="carte-transport surface" id="carte-transport" dir="ltr" data-carte-transport role="application"
-             aria-label="<?= e(tr('Carte des lignes de transport', 'خريطة خطوط النقل')) ?>"></div>
+        <div class="carte-colonne">
+            <div class="carte-transport surface" id="carte-transport" dir="ltr" data-carte-transport role="application"
+                 aria-label="<?= e(tr('Carte des lignes de transport', 'خريطة خطوط النقل')) ?>"></div>
+            <ul class="carte-legende" aria-label="<?= e(tr('Légende', 'مفتاح الخريطة')) ?>">
+                <li><span class="legende-station" aria-hidden="true"></span> <?= e(tr('Station (couleur de sa ligne)', 'محطّة (بلون خطّها)')) ?></li>
+                <li><span class="legende-bureau" aria-hidden="true"></span> <?= e(tr('Bureau de poste', 'مكتب بريد')) ?></li>
+            </ul>
+        </div>
 
         <aside class="carte-panneau surface" aria-labelledby="titre-proches">
             <h2 class="workspace-subtitle" id="titre-proches"><?= e(tr('Stations les plus proches', 'أقرب المحطّات')) ?></h2>
@@ -90,6 +95,14 @@ $donneesCarte = [
                 </ol>
             <?php else: ?>
                 <p class="small-note"><?= e(tr('Choisissez une position pour voir les 3 stations les plus proches, la distance et le prochain départ.', 'اختر موقعًا لرؤية أقرب 3 محطّات والمسافة والانطلاق القادم.')) ?></p>
+            <?php endif; ?>
+
+            <?php if ($bureauProche !== null): ?>
+                <div class="bureau-proche">
+                    <h3><?= e(tr('Bureau de poste le plus proche', 'أقرب مكتب بريد')) ?></h3>
+                    <p><strong><bdi><?= e($bureauProche['nom']) ?></bdi></strong> <span class="proche-distance"><bdi><?= e($distance((float) $bureauProche['distance'])) ?></bdi></span></p>
+                    <small><bdi><?= e($bureauProche['adresse'] . ' · ' . $bureauProche['ville']) ?></bdi></small>
+                </div>
             <?php endif; ?>
 
             <?php if ($sansPosition > 0): ?>
