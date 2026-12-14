@@ -155,6 +155,20 @@ INSERT INTO `bureau_postal` (`id_bureau`, `nom`, `adresse`, `gouvernorat`, `tele
 INSERT INTO `bureau_postal` (`id_bureau`, `nom`, `adresse`, `gouvernorat`, `telephone`, `ville`) VALUES (6,'Bureau Nabeul Ville','Avenue Habib Thameur',NULL,NULL,'Nabeul');
 /*!40000 ALTER TABLE `bureau_postal` ENABLE KEYS */;
 UNLOCK TABLES;
+DROP TABLE IF EXISTS `position_bureau`;
+CREATE TABLE `position_bureau` (
+  `id_bureau` int NOT NULL,
+  `latitude` decimal(9,6) NOT NULL,
+  `longitude` decimal(9,6) NOT NULL,
+  PRIMARY KEY (`id_bureau`),
+  CONSTRAINT `fk_position_bureau` FOREIGN KEY (`id_bureau`) REFERENCES `bureau_postal` (`id_bureau`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (1,36.799000,10.178000);
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (2,36.861000,10.195000);
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (3,36.800000,10.186000);
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (4,34.740000,10.760000);
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (5,35.827000,10.638000);
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (6,36.451000,10.735000);
 DROP TABLE IF EXISTS `citoyen`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;

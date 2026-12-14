@@ -26,8 +26,8 @@
 <link rel="stylesheet" href="assets/frontoffice/css/pages/info.css">
 
 <link rel="stylesheet" href="assets/frontoffice/css/pages/poste.css">
-<link rel="stylesheet" href="assets/frontoffice/css/pages/transport.css">
-<?php if (($currentPage ?? '') === 'carte-transport'): ?>
+<link rel="stylesheet" href="assets/frontoffice/css/pages/transport.css?v=<?= $etVersion('css/pages/transport.css') ?>">
+<?php if (in_array($currentPage ?? '', ['carte-transport', 'abonnement-transport-nouveau'], true)): ?>
 <link rel="stylesheet" href="assets/frontoffice/lib/leaflet/leaflet.css">
 <?php endif; ?>
 <link rel="stylesheet" href="assets/frontoffice/css/liquid.css">

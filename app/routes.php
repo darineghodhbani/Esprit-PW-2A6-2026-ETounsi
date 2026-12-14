@@ -137,6 +137,11 @@ $routes['admin-abonnements'] = ['AbonnementTransportController', 'listBack', ['G
 $routes['admin-abonnement-paiement'] = ['AbonnementTransportController', 'paiementBack', ['GET', 'POST'], 'admin'];
 $routes['admin-abonnement-annuler'] = ['AbonnementTransportController', 'annulerBack', ['POST'], 'admin'];
 $routes['admin-abonnement-delete'] = ['AbonnementTransportController', 'deleteBack', ['POST'], 'admin'];
+// Position des bureaux de poste sur la carte du Transport (la table bureau_postal du module Poste est seulement lue).
+require_once __DIR__ . '/Controllers/PositionBureauController.php';
+$routes['admin-bureaux-carte'] = ['PositionBureauController', 'listBack', ['GET'], 'admin'];
+$routes['admin-bureau-position'] = ['PositionBureauController', 'positionBack', ['GET', 'POST'], 'admin'];
+$routes['admin-bureau-position-delete'] = ['PositionBureauController', 'deleteBack', ['POST'], 'admin'];
 
 // Module Municipalité : démarches citoyennes, suivi, paiement et habilitations métiers.
 require_once __DIR__ . '/Controllers/MunicipaliteModuleController.php';

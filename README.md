@@ -14,6 +14,7 @@ Projet Technologies Web, classe 2A6, Esprit School of Engineering, année univer
 - Transport : lignes, stations (ordre de passage) et horaires, consultables sans compte, avec le prochain départ à l’heure de Tunis ; CRUD complet des trois entités dans le Back Office.
 - Abonnements Transport payés à la Poste : le citoyen choisit une ligne, une formule (mensuelle, trimestrielle ou annuelle, prix calculé à partir du tarif de la ligne) et le bureau de poste où il paiera. La demande affiche le montant, le bureau et une référence de paiement, à l’état « En attente de paiement ». Après le paiement au guichet, l’administrateur vérifie le règlement et enregistre la référence du reçu : l’abonnement devient « Payé » et actif dès ce jour. Choisir un bureau ne valide pas le paiement.
 - Carte du Transport (Leaflet et OpenStreetMap) : les stations des lignes actives et le tracé de chaque ligne ; « Utiliser ma position » ou un clic sur la carte donne les 3 stations les plus proches (distance calculée par la formule de Haversine) avec leur prochain départ. Dans le Back Office, l’administrateur place une station d’un clic sur la carte (latitude et longitude limitées à la Tunisie). Les tuiles de la carte demandent une connexion Internet.
+- Bureaux de poste sur la carte (lien Transport → Poste) : la table `position_bureau` du module Transport garde la position de chaque bureau, avec une clé étrangère vers `bureau_postal` (ON DELETE CASCADE) ; la table du module Poste n’est pas modifiée. L’administrateur place les bureaux dans Transport → « Bureaux sur la carte ». La carte des lignes affiche les bureaux et le plus proche de la position choisie ; le formulaire d’abonnement conseille le bureau le plus proche des stations de la ligne et permet de le choisir d’un clic.
 - Audit : connexions réussies/refusées, déconnexions, opérations sur les comptes, changements de rôle et accès 403. Consultation administrateur avec filtres et pagination.
 
 ### Métiers avancés Poste
@@ -128,7 +129,7 @@ Pour une base déjà installée avant l’ajout des champs de saisie des colis, 
 
 Pour les abonnements Transport, importer aussi `database/mise-a-jour-abonnement-transport.sql` dans la base configurée. Ce script crée la table `abonnement_transport`, reliée à `citoyen`, `ligne_transport` et `bureau_postal`, sans modifier les données existantes. Cette migration est également appliquée sur ce PC.
 
-Pour la carte du Transport, importer `database/mise-a-jour-carte-transport.sql` dans la base configurée. Ce script ajoute les colonnes facultatives `latitude` et `longitude` à `station` et place les 3 stations de démonstration ; il peut être relancé sans risque. La bibliothèque Leaflet 1.9.4 est fournie dans `assets/frontoffice/lib/leaflet/` (licence BSD-2-Clause).
+Pour la carte du Transport, importer `database/mise-a-jour-carte-transport.sql` dans la base configurée. Ce script ajoute les colonnes facultatives `latitude` et `longitude` à `station` et place les 3 stations de démonstration ; il peut être relancé sans risque. Importer ensuite `database/mise-a-jour-carte-bureaux.sql`, qui crée `position_bureau` et place les 6 bureaux de démonstration, sans modifier `bureau_postal`. La bibliothèque Leaflet 1.9.4 est fournie dans `assets/frontoffice/lib/leaflet/` (licence BSD-2-Clause).
 
 Sauvegarder d’abord `etounsi_validation` par un export phpMyAdmin, puis sélectionner cette base et importer les migrations Poste dans cet ordre :
 
@@ -157,7 +158,7 @@ Routes principales :
 | Modifier / supprimer mon colis | `index.php?page=modifier-colis&id=ID` / `index.php?page=supprimer-colis&id=ID` |
 | Transport | `index.php?page=lignes-transport` / `index.php?page=stations-transport` / `index.php?page=carte-transport` |
 | Mes abonnements Transport | `index.php?page=abonnements-transport` / `index.php?page=abonnement-transport-nouveau` |
-| Transport back office | `index.php?page=admin-lignes` / `index.php?page=admin-stations` / `index.php?page=admin-horaires` / `index.php?page=admin-abonnements` |
+| Transport back office | `index.php?page=admin-lignes` / `index.php?page=admin-stations` / `index.php?page=admin-horaires` / `index.php?page=admin-abonnements` / `index.php?page=admin-bureaux-carte` |
 | Finances | `index.php?page=module&id=finances` |
 | CNAM citoyen | `index.php?page=module&id=cnam` |
 | Dossier / bénéficiaires / remboursements | `index.php?page=mon-dossier` / `index.php?page=mes-beneficiaires` / `index.php?page=mes-remboursements` |

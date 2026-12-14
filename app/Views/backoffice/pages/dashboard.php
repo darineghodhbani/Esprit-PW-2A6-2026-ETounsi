@@ -18,6 +18,7 @@
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-stations">Stations</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-horaires">Horaires</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-abonnements">Abonnements</a>
+        <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-bureaux-carte">Bureaux sur la carte</a>
       </div>
     </div>
   </div>

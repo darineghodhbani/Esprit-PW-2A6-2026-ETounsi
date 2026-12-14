@@ -15,6 +15,7 @@ $menu = [
         ['page' => 'admin-stations', 'label' => 'Stations', 'icone' => 'bi-geo-alt'],
         ['page' => 'admin-horaires', 'label' => 'Horaires', 'icone' => 'bi-clock'],
         ['page' => 'admin-abonnements', 'label' => 'Abonnements', 'icone' => 'bi-ticket-perforated'],
+        ['page' => 'admin-bureaux-carte', 'label' => 'Bureaux sur la carte', 'icone' => 'bi-pin-map'],
     ]],
     ['section' => 'Municipalité', 'module' => 'municipalite', 'items' => [
         ['page' => 'admin-services', 'label' => 'Services', 'icone' => 'bi-building'],

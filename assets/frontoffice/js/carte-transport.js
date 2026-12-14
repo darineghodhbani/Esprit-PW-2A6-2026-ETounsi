@@ -57,6 +57,26 @@
         });
     });
 
+    // Bureaux de poste (positions du module Transport, table position_bureau).
+    function bulleBureau(bureau) {
+        var bloc = document.createElement('div');
+        var titre = document.createElement('strong');
+        titre.textContent = bureau.nom;
+        bloc.appendChild(titre);
+        [textes.bureau || 'Bureau de poste', bureau.adresse + ' · ' + bureau.ville].forEach(function (texte) {
+            var ligneBulle = document.createElement('div');
+            ligneBulle.textContent = texte;
+            bloc.appendChild(ligneBulle);
+        });
+        return bloc;
+    }
+    (donnees.bureaux || []).forEach(function (bureau) {
+        var proche = donnees.bureauProche === bureau.id;
+        L.circleMarker([bureau.lat, bureau.lng], { radius: proche ? 9 : 7, color: '#0B130F', weight: proche ? 3 : 1.5, fillColor: '#F2B705', fillOpacity: 1 })
+            .bindPopup(bulleBureau(bureau))
+            .addTo(carte);
+    });
+
     var position = donnees.position;
     if (position) {
         L.marker([position.lat, position.lng], { title: textes.vous || 'Votre position' })

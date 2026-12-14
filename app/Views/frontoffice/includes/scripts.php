@@ -8,7 +8,10 @@
 <?php endif; ?>
 <?php if (($currentPage ?? '') === 'carte-transport'): ?>
 <script src="assets/frontoffice/lib/leaflet/leaflet.js"></script>
-<script src="assets/frontoffice/js/carte-transport.js"></script>
+<script src="assets/frontoffice/js/carte-transport.js?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/js/carte-transport.js') ?>"></script>
+<?php elseif (($currentPage ?? '') === 'abonnement-transport-nouveau'): ?>
+<script src="assets/frontoffice/lib/leaflet/leaflet.js"></script>
+<script src="assets/frontoffice/js/carte-abonnement.js?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/js/carte-abonnement.js') ?>"></script>
 <?php endif; ?>
 <?php if (in_array($currentPage ?? '', ['home'], true)): ?>
 <script src="assets/frontoffice/lib/liquid-glass/container.js"></script>

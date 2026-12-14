@@ -1,4 +1,3 @@
-// Module Transport : placer une station sur la carte (formulaires Ajouter et Modifier une station).
 (function () {
     'use strict';
 
@@ -61,10 +60,10 @@
             .sort(function (a, b) { return a.ordre - b.ordre; });
         stations.forEach(function (s) {
             L.circleMarker([s.lat, s.lng], { radius: 7, color: '#3B4F30', weight: 2, fillColor: '#4C623F', fillOpacity: 0.85 })
-                .bindTooltip(s.ordre + '. ' + s.nom)
+                .bindTooltip((s.ordre ? s.ordre + '. ' : '') + s.nom)
                 .addTo(coucheLigne);
         });
-        if (stations.length > 1) {
+        if (choixLigne && stations.length > 1) {
             L.polyline(stations.map(function (s) { return [s.lat, s.lng]; }), { color: '#4C623F', weight: 3, opacity: 0.6 })
                 .addTo(coucheLigne);
         }
