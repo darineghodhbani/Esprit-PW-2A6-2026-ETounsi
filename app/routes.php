@@ -118,6 +118,7 @@ require_once __DIR__ . '/Controllers/StationController.php';
 require_once __DIR__ . '/Controllers/HoraireController.php';
 $routes['lignes-transport'] = ['LigneTransportController', 'listFront', ['GET']];
 $routes['stations-transport'] = ['StationController', 'listFront', ['GET']];
+$routes['carte-transport'] = ['StationController', 'carteFront', ['GET'], 'public'];
 foreach (['ligne' => ['LigneTransportController', 'admin-lignes'],
           'station' => ['StationController', 'admin-stations'],
           'horaire' => ['HoraireController', 'admin-horaires']] as $entite => $module) {

@@ -1,18 +1,25 @@
 <?php
 
 class Station {
+    // Zone acceptée pour une station : la Tunisie (latitude et longitude en degrés).
+    public const ZONE = ['latitude' => [30, 38], 'longitude' => [7, 12]];
+
     private ?int $idStation;
     private ?string $nom;
     private ?string $adresse;
     private ?int $ordre;
     private ?int $idLigne;
+    private ?float $latitude;
+    private ?float $longitude;
 
-    public function __construct(?int $idStation, ?string $nom, ?string $adresse, ?int $ordre, ?int $idLigne) {
+    public function __construct(?int $idStation, ?string $nom, ?string $adresse, ?int $ordre, ?int $idLigne, ?float $latitude = null, ?float $longitude = null) {
         $this->idStation = $idStation;
         $this->nom = $nom;
         $this->adresse = $adresse;
         $this->ordre = $ordre;
         $this->idLigne = $idLigne;
+        $this->latitude = $latitude;
+        $this->longitude = $longitude;
     }
 
     public function getIdStation(): ?int {
@@ -53,5 +60,21 @@ class Station {
 
     public function setIdLigne(?int $idLigne): void {
         $this->idLigne = $idLigne;
+    }
+
+    public function getLatitude(): ?float {
+        return $this->latitude;
+    }
+
+    public function setLatitude(?float $latitude): void {
+        $this->latitude = $latitude;
+    }
+
+    public function getLongitude(): ?float {
+        return $this->longitude;
+    }
+
+    public function setLongitude(?float $longitude): void {
+        $this->longitude = $longitude;
     }
 }

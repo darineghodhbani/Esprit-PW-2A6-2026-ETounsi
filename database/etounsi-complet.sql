@@ -738,6 +738,8 @@ CREATE TABLE `station` (
   `nom` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `adresse` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `ordre` int NOT NULL DEFAULT '1',
+  `latitude` decimal(9,6) DEFAULT NULL,
+  `longitude` decimal(9,6) DEFAULT NULL,
   `id_ligne` int NOT NULL,
   PRIMARY KEY (`id_station`),
   KEY `id_ligne` (`id_ligne`),
@@ -747,9 +749,9 @@ CREATE TABLE `station` (
 
 LOCK TABLES `station` WRITE;
 /*!40000 ALTER TABLE `station` DISABLE KEYS */;
-INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `id_ligne`) VALUES (1,'Tunis Centre','Tunis',1,1);
-INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `id_ligne`) VALUES (2,'Ariana Centre','Ariana',2,1);
-INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `id_ligne`) VALUES (3,'Sousse Centre','Sousse',2,2);
+INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `latitude`, `longitude`, `id_ligne`) VALUES (1,'Tunis Centre','Tunis',1,36.806400,10.181400,1);
+INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `latitude`, `longitude`, `id_ligne`) VALUES (2,'Ariana Centre','Ariana',2,36.862500,10.195600,1);
+INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `latitude`, `longitude`, `id_ligne`) VALUES (3,'Sousse Centre','Sousse',2,35.825000,10.640000,2);
 /*!40000 ALTER TABLE `station` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

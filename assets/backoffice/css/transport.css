@@ -104,3 +104,26 @@
         width: 100%;
     }
 }
+
+/* Carte du formulaire des stations (Leaflet). */
+.carte-station {
+    height: 360px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(11, 19, 15, 0.12);
+    overflow: hidden;
+    z-index: 0;
+}
+
+.carte-station-actions {
+    padding-top: 1.9rem;
+}
+
+@media (max-width: 767.98px) {
+    .carte-station {
+        height: 280px;
+    }
+
+    .carte-station-actions {
+        padding-top: 0;
+    }
+}
