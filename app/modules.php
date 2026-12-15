@@ -1,5 +1,20 @@
 <?php
 
+// Les visiteurs peuvent découvrir les démarches avant de se connecter.
+// Les agents et administrateurs utilisent le back-office pour la gestion.
+$servicesPoste = [
+    'bureaux-poste' => 'poste.bureaux',
+    'file-poste' => 'poste.file.titre',
+    'rendez-vous-poste' => 'poste.rdv.titre',
+    'mes-colis' => 'poste.mes_colis',
+    'suivi-colis' => 'poste.suivre_colis',
+    'mes-paiements-postaux' => 'poste.paiements',
+    'portefeuille-poste' => 'poste.wallet.titre',
+];
+if (in_array($_SESSION['role'] ?? '', ['admin', 'agent'], true)) {
+    $servicesPoste = array_intersect_key($servicesPoste, ['bureaux-poste' => true, 'suivi-colis' => true]);
+}
+
 return [
     'cnam' => [
         'id'           => 'cnam',
@@ -77,7 +92,7 @@ return [
         'id'           => 'poste',
         'label'        => ['fr' => 'La Poste', 'ar' => 'البريد'],
         'category'     => ['fr' => 'Courrier & colis', 'ar' => 'البريد'],
-        'description'  => ['fr' => 'Bureaux de poste, envois et suivi des colis.', 'ar' => 'مكاتب البريد وإرسال الطرود وتتبعها'],
+        'description'  => ['fr' => 'Préparez votre visite au guichet, gérez vos colis et retrouvez vos documents.', 'ar' => 'خطّط لزيارتك إلى مكتب البريد وتابع طرودك واطّلع على وثائقك.'],
         'welcome'      => ['fr' => 'Bienvenue à la Poste', 'ar' => 'مرحبا بكم في البريد'],
         'cta'          => ['fr' => 'Accéder aux services postaux', 'ar' => 'الدخول إلى الخدمات البريدية'],
         'accent'       => '#B7790A',
@@ -86,8 +101,8 @@ return [
         'hotspot'      => ['u' => 0.619, 'v' => 0.625],
         'threshold'    => ['u' => 0.62, 'v' => 0.63],
         'approachScale' => 9,
-        'services'     => ['service.poste.bureaux', 'service.poste.envoi', 'service.poste.suivi', 'service.poste.historique'],
-        'pages'        => ['bureaux-poste', 'declarer-envoi', 'suivi-colis', 'mes-colis'],
+        'services'     => array_values($servicesPoste),
+        'pages'        => array_keys($servicesPoste),
         'route'        => 'bureaux-poste',
         'ready'        => true,
         // Présentation uniquement (rue animée, façade HD, porte)

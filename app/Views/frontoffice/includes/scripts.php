@@ -3,7 +3,10 @@
 <script src="assets/frontoffice/js/smooth.js?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/js/smooth.js') ?>"></script>
 <script src="assets/frontoffice/js/gradient.js" defer></script>
 <script src="assets/frontoffice/js/workspace.js" defer></script>
-<?php if (in_array($currentPage ?? '', ['declarer-envoi','mes-colis','recu-colis','historique-colis'], true)): ?>
+<?php if (in_array($currentPage ?? '', ['file-poste', 'rendez-vous-poste'], true)): ?>
+<script src="assets/frontoffice/js/guichet-poste.js" defer></script>
+<?php endif; ?>
+<?php if (in_array($currentPage ?? '', ['declarer-envoi','mes-colis','recu-colis','historique-colis','portefeuille-poste'], true)): ?>
 <script src="assets/frontoffice/js/poste.js" defer></script>
 <?php endif; ?>
 <?php if (($currentPage ?? '') === 'carte-transport'): ?>

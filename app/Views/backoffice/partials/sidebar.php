@@ -31,9 +31,11 @@ $menu = [
         ['page' => 'admin-bareme-cnam', 'label' => 'Barème de remboursement', 'icone' => 'bi-percent'],
     ]],
     ['section' => 'Poste',        'module' => 'poste', 'items' => [
-        ['page' => 'admin-poste', 'label' => 'Activité', 'icone' => 'bi-activity'],
+        ['page' => 'admin-poste', 'label' => 'Statistiques des colis', 'icone' => 'bi-activity'],
         ['page' => 'admin-bureaux', 'label' => 'Bureaux postaux', 'icone' => 'bi-envelope'],
         ['page' => 'admin-colis', 'label' => 'Colis', 'icone' => 'bi-box-seam'],
+        ['page' => 'admin-file-poste', 'label' => t('poste.file.admin'), 'icone' => 'bi-ticket-perforated'],
+        ['page' => 'admin-rendez-vous-poste', 'label' => t('poste.rdv.admin'), 'icone' => 'bi-calendar-check'],
         ['page' => 'admin-paiements-postaux', 'label' => 'Paiements postaux', 'icone' => 'bi-receipt'],
         ['page' => 'admin-mandats-cnam', 'label' => 'Mandats CNAM', 'icone' => 'bi-cash-coin'],
     ]],
