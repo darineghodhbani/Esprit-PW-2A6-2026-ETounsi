@@ -23,7 +23,7 @@ class DashboardController extends Controller {
         $filtres = $controleur->preparerFiltres($_GET, $erreursFiltres);
 
         $this->renderBack('poste/activite', [
-            'title'       => 'Activité Poste — E-Tounsi',
+            'title'       => 'Statistiques des colis — E-Tounsi',
             'currentPage' => 'admin-poste',
             'poste' => $controleur->statistiques($filtres),
             'filtres' => $filtres, 'erreursFiltres' => $erreursFiltres,

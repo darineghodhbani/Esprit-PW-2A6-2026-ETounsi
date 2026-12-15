@@ -186,6 +186,17 @@ $routes['admin-aslema-agents'] = ['AslemaQualiteController', 'agents', ['GET'], 
 $routes['admin-aslema-repondre'] = ['AslemaQualiteController', 'repondre', ['POST'], ['agent', 'admin']];
 $routes['admin-aslema-rapport'] = ['AslemaQualiteController', 'rapport', ['GET'], 'admin'];
 
+// Services au guichet et documents du citoyen.
+require_once __DIR__ . '/Controllers/TicketPostalController.php';
+require_once __DIR__ . '/Controllers/RendezVousPostalController.php';
+require_once __DIR__ . '/Controllers/PortefeuillePostalController.php';
+$routes['file-poste'] = ['TicketPostalController', 'citoyen', ['GET', 'POST'], ['citoyen']];
+$routes['file-poste-etat'] = ['TicketPostalController', 'etat', ['GET'], ['citoyen']];
+$routes['admin-file-poste'] = ['TicketPostalController', 'admin', ['GET', 'POST'], 'admin'];
+$routes['rendez-vous-poste'] = ['RendezVousPostalController', 'citoyen', ['GET', 'POST'], ['citoyen']];
+$routes['admin-rendez-vous-poste'] = ['RendezVousPostalController', 'admin', ['GET', 'POST'], 'admin'];
+$routes['portefeuille-poste'] = ['PortefeuillePostalController', 'citoyen', ['GET'], ['citoyen']];
+
 // Politique globale : chaque route doit déclarer qui peut l'utiliser.
 $routesPubliques = [
     'signup', 'inscription', 'register', 'login', 'connexion',

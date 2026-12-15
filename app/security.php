@@ -24,7 +24,10 @@ if ($sessionExpiree || $connexionExpiree) {
     deconnecterUtilisateur('Session expirée.');
     $_SESSION['session_expiree'] = true;
 }
-$_SESSION['last_activity'] = $maintenant;
+// Le rafraîchissement automatique du ticket ne prolonge pas une session inactive.
+if (($_GET['page'] ?? '') !== 'file-poste-etat') {
+    $_SESSION['last_activity'] = $maintenant;
+}
 
 header('Cache-Control: no-store');
 header('X-Frame-Options: DENY');

@@ -60,7 +60,7 @@
         <span class="stat-icone stat-rouge"><i class="bi bi-envelope"></i></span>
       </div>
       <div class="d-flex flex-wrap gap-2 mt-3">
-        <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-poste">Activité</a>
+        <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-poste">Statistiques des colis</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-bureaux">Bureaux</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-colis">Colis</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-paiements-postaux">Paiements postaux</a>
