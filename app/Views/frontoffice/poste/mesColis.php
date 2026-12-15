@@ -3,10 +3,7 @@ $intro = t('poste.mes_colis_introduction');
 require __DIR__ . '/page-heading.php';
 ?>
 <div class="poste-section">
-    <div class="section-heading poste-section-heading">
-        <p class="section-label"><?php echo e(t('poste.historique')); ?></p>
-        <h2 id="mes-colis"><?php echo e(t('poste.mes_colis')); ?></h2>
-    </div>
+    <a class="button button-brand" href="<?= e(frontUrl('declarer-envoi')) ?>"><?= e(t('poste.declarer_envoi')) ?></a>
     <form method="get" action="index.php" class="content-panel poste-filtres-avances" aria-label="<?php echo e(t('poste.recherche_envois')); ?>">
         <input type="hidden" name="page" value="mes-colis">
         <input type="hidden" name="lang" value="<?php echo e(et_lang()); ?>">
@@ -70,10 +67,9 @@ require __DIR__ . '/page-heading.php';
     <?php if (empty($liste)): ?>
         <div class="content-panel">
             <p><?php echo e(t('poste.aucun_resultat')); ?></p>
-            <a class="button button-dark" href="<?php echo e(frontUrl('envoi')); ?>"><?php echo e(t('poste.declarer_envoi')); ?></a>
         </div>
     <?php else: ?>
-        <div class="table-scroll" role="region" aria-labelledby="mes-colis" tabindex="0">
+        <div class="table-scroll" role="region" aria-label="<?= e(t('poste.mes_colis')) ?>" tabindex="0">
         <table class="table poste-history-table">
             <thead><tr>
                 <th scope="col"><?php echo e(t('poste.reference')); ?></th>

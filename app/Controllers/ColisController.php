@@ -422,8 +422,6 @@ class ColisController extends Controller {
         $pageActuelle = min($filtres['page'], $nombrePages);
         $liste = $this->rechercherColis($filtres, null, 10, ($pageActuelle - 1) * 10);
         $nbEnAttente = $this->compterColis('En attente');
-        $nbEnAcheminement = $this->compterColis('Accepté') + $this->compterColis('En transit');
-        $nbLivres = $this->compterColis('Livré');
 
         $title = 'E-Tounsi Admin - Colis';
         $currentPage = 'admin-colis';
@@ -437,8 +435,6 @@ class ColisController extends Controller {
             'csrfToken' => $csrfToken,
             'liste' => $liste,
             'nbEnAttente' => $nbEnAttente,
-            'nbEnAcheminement' => $nbEnAcheminement,
-            'nbLivres' => $nbLivres,
             'filtres' => $filtres, 'erreursFiltres' => $erreursFiltres,
             'total' => $total, 'nombrePages' => $nombrePages, 'pageActuelle' => $pageActuelle,
             'bureaux' => (new BureauPostalController())->listerBureaux(),
@@ -630,9 +626,8 @@ class ColisController extends Controller {
                 ['label'=>'Acceptés','value'=>$compteurs['Accepté'],'icon'=>'check-circle'],
                 ['label'=>'En transit','value'=>$compteurs['En transit'],'icon'=>'truck'],
                 ['label'=>'Livrés','value'=>$compteurs['Livré'],'icon'=>'check-circle'],
-                ['label'=>'Bureaux de poste','value'=>(new BureauPostalController())->compterBureaux(),'icon'=>'geo-alt'],
+                ['label'=>'Annulés','value'=>$compteurs['Annulé'],'icon'=>'x-circle'],
             ],
-            'liste'=>array_slice($liste,0,5), 'compteurs'=>$compteurs,
             'indicateurs'=>['total'=>$total, 'taux_livraison'=>$total ? round($compteurs['Livré']*100/$total,1) : 0,
                 'delai_moyen_jours'=>$durees ? round(array_sum($durees)/count($durees),2) : null,
                 'livraisons_mesurees'=>count($durees), 'tarifs_millimes'=>$tarifs, 'tarifs_renseignes'=>$nbTarifs, 'retards'=>$retards],

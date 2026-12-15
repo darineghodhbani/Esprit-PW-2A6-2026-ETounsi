@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">Bureaux de poste</h1>
-    <p class="page-subtitle">La Poste : coordonnées des bureaux disponibles pour les citoyens.</p>
+    <p class="page-subtitle">Gérez les adresses et les villes desservies.</p>
   </div>
   <a href="index.php?page=addBureau" class="btn-custom btn-custom-primary text-decoration-none">
     <i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un bureau
@@ -9,22 +9,16 @@
 </div>
 
 <div class="row g-4 mb-4">
-  <div class="col-12 col-sm-4">
+  <div class="col-12 col-sm-6">
     <div class="card card-stat">
       <div class="card-header"><span class="stat-label">Bureaux enregistrés</span><i class="bi bi-building" aria-hidden="true"></i></div>
       <div class="stat-value"><?php echo (int) $nbBureaux; ?></div>
     </div>
   </div>
-  <div class="col-12 col-sm-4">
+  <div class="col-12 col-sm-6">
     <div class="card card-stat">
       <div class="card-header"><span class="stat-label">Villes desservies</span><i class="bi bi-geo-alt" aria-hidden="true"></i></div>
       <div class="stat-value"><?php echo (int) $nbVilles; ?></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Colis déclarés</span><i class="bi bi-box-seam" aria-hidden="true"></i></div>
-      <div class="stat-value"><?php echo (int) $nbColis; ?></div>
     </div>
   </div>
 </div>
