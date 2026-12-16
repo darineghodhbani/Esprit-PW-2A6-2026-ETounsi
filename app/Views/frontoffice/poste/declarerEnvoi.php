@@ -37,7 +37,7 @@ require __DIR__ . '/page-heading.php';
         <div class="field-row">
           <div class="field">
             <label for="date_declaration"><?php echo e(t('poste.date_declaration')); ?></label>
-            <input type="date" id="date_declaration" name="date_declaration" class="<?php if (isset($erreurs['date_declaration'])) echo 'is-invalid'; ?>" value="<?php echo e($old['date_declaration']); ?>" data-validate="required|date" required min="1000-01-01" max="9999-12-31"
+            <input type="date" id="date_declaration" name="date_declaration" class="<?php if (isset($erreurs['date_declaration'])) echo 'is-invalid'; ?>" value="<?php echo e($old['date_declaration']); ?>" data-validate="required|date" required min="<?php echo e($dateMinimum); ?>" max="9999-12-31"
                    <?php if (isset($erreurs['date_declaration'])): ?>aria-invalid="true" aria-describedby="erreur-date"<?php endif; ?>>
             <?php if (isset($erreurs['date_declaration'])): ?>
               <p class="field-error server-error" id="erreur-date" role="alert"><?php echo e($erreurs['date_declaration']); ?></p>
