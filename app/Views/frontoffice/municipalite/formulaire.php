@@ -23,11 +23,27 @@
  </div><?php else: ?><h3 class="h5 mt-4">Détails de la démarche</h3><div class="row g-3"><div class="col-md-6"><label class="form-label">Nom et prénom concernés *</label><input class="form-control" name="nom_concerne" maxlength="150" <?= $service['libelle']===MunicipaliteModuleController::SERVICE_DOMAINE_PUBLIC ? 'data-validate="required|text|min:3"' : 'required' ?>></div>
   <?php if($service['libelle']===MunicipaliteModuleController::SERVICE_DOMAINE_PUBLIC): ?>
   <div class="col-md-6"><label class="form-label" for="id_propriete">Propriété concernée *</label>
-   <select class="form-select" id="id_propriete" name="id_propriete" data-validate="required">
-    <option value="">Choisir</option>
-    <?php foreach($proprietes as $p): ?><option value="<?= (int)$p['id'] ?>"><?= e($p['reference'] . ' – ' . $p['adresse']) ?></option><?php endforeach; ?>
-   </select>
-   <div class="form-text">Les impôts de cette propriété doivent être payés (Recette des Finances).</div>
+   <?php if (count($proprietes) == 0): ?>
+    <!-- aucune propriété : le citoyen doit d'abord en déclarer une aux Finances -->
+    <div class="alert alert-warning mb-0 d-flex flex-column gap-1">
+     <strong>Aucune propriété déclarée.</strong>
+     <span>Déclarez d'abord votre bien à la Recette des Finances.</span>
+     <a class="alert-link" href="index.php?page=declarer-propriete">Déclarer une propriété →</a>
+    </div>
+   <?php else: ?>
+    <select class="form-select" id="id_propriete" name="id_propriete" data-validate="required">
+     <option value="">— Choisir une de vos propriétés —</option>
+     <?php foreach($proprietes as $p): ?><option value="<?= (int)$p['id'] ?>"><?= e($p['reference'] . ' · ' . ProprieteController::TYPES[$p['type']] . ' · ' . $p['adresse']) ?></option><?php endforeach; ?>
+    </select>
+   <?php endif; ?>
+  </div>
+  <div class="col-md-6">
+   <!-- lien avec la Recette des Finances -->
+   <div class="alert alert-info mb-0 h-100 d-flex flex-column gap-1">
+    <strong>Recette des Finances</strong>
+    <span>La demande est acceptée seulement si tous les impôts de la propriété sont payés.</span>
+    <a class="alert-link" href="index.php?page=payer-impot">Voir mes impôts →</a>
+   </div>
   </div>
   <?php endif; ?>
   <div class="col-12"><label class="form-label">Précisions utiles *</label><textarea class="form-control" name="precision_demande" maxlength="1000" rows="3" required></textarea></div></div><?php endif; ?>

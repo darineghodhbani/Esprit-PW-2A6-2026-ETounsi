@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <?php require_once __DIR__ . '/../includes/head.php'; ?>
+    <link rel="stylesheet" href="assets/frontoffice/css/pages/finances.css?v=<?php echo filemtime(__DIR__ . '/../../../../assets/frontoffice/css/pages/finances.css'); ?>">
 </head>
 <body class="page-profile">
     <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
@@ -76,25 +77,35 @@
                                 <th>Référence</th>
                                 <th>Type</th>
                                 <th>Adresse</th>
-                                <th>Valeur (DT)</th>
+                                <th class="fin-num">Valeur (DT)</th>
+                                <th>Municipalité</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (count($mesProprietes) == 0): ?>
-                                <tr><td colspan="5">Vous n'avez encore aucune propriété.</td></tr>
+                                <tr><td colspan="6">Vous n'avez encore aucune propriété.</td></tr>
                             <?php endif; ?>
 
                             <?php foreach ($mesProprietes as $p): ?>
                                 <tr>
-                                    <td><?php echo e($p['reference']); ?></td>
-                                    <td><?php echo ProprieteController::TYPES[$p['type']]; ?></td>
+                                    <td class="fin-nowrap"><strong><?php echo e($p['reference']); ?></strong></td>
+                                    <td><span class="badge badge-neutral"><?php echo ProprieteController::TYPES[$p['type']]; ?></span></td>
                                     <td><?php echo e($p['adresse']); ?></td>
-                                    <td><?php echo $p['valeur']; ?></td>
-                                    <td style="display: flex; gap: 6px;">
+                                    <td class="fin-num"><strong><?php echo number_format($p['valeur'], 0, ',', ' '); ?></strong></td>
+                                    <td>
+                                        <?php if ($p['nb_demandes'] > 0): ?>
+                                            <a href="index.php?page=municipalite-suivi" class="badge badge-info fin-lien-badge">
+                                                <?php echo $p['nb_demandes']; ?> demande<?php if ($p['nb_demandes'] > 1) echo 's'; ?>
+                                            </a>
+                                        <?php else: ?>
+                                            <span class="fin-vide" title="Aucune demande municipale">—</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="fin-actions">
                                         <a href="index.php?page=modifier-propriete&id=<?php echo $p['id']; ?>" class="button button-small button-light">Modifier</a>
                                         <form method="post" action="index.php?page=supprimer-propriete"
-                                              data-confirm="Supprimer cette propriété ?">
+                                              data-confirm="<?php if ($p['nb_demandes'] > 0): ?>Supprimer cette propriété ? Attention : <?php echo $p['nb_demandes']; ?> demande(s) municipale(s) liée(s) seront aussi supprimée(s).<?php else: ?>Supprimer cette propriété ?<?php endif; ?>">
 <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
                                             <input type="hidden" name="id" value="<?php echo $p['id']; ?>">
                                             <button type="submit" class="button button-small button-dark">Supprimer</button>

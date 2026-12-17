@@ -42,7 +42,11 @@ class ProprieteController extends Controller {
     }
 
     public function listerProprietesCitoyen($idCitoyen) {
-        $sql = "SELECT * FROM propriete WHERE id_citoyen = :id_citoyen ORDER BY id ASC";
+        // nb_demandes : nombre de demandes municipales liées à la propriété (module Municipalité)
+        $sql = "SELECT propriete.*,
+                       (SELECT COUNT(*) FROM municipalite_demande
+                        WHERE municipalite_demande.id_propriete = propriete.id) AS nb_demandes
+                FROM propriete WHERE id_citoyen = :id_citoyen ORDER BY id ASC";
         $db = Database::getConnection();
         try {
             $query = $db->prepare($sql);
@@ -77,6 +81,19 @@ class ProprieteController extends Controller {
         }
     }
 
+    // Nombre de demandes municipales liées à une propriété
+    public function compterDemandesPropriete($id) {
+        $sql = "SELECT COUNT(*) FROM municipalite_demande WHERE id_propriete = :id";
+        $db = Database::getConnection();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute(['id' => $id]);
+            return $query->fetchColumn();
+        } catch (Exception $e) {
+            echo 'Error: ' . $e->getMessage();
+        }
+    }
+
     public function compterImpotsPropriete($id) {
         $sql = "SELECT COUNT(*) FROM impot WHERE id_propriete = :id";
         $db = Database::getConnection();
@@ -95,16 +112,6 @@ class ProprieteController extends Controller {
         $db = Database::getConnection();
         try {
             return $db->query($sql)->fetch();
-        } catch (Exception $e) {
-            echo 'Error: ' . $e->getMessage();
-        }
-    }
-
-    public function listerCitoyens() {
-        $sql = "SELECT id_citoyen, nom, prenom FROM citoyen WHERE role = 'citoyen' ORDER BY nom ASC";
-        $db = Database::getConnection();
-        try {
-            return $db->query($sql)->fetchAll();
         } catch (Exception $e) {
             echo 'Error: ' . $e->getMessage();
         }
@@ -282,8 +289,14 @@ class ProprieteController extends Controller {
             } elseif ($this->compterImpotsPropriete($propriete['id']) > 0) {
                 $_SESSION['flash'] = ['type' => 'error', 'message' => 'Impossible de supprimer une propriété qui a des impôts.'];
             } else {
+                // on compte avant : la base supprime aussi les demandes liées (ON DELETE CASCADE)
+                $nbDemandes = $this->compterDemandesPropriete($propriete['id']);
                 $this->supprimerPropriete($propriete['id']);
-                $_SESSION['flash'] = ['type' => 'success', 'message' => 'Propriété supprimée.'];
+                $message = 'Propriété supprimée.';
+                if ($nbDemandes > 0) {
+                    $message = 'Propriété supprimée, avec ' . $nbDemandes . ' demande(s) municipale(s) liée(s).';
+                }
+                $_SESSION['flash'] = ['type' => 'success', 'message' => $message];
             }
         }
         header('Location: index.php?page=declarer-propriete');
@@ -310,81 +323,5 @@ class ProprieteController extends Controller {
             'recherche'   => $recherche,
             'tri'         => $tri,
         ]);
-    }
-
-    public function addBack(): void {
-        CitoyenController::requireAdmin();
-
-        $erreurs = [];
-        $old = ['id_citoyen' => 0, 'type' => '', 'reference' => '', 'adresse' => '', 'valeur' => ''];
-
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $old = self::clean($_POST);
-            $old['id_citoyen'] = (int) $_POST['id_citoyen'];
-            $erreurs = $this->verifierPropriete($old);
-
-            if (count($erreurs) == 0) {
-                $propriete = new Propriete(null, $old['id_citoyen'], $old['type'], $old['reference'], $old['adresse'], (int) $old['valeur']);
-                $this->ajouterPropriete($propriete);
-                $_SESSION['flash'] = ['type' => 'success', 'message' => 'Propriété ajoutée avec succès.'];
-                header('Location: index.php?page=admin-proprietes');
-                exit;
-            }
-        }
-
-        $this->renderBack('finances/addPropriete', [
-            'title'       => 'Ajouter une propriété — E-Tounsi',
-            'currentPage' => 'admin-proprietes',
-            'erreurs'     => $erreurs,
-            'old'         => $old,
-            'citoyens'    => $this->listerCitoyens(),
-        ]);
-    }
-
-    public function updateBack(): void {
-        CitoyenController::requireAdmin();
-
-        $id = (int) $_GET['id'];
-        $erreurs = [];
-        $old = $this->recupererPropriete($id);
-
-        if (!$old) {
-            header('Location: index.php?page=admin-proprietes');
-            exit;
-        }
-
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $old = self::clean($_POST);
-            $old['id_citoyen'] = (int) $_POST['id_citoyen'];
-            $erreurs = $this->verifierPropriete($old);
-
-            if (count($erreurs) == 0) {
-                $propriete = new Propriete($id, $old['id_citoyen'], $old['type'], $old['reference'], $old['adresse'], (int) $old['valeur']);
-                $this->modifierPropriete($propriete, $id);
-                $_SESSION['flash'] = ['type' => 'success', 'message' => 'Propriété modifiée avec succès.'];
-                header('Location: index.php?page=admin-proprietes');
-                exit;
-            }
-        }
-
-        $this->renderBack('finances/updatePropriete', [
-            'title'       => 'Modifier une propriété — E-Tounsi',
-            'currentPage' => 'admin-proprietes',
-            'id'          => $id,
-            'erreurs'     => $erreurs,
-            'old'         => $old,
-            'citoyens'    => $this->listerCitoyens(),
-        ]);
-    }
-
-    public function deleteBack(): void {
-        CitoyenController::requireAdmin();
-
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->supprimerPropriete((int) $_POST['id']);
-            $_SESSION['flash'] = ['type' => 'success', 'message' => 'Propriété supprimée.'];
-        }
-        header('Location: index.php?page=admin-proprietes');
-        exit;
     }
 }

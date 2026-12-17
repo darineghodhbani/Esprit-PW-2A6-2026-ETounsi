@@ -7,14 +7,16 @@ class Impot {
     private ?int $montant;
     private ?string $dateLimite;
     private ?string $statut;
+    private ?int $penalite;
 
-    public function __construct(?int $id, ?int $idPropriete, ?int $annee, ?int $montant, ?string $dateLimite, ?string $statut) {
+    public function __construct(?int $id, ?int $idPropriete, ?int $annee, ?int $montant, ?string $dateLimite, ?string $statut, ?int $penalite = 0) {
         $this->id = $id;
         $this->idPropriete = $idPropriete;
         $this->annee = $annee;
         $this->montant = $montant;
         $this->dateLimite = $dateLimite;
         $this->statut = $statut;
+        $this->penalite = $penalite;
     }
 
     public function getId(): ?int {
@@ -63,5 +65,13 @@ class Impot {
 
     public function setStatut(?string $statut): void {
         $this->statut = $statut;
+    }
+
+    public function getPenalite(): ?int {
+        return $this->penalite;
+    }
+
+    public function setPenalite(?int $penalite): void {
+        $this->penalite = $penalite;
     }
 }

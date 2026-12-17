@@ -11,5 +11,6 @@
     <link rel="stylesheet" href="assets/frontoffice/lib/lenis/lenis.css">
     <link rel="stylesheet" href="assets/backoffice/css/apple.css">
     <link rel="stylesheet" href="assets/backoffice/css/cnam.css">
-    <link rel="stylesheet" href="assets/backoffice/css/finances.css">
+    <!-- ?v=date du fichier : le navigateur recharge le CSS dès qu'il est modifié -->
+    <link rel="stylesheet" href="assets/backoffice/css/finances.css?v=<?php echo filemtime(__DIR__ . '/../../../../assets/backoffice/css/finances.css'); ?>">
 </head>

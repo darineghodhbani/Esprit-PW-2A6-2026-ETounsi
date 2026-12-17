@@ -2,14 +2,7 @@
 <html lang="fr">
 <head>
     <?php require_once __DIR__ . '/../includes/head.php'; ?>
-    <style>
-        .recu-officiel { max-width: 640px; }
-        .recu-officiel table { width: 100%; }
-        .recu-officiel td { padding: 6px 0; }
-        @media print {
-            .site-header, .site-footer, .workspace-band, .workspace-sidebar, #spinner, .no-print { display: none !important; }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/frontoffice/css/pages/finances.css?v=<?php echo filemtime(__DIR__ . '/../../../../assets/frontoffice/css/pages/finances.css'); ?>">
 </head>
 <body class="page-profile">
     <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
@@ -20,49 +13,67 @@
             <?php require_once __DIR__ . '/menu.php'; ?>
 
             <div class="workspace-content">
-                <div class="profile-card surface recu-officiel">
-                    <p><strong>E-Tounsi — Recette des Finances</strong></p>
-                    <h1>Reçu de paiement</h1>
+                <article class="recu">
+                    <header class="recu-haut">
+                        <div class="recu-logo">
+                            <span class="recu-logo-icone"><?php echo et_icon('receipt'); ?></span>
+                            <div>
+                                <strong>E-Tounsi</strong>
+                                <span>Recette des Finances</span>
+                            </div>
+                        </div>
+                        <div class="recu-numero">
+                            <span>Reçu n°</span>
+                            <strong>REC-<?php echo $recu['id']; ?></strong>
+                        </div>
+                    </header>
 
-                    <table>
-                        <tr>
-                            <td>N° du reçu</td>
-                            <td><strong>REC-<?php echo $recu['id']; ?></strong></td>
-                        </tr>
-                        <tr>
-                            <td>Citoyen</td>
-                            <td><?php echo e($recu['prenom'] . ' ' . $recu['nom']); ?></td>
-                        </tr>
-                        <tr>
-                            <td>Propriété</td>
-                            <td><?php echo e($recu['reference']); ?> (<?php echo e(ProprieteController::TYPES[$recu['type']]); ?>)</td>
-                        </tr>
-                        <tr>
-                            <td>Adresse</td>
-                            <td><?php echo e($recu['adresse']); ?></td>
-                        </tr>
-                        <tr>
-                            <td>Année</td>
-                            <td><?php echo $recu['annee']; ?></td>
-                        </tr>
-                        <tr>
-                            <td>Date limite</td>
-                            <td><?php echo $recu['date_limite']; ?></td>
-                        </tr>
-                        <tr>
-                            <td>Montant payé</td>
-                            <td><strong><?php echo $recu['montant']; ?> DT</strong></td>
-                        </tr>
-                        <tr>
-                            <td>Statut</td>
-                            <td><span class="badge badge-success">Payé</span></td>
-                        </tr>
-                    </table>
-
-                    <div class="no-print" style="display: flex; gap: 6px; margin-top: 16px;">
-                        <button type="button" class="button button-brand" id="btn-imprimer">Imprimer / Enregistrer en PDF</button>
-                        <a href="index.php?page=mes-recus" class="button button-light">Retour</a>
+                    <div class="recu-titre">
+                        <h1>Reçu de paiement</h1>
+                        <span class="recu-tampon">Payé</span>
                     </div>
+
+                    <div class="recu-montant">
+                        <span>Montant payé</span>
+                        <strong><?php echo $recu['montant']; ?> <small>DT</small></strong>
+                        <?php if ($recu['penalite'] > 0): ?>
+                            <span class="fin-penalite">dont pénalité de retard : <?php echo $recu['penalite']; ?> DT</span>
+                        <?php endif; ?>
+                    </div>
+
+                    <dl class="recu-details">
+                        <div>
+                            <dt>Citoyen</dt>
+                            <dd><?php echo e($recu['prenom'] . ' ' . $recu['nom']); ?></dd>
+                        </div>
+                        <div>
+                            <dt>Propriété</dt>
+                            <dd><?php echo e($recu['reference']); ?></dd>
+                        </div>
+                        <div>
+                            <dt>Type de bien</dt>
+                            <dd><?php echo e(ProprieteController::TYPES[$recu['type']]); ?></dd>
+                        </div>
+                        <div>
+                            <dt>Adresse</dt>
+                            <dd><?php echo e($recu['adresse']); ?></dd>
+                        </div>
+                        <div>
+                            <dt>Année de l'impôt</dt>
+                            <dd><?php echo $recu['annee']; ?></dd>
+                        </div>
+                        <div>
+                            <dt>Date limite</dt>
+                            <dd><?php echo $recu['date_limite']; ?></dd>
+                        </div>
+                    </dl>
+
+                    <p class="recu-pied">Ce reçu confirme le paiement de l'impôt auprès de la Recette des Finances.</p>
+                </article>
+
+                <div class="recu-boutons no-print">
+                    <button type="button" class="button button-brand" id="btn-imprimer">Imprimer / Enregistrer en PDF</button>
+                    <a href="index.php?page=mes-recus" class="button button-light">Retour à mes reçus</a>
                 </div>
             </div>
         </div>

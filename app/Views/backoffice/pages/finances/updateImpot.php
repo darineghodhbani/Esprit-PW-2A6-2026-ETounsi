@@ -1,17 +1,26 @@
-<div class="page-header">
-  <div>
-    <h1 class="page-title">Modifier un impôt</h1>
-    <p class="page-subtitle">Tous les champs sont obligatoires.</p>
-  </div>
-  <nav aria-label="breadcrumb">
-    <ol class="breadcrumb mb-0">
-      <li class="breadcrumb-item"><a href="index.php?page=admin-impots" class="text-decoration-none text-muted-green">Impôts</a></li>
-      <li class="breadcrumb-item active text-main" aria-current="page">Modifier</li>
-    </ol>
-  </nav>
-</div>
+<div class="finances-page">
 
-<div class="card border-light shadow-sm p-4 mb-4">
+<section class="pa-hero pa-hero--finances">
+  <div>
+    <span class="pa-eyebrow"><i class="bi bi-bank"></i> Administration · Recette des Finances</span>
+    <h1 class="page-title">Modifier un impôt</h1>
+    <p>Pour valider un paiement : choisir le statut « Payé ».</p>
+  </div>
+  <div class="pa-hero-actions">
+    <a href="index.php?page=admin-impots" class="btn-custom btn-custom-light text-decoration-none">
+      <i class="bi bi-arrow-left"></i> Retour aux impôts
+    </a>
+  </div>
+</section>
+
+<div class="table-card-custom p-4 finances-form">
+  <div class="generer-entete">
+    <span class="generer-icone"><i class="bi bi-pencil-square"></i></span>
+    <div>
+      <h2 class="h5 mb-1">Impôt n° <?php echo $id; ?></h2>
+      <p class="small mb-0">Le montant est recalculé à partir de la valeur de la propriété.</p>
+    </div>
+  </div>
   <form method="post" action="index.php?page=admin-impot-update&id=<?php echo $id; ?>" novalidate data-validate-form>
 <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
     <div class="row g-3">
@@ -42,8 +51,8 @@
       <div class="col-12 col-md-6">
         <label for="montant" class="form-label-custom">Montant (DT)</label>
         <input type="text" class="form-control-custom" id="montant" value="Calculé automatiquement" disabled>
-        <div class="small text-muted mt-1">
-          Valeur de la propriété × taux :
+        <div class="finances-info">
+          <i class="bi bi-calculator"></i> Valeur de la propriété × taux :
           <?php foreach (ImpotController::TAUX as $type => $taux): ?>
             <span class="me-2"><?php echo e(ProprieteController::TYPES[$type]); ?> <strong><?php echo $taux; ?> %</strong></span>
           <?php endforeach; ?>
@@ -74,10 +83,11 @@
         <?php endif; ?>
       </div>
 
-      <div class="col-12 d-flex gap-2">
-        <button class="btn-custom btn-custom-primary" type="submit">Enregistrer</button>
+      <div class="col-12 finances-actions">
         <a href="index.php?page=admin-impots" class="btn-custom btn-custom-light text-decoration-none">Annuler</a>
+        <button class="btn-custom btn-custom-primary" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
       </div>
     </div>
   </form>
+</div>
 </div>

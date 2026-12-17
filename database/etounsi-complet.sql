@@ -461,6 +461,7 @@ CREATE TABLE `impot` (
   `id_propriete` int NOT NULL,
   `annee` int NOT NULL,
   `montant` int NOT NULL,
+  `penalite` int NOT NULL DEFAULT '0',
   `date_limite` date NOT NULL,
   `statut` enum('non_paye','en_attente','paye') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'non_paye',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -547,7 +548,7 @@ CREATE TABLE `municipalite_demande` (
   KEY `idx_municipalite_demande_propriete` (`id_propriete`),
   CONSTRAINT `fk_municipalite_demande_citoyen` FOREIGN KEY (`id_citoyen`) REFERENCES `citoyen` (`id_citoyen`) ON DELETE CASCADE,
   CONSTRAINT `fk_municipalite_demande_service` FOREIGN KEY (`id_service`) REFERENCES `municipalite_service` (`id_service`),
-  CONSTRAINT `fk_municipalite_demande_propriete` FOREIGN KEY (`id_propriete`) REFERENCES `propriete` (`id`) ON DELETE SET NULL
+  CONSTRAINT `fk_municipalite_demande_propriete` FOREIGN KEY (`id_propriete`) REFERENCES `propriete` (`id`) ON DELETE CASCADE
 )ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
