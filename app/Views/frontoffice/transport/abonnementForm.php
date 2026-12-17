@@ -4,6 +4,7 @@ $intro = tr('Choisissez votre ligne, votre formule et le bureau de poste où vou
     'اختر الخطّ والصيغة ومكتب البريد الذي ستدفع فيه. يبدأ الاشتراك يوم تأكيد الدفع.');
 require __DIR__ . '/../poste/page-heading.php';
 ?>
+<style>@view-transition { navigation: none; }</style>
 <div class="transport-page abonnement-page">
     <?php if ($grille !== []): ?>
         <h2 class="workspace-subtitle" id="titre-prix"><?= e(tr('Prix des abonnements', 'أسعار الاشتراكات')) ?></h2>
@@ -79,6 +80,16 @@ require __DIR__ . '/../poste/page-heading.php';
                         'اختيار المكتب لا يعني الدفع: تدفع في الشبّاك ثمّ تؤكّد الإدارة الوصل.')) ?></p>
                     <?php if (isset($erreurs['id_bureau'])): ?><p class="field-error server-error" id="erreur-id-bureau" role="alert"><?= e($erreurs['id_bureau']) ?></p><?php endif; ?>
                 </div>
+                <?php if ($carteAbonnement['bureaux'] !== []): ?>
+                    <div class="abonnement-carte">
+                        <p class="conseil-bureau" id="conseil-bureau" role="status" aria-live="polite" hidden></p>
+                        <button type="button" class="button button-outline button-small" data-choisir-bureau hidden><?= et_icon('map-pin') ?> <?= e(tr('Choisir ce bureau', 'اختيار هذا المكتب')) ?></button>
+                        <div class="carte-abonnement surface" id="carte-abonnement" dir="ltr" data-carte-abonnement role="application"
+                             aria-label="<?= e(tr('Carte des bureaux de poste et des stations de la ligne', 'خريطة مكاتب البريد ومحطّات الخطّ')) ?>"></div>
+                        <p class="small-note"><?= e(tr('Les points jaunes sont les bureaux de poste : cliquez sur un bureau pour le choisir.', 'النقاط الصفراء هي مكاتب البريد: انقر على مكتب لاختياره.')) ?></p>
+                        <script type="application/json" id="carte-abonnement-donnees"><?= json_encode($carteAbonnement, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
+                    </div>
+                <?php endif; ?>
                 <div class="poste-actions">
                     <button class="button button-brand" type="submit"><?= e(tr('Demander l’abonnement', 'طلب الاشتراك')) ?></button>
                     <a class="button button-light" href="index.php?page=abonnements-transport"><?= e(tr('Annuler', 'إلغاء')) ?></a>

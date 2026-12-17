@@ -4,6 +4,8 @@ require_once __DIR__ . '/Controller.php';
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../Models/Station.php';
 require_once __DIR__ . '/LigneTransportController.php';
+require_once __DIR__ . '/HoraireController.php';
+require_once __DIR__ . '/PositionBureauController.php';
 
 class StationController extends Controller {
 
@@ -75,7 +77,7 @@ class StationController extends Controller {
     }
 
     public function ajouterStation(Station $station) {
-        $sql = "INSERT INTO station (nom, adresse, ordre, id_ligne) VALUES (:nom, :adresse, :ordre, :id_ligne)";
+        $sql = "INSERT INTO station (nom, adresse, ordre, latitude, longitude, id_ligne) VALUES (:nom, :adresse, :ordre, :latitude, :longitude, :id_ligne)";
         $db = Database::getConnection();
         try {
             $query = $db->prepare($sql);
@@ -83,6 +85,8 @@ class StationController extends Controller {
                 'nom' => $station->getNom(),
                 'adresse' => $station->getAdresse(),
                 'ordre' => $station->getOrdre(),
+                'latitude' => $station->getLatitude(),
+                'longitude' => $station->getLongitude(),
                 'id_ligne' => $station->getIdLigne(),
             ]);
             return (int) $db->lastInsertId();
@@ -93,7 +97,7 @@ class StationController extends Controller {
     }
 
     public function modifierStation(Station $station, $id) {
-        $sql = "UPDATE station SET nom = :nom, adresse = :adresse, ordre = :ordre, id_ligne = :id_ligne WHERE id_station = :id";
+        $sql = "UPDATE station SET nom = :nom, adresse = :adresse, ordre = :ordre, latitude = :latitude, longitude = :longitude, id_ligne = :id_ligne WHERE id_station = :id";
         $db = Database::getConnection();
         try {
             $query = $db->prepare($sql);
@@ -101,6 +105,8 @@ class StationController extends Controller {
                 'nom' => $station->getNom(),
                 'adresse' => $station->getAdresse(),
                 'ordre' => $station->getOrdre(),
+                'latitude' => $station->getLatitude(),
+                'longitude' => $station->getLongitude(),
                 'id_ligne' => $station->getIdLigne(),
                 'id' => $id,
             ]);
@@ -124,12 +130,45 @@ class StationController extends Controller {
         }
     }
 
+    public static function distanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float {
+        $rayonTerre = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+        return $rayonTerre * 2 * atan2(sqrt($a), sqrt(1 - $a));
+    }
+
+    public static function distanceTexte(float $km): string {
+        return $km < 1
+            ? (int) round($km * 1000) . ' ' . tr('m', 'م')
+            : number_format($km, 1, ',', ' ') . ' ' . tr('km', 'كم');
+    }
+
+    public function stationsProches(float $lat, float $lng, int $limite = 3, $idLigne = 0): array {
+        $proches = [];
+        foreach ($this->listerStations($idLigne, '', true) as $station) {
+            if ($station['latitude'] === null || $station['longitude'] === null) continue;
+            $station['distance'] = self::distanceKm($lat, $lng, (float) $station['latitude'], (float) $station['longitude']);
+            $proches[] = $station;
+        }
+        usort($proches, fn($a, $b) => $a['distance'] <=> $b['distance']);
+        return array_slice($proches, 0, $limite);
+    }
+
+    public static function coordonneeValide(string $valeur, string $axe): bool {
+        if (!preg_match('/^-?\d{1,3}(\.\d{1,6})?$/', $valeur)) return false;
+        [$min, $max] = Station::ZONE[$axe];
+        return (float) $valeur >= $min && (float) $valeur <= $max;
+    }
+
     public static function clean(array $post): array {
         return [
             'id_ligne' => posteText($post, 'id_ligne'),
             'nom' => posteText($post, 'nom'),
             'adresse' => posteText($post, 'adresse'),
             'ordre' => posteText($post, 'ordre'),
+            'latitude' => str_replace(',', '.', posteText($post, 'latitude')),
+            'longitude' => str_replace(',', '.', posteText($post, 'longitude')),
         ];
     }
 
@@ -152,12 +191,32 @@ class StationController extends Controller {
         } elseif (!isset($erreurs['id_ligne']) && $this->ordreOccupe((int) $d['id_ligne'], (int) $d['ordre'], $id)) {
             $erreurs['ordre'] = 'Une autre station occupe déjà cette position sur la ligne.';
         }
+        if ($d['latitude'] !== '' || $d['longitude'] !== '') {
+            if (!self::coordonneeValide($d['latitude'], 'latitude')) {
+                $erreurs['latitude'] = 'La latitude doit être un nombre entre 30 et 38 (Tunisie). Cliquez sur la carte pour la remplir.';
+            }
+            if (!self::coordonneeValide($d['longitude'], 'longitude')) {
+                $erreurs['longitude'] = 'La longitude doit être un nombre entre 7 et 12 (Tunisie). Cliquez sur la carte pour la remplir.';
+            }
+        }
         return $erreurs;
     }
 
     private function nouvelleStation(array $d, $id = null): Station {
         $adresse = $d['adresse'] === '' ? null : $d['adresse'];
-        return new Station($id, $d['nom'], $adresse, (int) $d['ordre'], (int) $d['id_ligne']);
+        $latitude = $d['latitude'] === '' ? null : round((float) $d['latitude'], 6);
+        $longitude = $d['longitude'] === '' ? null : round((float) $d['longitude'], 6);
+        return new Station($id, $d['nom'], $adresse, (int) $d['ordre'], (int) $d['id_ligne'], $latitude, $longitude);
+    }
+
+    private function stationsPlacees($exclureId = null): array {
+        $stations = [];
+        foreach ($this->listerStations() as $s) {
+            if ($s['latitude'] === null || (int) $s['id_station'] === (int) $exclureId) continue;
+            $stations[] = ['nom' => $s['nom'], 'ordre' => (int) $s['ordre'], 'ligne' => (int) $s['id_ligne'],
+                'lat' => (float) $s['latitude'], 'lng' => (float) $s['longitude']];
+        }
+        return $stations;
     }
 
     private static function retour($idLigne): string {
@@ -184,7 +243,7 @@ class StationController extends Controller {
         CitoyenController::requireAdmin();
 
         $erreurs = [];
-        $old = ['id_ligne' => (string) (int) posteText($_GET, 'ligne'), 'nom' => '', 'adresse' => '', 'ordre' => ''];
+        $old = ['id_ligne' => (string) (int) posteText($_GET, 'ligne'), 'nom' => '', 'adresse' => '', 'ordre' => '', 'latitude' => '', 'longitude' => ''];
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $old = self::clean($_POST);
             if (!csrfValide($_POST['csrf'] ?? '')) {
@@ -209,6 +268,7 @@ class StationController extends Controller {
             'old' => $old,
             'erreurs' => $erreurs,
             'lignes' => (new LigneTransportController())->listerLignes(),
+            'stationsCarte' => $this->stationsPlacees(),
         ]);
     }
 
@@ -230,6 +290,8 @@ class StationController extends Controller {
             'nom' => $station['nom'],
             'adresse' => (string) ($station['adresse'] ?? ''),
             'ordre' => (string) $station['ordre'],
+            'latitude' => (string) ($station['latitude'] ?? ''),
+            'longitude' => (string) ($station['longitude'] ?? ''),
         ];
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $old = self::clean($_POST);
@@ -256,6 +318,7 @@ class StationController extends Controller {
             'old' => $old,
             'erreurs' => $erreurs,
             'lignes' => (new LigneTransportController())->listerLignes(),
+            'stationsCarte' => $this->stationsPlacees($id),
         ]);
     }
 
@@ -294,6 +357,67 @@ class StationController extends Controller {
             'filtre' => $filtre,
             'recherche' => $recherche,
             'stations' => $this->listerStations($filtre, $recherche, true),
+        ]);
+    }
+
+    public function carteFront(): void {
+        $lignesActives = (new LigneTransportController())->listerLignes('', true);
+        $filtre = (int) posteText($_GET, 'ligne');
+        if (!in_array($filtre, array_map('intval', array_column($lignesActives, 'id_ligne')), true)) {
+            $filtre = 0;
+        }
+
+        $lignesCarte = [];
+        $sansPosition = 0;
+        foreach ($lignesActives as $ligne) {
+            if ($filtre > 0 && (int) $ligne['id_ligne'] !== $filtre) continue;
+            $arrets = [];
+            foreach ($this->listerStations((int) $ligne['id_ligne'], '', true) as $station) {
+                if ($station['latitude'] === null || $station['longitude'] === null) {
+                    $sansPosition++;
+                    continue;
+                }
+                $arrets[] = ['nom' => $station['nom'], 'adresse' => (string) ($station['adresse'] ?? ''), 'ordre' => (int) $station['ordre'],
+                    'lat' => (float) $station['latitude'], 'lng' => (float) $station['longitude']];
+            }
+            $lignesCarte[] = ['id' => (int) $ligne['id_ligne'], 'numero' => $ligne['numero'], 'nom' => $ligne['nom'],
+                'tarif' => number_format((float) $ligne['tarif'], 3, '.', ' '), 'arrets' => $arrets];
+        }
+
+        $bureaux = (new PositionBureauController())->bureauxPlaces();
+        $position = null;
+        $erreurPosition = '';
+        $proches = [];
+        $bureauProche = null;
+        $lat = str_replace(',', '.', posteText($_GET, 'lat'));
+        $lng = str_replace(',', '.', posteText($_GET, 'lng'));
+        if ($lat !== '' || $lng !== '') {
+            if (self::coordonneeValide($lat, 'latitude') && self::coordonneeValide($lng, 'longitude')) {
+                $position = ['lat' => round((float) $lat, 6), 'lng' => round((float) $lng, 6)];
+                $horaireC = new HoraireController();
+                foreach ($this->stationsProches($position['lat'], $position['lng'], 3, $filtre) as $station) {
+                    $station['prochain'] = HoraireController::prochainDepart($horaireC->listerHoraires((int) $station['id_ligne']));
+                    $proches[] = $station;
+                }
+                $bureauProche = PositionBureauController::bureauLePlusProche($position['lat'], $position['lng'], $bureaux);
+            } else {
+                $erreurPosition = tr('Cette position est en dehors de la Tunisie. Cliquez sur la carte pour choisir un point.',
+                    'هذا الموقع خارج تونس. انقر على الخريطة لاختيار نقطة.');
+            }
+        }
+
+        $this->renderFront('transport/carte', [
+            'title' => tr('Carte des lignes', 'خريطة الخطوط'),
+            'currentPage' => 'carte-transport',
+            'lignes' => $lignesActives,
+            'filtre' => $filtre,
+            'lignesCarte' => $lignesCarte,
+            'sansPosition' => $sansPosition,
+            'position' => $position,
+            'erreurPosition' => $erreurPosition,
+            'proches' => $proches,
+            'bureaux' => PositionBureauController::pointsCarte($bureaux),
+            'bureauProche' => $bureauProche,
         ]);
     }
 }

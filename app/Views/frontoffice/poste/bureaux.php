@@ -4,10 +4,6 @@ $intro = t('poste.bureaux_introduction');
 require __DIR__ . '/page-heading.php';
 ?>
 <div class="poste-section">
-    <div class="section-heading poste-section-heading">
-        <p class="section-label"><?= e(t('poste.annuaire')) ?></p>
-        <h2><?= e(t('poste.trouver_bureau')) ?></h2>
-    </div>
     <form method="get" action="./" class="filter-bar mb-4" novalidate>
         <input type="hidden" name="page" value="bureaux">
         <input type="hidden" name="lang" value="<?= e($language) ?>">
@@ -37,6 +33,12 @@ require __DIR__ . '/page-heading.php';
                 <h3><bdi><?= e($bureau['nom']) ?></bdi></h3>
                 <p><bdi><?= e($bureau['adresse']) ?></bdi></p>
                 <strong><bdi><?= e($bureau['ville']) ?></bdi></strong>
+                <?php if ($utilisateur && $utilisateur['role'] === 'citoyen'): ?>
+                    <div class="poste-liens-bureau">
+                        <a href="<?= e(frontUrl('file-poste', ['id_bureau' => (int) $bureau['id_bureau']])) ?>"><?= e(t('poste.bureau.ticket')) ?></a>
+                        <a href="<?= e(frontUrl('rendez-vous-poste', ['id_bureau' => (int) $bureau['id_bureau']])) ?>"><?= e(t('poste.bureau.rdv')) ?></a>
+                    </div>
+                <?php endif; ?>
             </article>
         <?php endforeach; ?>
     </div>

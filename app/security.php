@@ -24,13 +24,16 @@ if ($sessionExpiree || $connexionExpiree) {
     deconnecterUtilisateur('Session expirée.');
     $_SESSION['session_expiree'] = true;
 }
-$_SESSION['last_activity'] = $maintenant;
+// Le rafraîchissement automatique du ticket ne prolonge pas une session inactive.
+if (($_GET['page'] ?? '') !== 'file-poste-etat') {
+    $_SESSION['last_activity'] = $maintenant;
+}
 
 header('Cache-Control: no-store');
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://www.google.com/recaptcha/; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com");
+header("Content-Security-Policy: default-src 'self'; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' https://fonts.gstatic.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://www.google.com/recaptcha/; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com");
 
 function gestionUtilisateurs() {
     return new CitoyenController();

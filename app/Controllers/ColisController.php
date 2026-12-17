@@ -122,7 +122,7 @@ class ColisController extends Controller {
             $citoyen = $query->fetch();
             $colis->setNomCitoyen(trim(($citoyen['prenom'] ?? '') . ' ' . ($citoyen['nom'] ?? '')));
         }
-        if ($colis->getDateDeclaration() === null) $colis->setDateDeclaration(date('Y-m-d'));
+        if ($colis->getDateDeclaration() === null) $colis->setDateDeclaration($this->dateDuJour());
         $colis->setStatut('En attente');
         $db->beginTransaction();
         try {
@@ -262,6 +262,11 @@ class ColisController extends Controller {
         ];
     }
 
+    private function dateDuJour(): string {
+        $maintenant = new DateTimeImmutable('now', new DateTimeZone('Africa/Tunis'));
+        return $maintenant->format('Y-m-d');
+    }
+
     public function verifierColis(array $d, bool $admin = false): array {
         $erreurs = [];
         $idBureau = posteId($d, 'id_bureau_depart');
@@ -280,7 +285,11 @@ class ColisController extends Controller {
             }
             $dateValide = preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $d['date_declaration'], $parties) === 1
                 && (int) $parties[1] >= 1000 && checkdate((int) $parties[2], (int) $parties[3], (int) $parties[1]);
-            if (!$dateValide) $erreurs['date_declaration'] = t('poste.erreur.date_declaration');
+            if (!$dateValide) {
+                $erreurs['date_declaration'] = t('poste.erreur.date_declaration');
+            } elseif ($d['date_declaration'] < $this->dateDuJour()) {
+                $erreurs['date_declaration'] = t('poste.erreur.date_passee');
+            }
         }
         $poids = filter_var($d['poids_grammes'] ?? '', FILTER_VALIDATE_INT);
         if ($poids === false || $poids < 1 || $poids > posteBareme()['poids_max']) $erreurs['poids_grammes'] = t('poste.erreur.poids_grammes');
@@ -290,10 +299,14 @@ class ColisController extends Controller {
     }
 
     public function declarer(): void {
-        exigerRole(['citoyen']);
+        $citoyen = exigerRole(['citoyen']);
         $idCitoyen = (int) $_SESSION['id_citoyen'];
         $erreurs = [];
-        $old = self::clean([]);
+        $aujourdhui = $this->dateDuJour();
+        $old = self::clean([
+            'nom_citoyen' => trim(($citoyen['prenom'] ?? '') . ' ' . $citoyen['nom']),
+            'date_declaration' => $aujourdhui,
+        ]);
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $old = self::clean($_POST);
             $erreurs = $this->verifierColis($old);
@@ -317,6 +330,7 @@ class ColisController extends Controller {
         $this->renderFront('poste/declarerEnvoi', [
             'title' => t('poste.declarer_envoi'), 'currentPage' => 'declarer-envoi',
             'old' => $old, 'erreurs' => $erreurs, 'modification' => false,
+            'dateMinimum' => $aujourdhui,
             'bureaux' => (new BureauPostalController())->listerBureaux(),
         ]);
     }
@@ -378,6 +392,7 @@ class ColisController extends Controller {
         $this->renderFront('poste/declarerEnvoi', [
             'title' => t('poste.modifier_mon_envoi'), 'currentPage' => 'mes-colis',
             'old' => $old, 'erreurs' => $erreurs, 'modification' => true,
+            'dateMinimum' => $this->dateDuJour(),
             'bureaux' => (new BureauPostalController())->listerBureaux(),
         ]);
     }
@@ -422,8 +437,6 @@ class ColisController extends Controller {
         $pageActuelle = min($filtres['page'], $nombrePages);
         $liste = $this->rechercherColis($filtres, null, 10, ($pageActuelle - 1) * 10);
         $nbEnAttente = $this->compterColis('En attente');
-        $nbEnAcheminement = $this->compterColis('Accepté') + $this->compterColis('En transit');
-        $nbLivres = $this->compterColis('Livré');
 
         $title = 'E-Tounsi Admin - Colis';
         $currentPage = 'admin-colis';
@@ -437,8 +450,6 @@ class ColisController extends Controller {
             'csrfToken' => $csrfToken,
             'liste' => $liste,
             'nbEnAttente' => $nbEnAttente,
-            'nbEnAcheminement' => $nbEnAcheminement,
-            'nbLivres' => $nbLivres,
             'filtres' => $filtres, 'erreursFiltres' => $erreursFiltres,
             'total' => $total, 'nombrePages' => $nombrePages, 'pageActuelle' => $pageActuelle,
             'bureaux' => (new BureauPostalController())->listerBureaux(),
@@ -630,9 +641,8 @@ class ColisController extends Controller {
                 ['label'=>'Acceptés','value'=>$compteurs['Accepté'],'icon'=>'check-circle'],
                 ['label'=>'En transit','value'=>$compteurs['En transit'],'icon'=>'truck'],
                 ['label'=>'Livrés','value'=>$compteurs['Livré'],'icon'=>'check-circle'],
-                ['label'=>'Bureaux de poste','value'=>(new BureauPostalController())->compterBureaux(),'icon'=>'geo-alt'],
+                ['label'=>'Annulés','value'=>$compteurs['Annulé'],'icon'=>'x-circle'],
             ],
-            'liste'=>array_slice($liste,0,5), 'compteurs'=>$compteurs,
             'indicateurs'=>['total'=>$total, 'taux_livraison'=>$total ? round($compteurs['Livré']*100/$total,1) : 0,
                 'delai_moyen_jours'=>$durees ? round(array_sum($durees)/count($durees),2) : null,
                 'livraisons_mesurees'=>count($durees), 'tarifs_millimes'=>$tarifs, 'tarifs_renseignes'=>$nbTarifs, 'retards'=>$retards],

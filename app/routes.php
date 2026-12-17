@@ -103,6 +103,12 @@ $routes['cnam-valider-beneficiaire'] = ['BeneficiaireController', 'traiterValida
 $routes['cnam-prise-en-charge'] = ['DemandeRemboursementController', 'prendreEnCharge', ['POST'], 'admin'];
 $routes['cnam-decision'] = ['DemandeRemboursementController', 'decision', ['POST'], 'admin'];
 $routes['cnam-versement'] = ['DemandeRemboursementController', 'versement', ['POST'], 'admin'];
+// Lien CNAM -> Poste : barème du calcul automatique et mandats postaux de remboursement.
+require_once __DIR__ . '/Controllers/CnamCalculController.php';
+require_once __DIR__ . '/Controllers/MandatPostalController.php';
+$routes['admin-bareme-cnam'] = ['CnamCalculController', 'adminBareme', ['GET', 'POST'], 'admin'];
+$routes['admin-mandats-cnam'] = ['MandatPostalController', 'adminListe', ['GET'], 'admin'];
+$routes['mandat-action'] = ['MandatPostalController', 'action', ['POST'], 'admin'];
 
 // Module Transport (Ranim Aissa) : lignes, stations et horaires.
 require_once __DIR__ . '/Controllers/LigneTransportController.php';
@@ -110,6 +116,7 @@ require_once __DIR__ . '/Controllers/StationController.php';
 require_once __DIR__ . '/Controllers/HoraireController.php';
 $routes['lignes-transport'] = ['LigneTransportController', 'listFront', ['GET']];
 $routes['stations-transport'] = ['StationController', 'listFront', ['GET']];
+$routes['carte-transport'] = ['StationController', 'carteFront', ['GET'], 'public'];
 foreach (['ligne' => ['LigneTransportController', 'admin-lignes'],
           'station' => ['StationController', 'admin-stations'],
           'horaire' => ['HoraireController', 'admin-horaires']] as $entite => $module) {
@@ -128,9 +135,15 @@ $routes['admin-abonnements'] = ['AbonnementTransportController', 'listBack', ['G
 $routes['admin-abonnement-paiement'] = ['AbonnementTransportController', 'paiementBack', ['GET', 'POST'], 'admin'];
 $routes['admin-abonnement-annuler'] = ['AbonnementTransportController', 'annulerBack', ['POST'], 'admin'];
 $routes['admin-abonnement-delete'] = ['AbonnementTransportController', 'deleteBack', ['POST'], 'admin'];
+// Position des bureaux de poste sur la carte du Transport (la table bureau_postal du module Poste est seulement lue).
+require_once __DIR__ . '/Controllers/PositionBureauController.php';
+$routes['admin-bureaux-carte'] = ['PositionBureauController', 'listBack', ['GET'], 'admin'];
+$routes['admin-bureau-position'] = ['PositionBureauController', 'positionBack', ['GET', 'POST'], 'admin'];
+$routes['admin-bureau-position-delete'] = ['PositionBureauController', 'deleteBack', ['POST'], 'admin'];
 
 // Module Municipalité : démarches citoyennes, suivi, paiement et habilitations métiers.
 require_once __DIR__ . '/Controllers/MunicipaliteModuleController.php';
+require_once __DIR__ . '/Controllers/PaiementMunicipalFinancesController.php';
 $routes['municipalite-services'] = ['MunicipaliteModuleController', 'services', ['GET'], ['citoyen','admin']];
 $routes['municipalite-rendez-vous'] = ['MunicipaliteModuleController', 'rendezVous', ['GET'], ['citoyen','admin']];
 $routes['municipalite-documents'] = ['MunicipaliteModuleController', 'documents', ['GET'], ['citoyen','admin']];
@@ -145,7 +158,42 @@ $routes['admin-services-municipaux'] = ['MunicipaliteModuleController', 'service
 $routes['admin-services'] = ['MunicipaliteModuleController', 'servicesAdmin', ['GET'], 'admin'];
 $routes['admin-municipalite-service-save'] = ['MunicipaliteModuleController', 'enregistrerServiceAdmin', ['POST'], 'admin'];
 $routes['admin-demandes-municipales'] = ['MunicipaliteModuleController', 'demandesAdmin', ['GET'], 'admin'];
+$routes['admin-municipalite-relations-cnam'] = ['MunicipaliteModuleController', 'relationsCNAMAdmin', ['GET'], 'admin'];
+$routes['admin-municipalite-relations-finances'] = ['MunicipaliteModuleController', 'relationsFinancesAdmin', ['GET'], 'admin'];
+$routes['admin-paiements-municipalite'] = ['PaiementMunicipalFinancesController', 'adminListe', ['GET','POST'], 'admin'];
 $routes['admin-demande-municipale-statut'] = ['MunicipaliteModuleController', 'statutAdmin', ['POST'], 'admin'];
+// Accès des agents municipaux : page conservée dans son propre contrôleur (utilisée par « Questions Aslema »).
+require_once __DIR__ . '/Controllers/MunicipaliteAgentsController.php';
+$routes['admin-municipalite-agents'] = ['MunicipaliteAgentsController', 'agentsMunicipalite', ['GET'], 'admin'];
+
+// Assistant Aslema : questions, réponses et avis. « aslema-contexte » est réservé à n8n (jeton signé).
+require_once __DIR__ . '/Controllers/ChatbotController.php';
+$routes['aslema-question'] = ['ChatbotController', 'question', ['POST'], 'public'];
+$routes['aslema-reponse'] = ['ChatbotController', 'reponse', ['POST'], 'public'];
+$routes['aslema-avis'] = ['ChatbotController', 'avis', ['POST'], 'public'];
+$routes['aslema-contexte'] = ['ChatbotController', 'contexte', ['GET'], 'public'];
+// Transfert à un agent et nouvelles du citoyen : réservés au citoyen connecté, vérifié dans le contrôleur.
+$routes['aslema-agent'] = ['ChatbotController', 'agent', ['POST'], 'public'];
+$routes['aslema-nouveautes'] = ['ChatbotController', 'nouveautes', ['POST'], 'public'];
+$routes['aslema-lues'] = ['ChatbotController', 'lues', ['POST'], 'public'];
+// Conversation des dernières 24 heures du citoyen connecté (vide pour un visiteur).
+$routes['aslema-historique'] = ['ChatbotController', 'historique', ['POST'], 'public'];
+require_once __DIR__ . '/Controllers/AslemaQualiteController.php';
+$routes['admin-aslema'] = ['AslemaQualiteController', 'index', ['GET'], 'admin'];
+$routes['admin-aslema-agents'] = ['AslemaQualiteController', 'agents', ['GET'], ['agent', 'admin']];
+$routes['admin-aslema-repondre'] = ['AslemaQualiteController', 'repondre', ['POST'], ['agent', 'admin']];
+$routes['admin-aslema-rapport'] = ['AslemaQualiteController', 'rapport', ['GET'], 'admin'];
+
+// Services au guichet et documents du citoyen.
+require_once __DIR__ . '/Controllers/TicketPostalController.php';
+require_once __DIR__ . '/Controllers/RendezVousPostalController.php';
+require_once __DIR__ . '/Controllers/PortefeuillePostalController.php';
+$routes['file-poste'] = ['TicketPostalController', 'citoyen', ['GET', 'POST'], ['citoyen']];
+$routes['file-poste-etat'] = ['TicketPostalController', 'etat', ['GET'], ['citoyen']];
+$routes['admin-file-poste'] = ['TicketPostalController', 'admin', ['GET', 'POST'], 'admin'];
+$routes['rendez-vous-poste'] = ['RendezVousPostalController', 'citoyen', ['GET', 'POST'], ['citoyen']];
+$routes['admin-rendez-vous-poste'] = ['RendezVousPostalController', 'admin', ['GET', 'POST'], 'admin'];
+$routes['portefeuille-poste'] = ['PortefeuillePostalController', 'citoyen', ['GET'], ['citoyen']];
 
 // Politique globale : chaque route doit déclarer qui peut l'utiliser.
 $routesPubliques = [

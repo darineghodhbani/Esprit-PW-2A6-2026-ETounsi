@@ -1,0 +1,100 @@
+/*
+ * Back Office : chaque en-tête de page reçoit le même bandeau encadré que le tableau de bord et « Qualité Aslema »
+ * (la rue d'E-Tounsi sous un voile sombre). Seule la présentation change : le contenu des pages reste le même.
+ */
+.main-wrapper > .page-header,
+.main-wrapper > main > .page-header,
+.main-wrapper > main > .poste-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 24px;
+  min-height: 218px;
+  margin: 0 0 24px;
+  padding: 44px 40px 36px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 28px;
+  color: #fff;
+  background:
+    linear-gradient(100deg, rgb(20 13 7 / 84%) 0%, rgb(20 13 7 / 56%) 50%, rgb(20 13 7 / 22%) 100%),
+    url("../../frontoffice/img/street/v2/street-still-1600.webp") center 62% / cover,
+    #3a2a1c;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 30px 60px -36px rgb(20 13 7 / 60%);
+}
+
+/* la section Municipalité est un bloc simple : on garde le texte empilé.
+   apple.css peint toute « .poste-admin > section » en verre avec !important : le bandeau doit le remplacer de la même façon. */
+.main-wrapper > main.poste-admin > section.poste-hero {
+  display: block;
+  border: 1px solid rgb(255 255 255 / 30%) !important;
+  background:
+    linear-gradient(100deg, rgb(20 13 7 / 84%) 0%, rgb(20 13 7 / 56%) 50%, rgb(20 13 7 / 22%) 100%),
+    url("../../frontoffice/img/street/v2/street-still-1600.webp") center 62% / cover,
+    #3a2a1c !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.main-wrapper > .page-header .page-title,
+.main-wrapper > main > .page-header .page-title,
+.main-wrapper > main > .poste-hero .page-title {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+}
+
+.main-wrapper > .page-header .page-subtitle,
+.main-wrapper > main > .page-header .page-subtitle,
+.main-wrapper > main > .poste-hero p {
+  max-width: 62ch;
+  margin: 0;
+  color: rgb(255 255 255 / 86%);
+}
+
+/* étiquette au-dessus du titre, comme « Espace admin » */
+.main-wrapper > main > .page-header .poste-hero-label,
+.main-wrapper > main > .poste-hero .poste-hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 650;
+  letter-spacing: .02em;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* fil d'Ariane lisible sur le voile sombre */
+.main-wrapper > .page-header .breadcrumb-item,
+.main-wrapper > .page-header .breadcrumb-item a,
+.main-wrapper > .page-header .breadcrumb-item + .breadcrumb-item::before,
+.main-wrapper > main > .page-header .breadcrumb-item,
+.main-wrapper > main > .page-header .breadcrumb-item a,
+.main-wrapper > main > .page-header .breadcrumb-item + .breadcrumb-item::before {
+  color: rgb(255 255 255 / 80%) !important;
+}
+.main-wrapper > .page-header .breadcrumb-item.active,
+.main-wrapper > main > .page-header .breadcrumb-item.active {
+  color: #fff !important;
+  font-weight: 650;
+}
+
+@media (max-width: 768px) {
+  .main-wrapper > .page-header,
+  .main-wrapper > main > .page-header,
+  .main-wrapper > main > .poste-hero {
+    align-items: flex-start;
+    min-height: 0;
+    padding: 30px 22px 26px;
+    border-radius: 24px;
+  }
+}

@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="<?= et_lang() ?>" dir="<?= et_dir() ?>">
 <head><?php require __DIR__ . '/includes/head.php'; ?></head>
-<body class="page-profile page-poste<?= $currentPage === 'recu-colis' ? ' page-poste-recu' : '' ?>">
+<body class="page-profile page-poste<?= ($currentPage === 'recu-colis' || !empty($impressionPoste)) ? ' page-poste-recu' : '' ?>">
 <?php require __DIR__ . '/includes/spinner.php'; ?>
 <?php require __DIR__ . '/includes/navbar.php'; ?>
 <main id="main"><div class="workspace container">
 <?php if (in_array($currentPage, ['mon-dossier', 'mes-beneficiaires', 'beneficiaire-form', 'mes-remboursements', 'remboursement-form', 'cnam-refuse'], true)): ?>
 <?php require __DIR__ . '/cnam/menu.php'; ?>
-<?php elseif (in_array($currentPage, ['lignes-transport', 'stations-transport', 'abonnements-transport', 'abonnement-transport', 'abonnement-transport-nouveau'], true)): ?>
+<?php elseif (in_array($currentPage, ['lignes-transport', 'stations-transport', 'carte-transport', 'abonnements-transport', 'abonnement-transport', 'abonnement-transport-nouveau'], true)): ?>
 <?php require __DIR__ . '/transport/menu.php'; ?>
 <?php elseif (str_starts_with($currentPage, 'municipalite-')): ?>
 <?php require __DIR__ . '/municipalite/menu.php'; ?>
