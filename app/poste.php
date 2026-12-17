@@ -121,3 +121,52 @@ function posteEstEnRetard(array $colis): bool
     $limite = strtotime('+' . (int) $colis['delai_prevu_jours'] . ' days', $acceptation);
     return $limite !== false && $limite < time();
 }
+
+// Régression par les k plus proches voisins. Le contrôleur filtre déjà le bureau et le jour de semaine.
+function postePrevoirAttente(array $historique, string $heure): ?array
+{
+    $cible = (int) substr($heure, 0, 2) * 60 + (int) substr($heure, 3, 2);
+    $voisins = [];
+    foreach ($historique as $ticket) {
+        $jour = $ticket['jour'];
+        $ecart = abs($ticket['minute_prise'] - $cible);
+        // Une seule observation par date pour ne pas surreprésenter une journée chargée.
+        if ($ecart <= 40 && (!isset($voisins[$jour]) || $ecart < $voisins[$jour]['ecart'])) {
+            $voisins[$jour] = ['ecart' => $ecart, 'secondes' => (int) $ticket['secondes']];
+        }
+    }
+    if (count($voisins) < 3) return null;
+
+    usort($voisins, function ($a, $b) {
+        return $a['ecart'] <=> $b['ecart'];
+    });
+    $attentes = array_column(array_slice($voisins, 0, 5), 'secondes');
+    sort($attentes);
+    // La médiane limite l’effet d’une attente exceptionnellement longue.
+    $nombre = count($attentes);
+    $milieu = intdiv($nombre, 2);
+    $mediane = $attentes[$milieu];
+    if ($nombre % 2 === 0) {
+        $mediane = ($attentes[$milieu - 1] + $attentes[$milieu]) / 2;
+    }
+    return ['minutes' => (int) ceil($mediane / 60), 'jours' => $nombre];
+}
+
+// Cinq mardis fictifs. Ces observations servent uniquement à la démonstration, sans écriture en base.
+function posteExempleAttente(): array
+{
+    $historique = [];
+    $exemples = [
+        // Heure de prise en minutes depuis minuit, puis attentes observées en minutes.
+        536 => [19, 24, 16, 18, 21],
+        635 => [11, 9, 14, 10, 12],
+        842 => [6, 4, 8, 5, 7],
+        923 => [12, 17, 15, 18, 14],
+    ];
+    foreach ($exemples as $minute => $attentes) {
+        foreach ($attentes as $jour => $attente) {
+            $historique[] = ['jour' => $jour, 'minute_prise' => $minute, 'secondes' => $attente * 60];
+        }
+    }
+    return $historique;
+}
