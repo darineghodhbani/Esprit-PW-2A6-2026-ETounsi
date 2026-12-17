@@ -122,51 +122,34 @@ function posteEstEnRetard(array $colis): bool
     return $limite !== false && $limite < time();
 }
 
-// Régression par les k plus proches voisins. Le contrôleur filtre déjà le bureau et le jour de semaine.
-function postePrevoirAttente(array $historique, string $heure): ?array
+// Régression par les k plus proches voisins. Les observations proviennent du bureau du ticket.
+function postePrevoirDuree(array $historique, string $heure, string $mesure): ?array
 {
     $cible = (int) substr($heure, 0, 2) * 60 + (int) substr($heure, 3, 2);
     $voisins = [];
     foreach ($historique as $ticket) {
         $jour = $ticket['jour'];
         $ecart = abs($ticket['minute_prise'] - $cible);
-        // Une seule observation par date pour ne pas surreprésenter une journée chargée.
-        if ($ecart <= 40 && (!isset($voisins[$jour]) || $ecart < $voisins[$jour]['ecart'])) {
-            $voisins[$jour] = ['ecart' => $ecart, 'secondes' => (int) $ticket['secondes']];
+        if ($ecart > 40) continue;
+        // À horaire comparable, privilégier le même jour de semaine et un seul ticket par date.
+        $distance = $ticket['meme_jour'] ? $ecart : $ecart + 41;
+        if (!isset($voisins[$jour]) || $distance < $voisins[$jour]['distance']) {
+            $voisins[$jour] = ['distance' => $distance, 'secondes' => (int) $ticket[$mesure]];
         }
     }
     if (count($voisins) < 3) return null;
 
     usort($voisins, function ($a, $b) {
-        return $a['ecart'] <=> $b['ecart'];
+        return $a['distance'] <=> $b['distance'];
     });
-    $attentes = array_column(array_slice($voisins, 0, 5), 'secondes');
-    sort($attentes);
-    // La médiane limite l’effet d’une attente exceptionnellement longue.
-    $nombre = count($attentes);
+    $durees = array_column(array_slice($voisins, 0, 5), 'secondes');
+    sort($durees);
+    // La médiane limite l’effet d’une durée exceptionnellement longue.
+    $nombre = count($durees);
     $milieu = intdiv($nombre, 2);
-    $mediane = $attentes[$milieu];
+    $mediane = $durees[$milieu];
     if ($nombre % 2 === 0) {
-        $mediane = ($attentes[$milieu - 1] + $attentes[$milieu]) / 2;
+        $mediane = ($durees[$milieu - 1] + $durees[$milieu]) / 2;
     }
     return ['minutes' => (int) ceil($mediane / 60), 'jours' => $nombre];
-}
-
-// Cinq mardis fictifs. Ces observations servent uniquement à la démonstration, sans écriture en base.
-function posteExempleAttente(): array
-{
-    $historique = [];
-    $exemples = [
-        // Heure de prise en minutes depuis minuit, puis attentes observées en minutes.
-        536 => [19, 24, 16, 18, 21],
-        635 => [11, 9, 14, 10, 12],
-        842 => [6, 4, 8, 5, 7],
-        923 => [12, 17, 15, 18, 14],
-    ];
-    foreach ($exemples as $minute => $attentes) {
-        foreach ($attentes as $jour => $attente) {
-            $historique[] = ['jour' => $jour, 'minute_prise' => $minute, 'secondes' => $attente * 60];
-        }
-    }
-    return $historique;
 }

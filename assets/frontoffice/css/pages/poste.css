@@ -133,32 +133,7 @@
 .poste-indicateurs > div:first-child { background: var(--color-text); color: white; }
 .poste-indicateurs strong { display: block; margin-block-start: 4px; font-size: 1.625rem; }
 #file-calcul { margin-block-start: 10px; }
-#prevision { scroll-margin-block-start: 100px; }
-#prevision summary { cursor: pointer; font-weight: 650; }
-#prevision details p { margin-block-start: 8px; }
-.poste-previsions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
-  gap: 12px;
-}
-.poste-previsions > div {
-  display: grid;
-  align-content: start;
-  gap: 5px;
-  padding: 16px;
-  font-weight: 650;
-  background: #f1f4f7;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-field);
-}
-.poste-previsions strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.poste-previsions small { font-weight: 500; }
-.poste-previsions .conseille { background: #eaf6ed; border-color: var(--color-success); color: var(--color-success); }
-.poste-previsions span { font-size: .875rem; }
-@media (max-width: 680px) {
-  .poste-previsions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .poste-previsions > div { padding: 12px; }
-}
+#file-calcul:empty { display: none; }
 .poste-documents { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
 .poste-documents .poste-panneau { display: flex; flex-direction: column; align-items: start; gap: 10px; }
 .poste-documents .poste-panneau > * { margin: 0; }

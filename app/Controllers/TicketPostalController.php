@@ -21,78 +21,72 @@ class TicketPostalController extends Controller {
         return $query->fetchAll();
     }
 
-    private function historiqueAttente(int $idBureau, string $date, string $aujourdhui): array {
-        // On mesure l’attente avant l’appel et on exclut la journée en cours.
+    private function historiqueGuichet(int $idBureau, string $jour): array {
         $sql = "SELECT jour, HOUR(date_prise) * 60 + MINUTE(date_prise) AS minute_prise,
-                       TIMESTAMPDIFF(SECOND, date_prise, date_appel) AS secondes
+                       WEEKDAY(jour) = WEEKDAY(:jour) AS meme_jour,
+                       TIMESTAMPDIFF(SECOND, date_prise, date_appel) AS attente,
+                       TIMESTAMPDIFF(SECOND, date_appel, date_fin) AS service
                 FROM ticket_postal
                 WHERE id_bureau = :bureau AND statut = 'termine'
                   AND jour >= DATE_SUB(:debut, INTERVAL 12 WEEK) AND jour < :fin
-                  AND WEEKDAY(jour) = WEEKDAY(:date)
                   AND DATE(date_prise) = jour AND DATE(date_fin) = jour
-                  AND date_prise <= date_appel AND date_appel <= date_fin
+                  AND date_prise <= date_appel AND date_appel < date_fin
                 ORDER BY jour DESC, id_ticket DESC";
         $query = Database::getConnection()->prepare($sql);
-        $query->execute(['bureau' => $idBureau, 'debut' => $aujourdhui, 'fin' => $aujourdhui, 'date' => $date]);
+        $query->execute(['bureau' => $idBureau, 'debut' => $jour, 'fin' => $jour, 'jour' => $jour]);
         return $query->fetchAll();
     }
 
-    private function previsionGuichet(array $bureaux, ?int $idBureau, string $maintenant): array {
-        $heures = ['09:00', '10:30', '14:00', '15:30'];
-        $jour = new DateTimeImmutable($maintenant, new DateTimeZone('Africa/Tunis'));
-        $dates = [];
-        while (count($dates) < 5) {
-            if ($jour->format('N') <= 5 && $jour->format('Y-m-d') . ' ' . end($heures) > $maintenant) {
-                $dates[$jour->format('Y-m-d')] = t('poste.prevision.jour' . $jour->format('N')) . ' ' . $jour->format('d/m');
+    private function previsionTicket(array $ticket, string $maintenant): array {
+        $devant = (int) $ticket['devant'];
+        $ticket['position'] = $devant + 1;
+        $ticket['minutes'] = 0;
+        $ticket['calcul'] = '';
+        if ($ticket['statut'] === 'appele') {
+            $ticket['alerte'] = t('poste.file.tour');
+            return $ticket;
+        }
+
+        $ticket['alerte'] = t($devant <= 1 ? 'poste.file.proche' : 'poste.file.patienter');
+        $jour = substr($maintenant, 0, 10);
+        $historique = $this->historiqueGuichet((int) $ticket['id_bureau'], $jour);
+
+        // Seules les personnes encore devant le citoyen contribuent à son attente.
+        if ($devant > 0) {
+            $service = postePrevoirDuree($historique, substr($maintenant, 11, 5), 'service');
+            if ($service !== null) {
+                $duree = $service['minutes'];
+                $ticket['calcul'] = sprintf(t('poste.file.prevision'), $duree, $service['jours']);
+            } elseif ($historique) {
+                $duree = (int) ceil(array_sum(array_column($historique, 'service')) / count($historique) / 60);
+                $ticket['calcul'] = t('poste.file.moyenne');
+            } else {
+                $duree = 5;
+                $ticket['calcul'] = t('poste.file.base');
             }
-            $jour = $jour->modify('+1 day');
+            $ticket['minutes'] = $devant * $duree;
         }
 
-        $exemple = posteText($_GET, 'exemple') === '1';
-        $comparer = isset($_GET['date_prevision']) || isset($_GET['bureau_prevision']);
-        $date = $comparer ? posteText($_GET, 'date_prevision') : array_key_first($dates);
-        $bureau = $comparer ? posteId($_GET, 'bureau_prevision') : $idBureau;
-        $noms = array_column($bureaux, 'nom', 'id_bureau');
-        $resultat = [
-            'dates' => $dates, 'date' => $date, 'bureau' => $bureau, 'exemple' => $exemple,
-            'titre' => '', 'erreur' => '', 'horaires' => [], 'minimum' => null,
-        ];
-        if ($exemple) {
-            $historique = posteExempleAttente();
-            $resultat['titre'] = t('poste.prevision.fictif');
-        } elseif (!$comparer) {
-            return $resultat;
-        } elseif (!isset($dates[$date], $noms[$bureau])) {
-            $resultat['erreur'] = t('poste.prevision.invalide');
-            return $resultat;
-        } else {
-            $historique = $this->historiqueAttente($bureau, $date, substr($maintenant, 0, 10));
-            $resultat['titre'] = $noms[$bureau] . ' · ' . $dates[$date];
+        // Pour la prochaine visite, comparer le délai avant l’appel dans ce même bureau.
+        $attentes = [];
+        foreach (['09:00', '10:30', '14:00', '15:30'] as $heure) {
+            $prevision = postePrevoirDuree($historique, $heure, 'attente');
+            if ($prevision !== null) $attentes[$heure] = $prevision['minutes'];
         }
-
-        $durees = [];
-        foreach ($heures as $heure) {
-            if (!$exemple && $date . ' ' . $heure <= $maintenant) continue;
-            $estimation = postePrevoirAttente($historique, $heure);
-            $resultat['horaires'][$heure] = $estimation;
-            if ($estimation !== null) $durees[] = $estimation['minutes'];
+        if (count($attentes) >= 2 && min($attentes) < max($attentes)) {
+            $heureCalme = array_search(min($attentes), $attentes, true);
+            $conseil = sprintf(t('poste.file.conseil'), $heureCalme);
+            $ticket['calcul'] = trim($ticket['calcul'] . ' ' . $conseil);
         }
-        if (!$durees) {
-            $resultat['horaires'] = [];
-        } elseif (min($durees) < max($durees)) {
-            $resultat['minimum'] = min($durees);
-        }
-        return $resultat;
+        return $ticket;
     }
 
-    private function monTicket(int $idCitoyen, string $jour): ?array {
-        $sql = "SELECT t.id_ticket, t.numero, t.statut, b.nom AS bureau, b.ville, b.adresse,
+    private function monTicket(int $idCitoyen, string $maintenant): ?array {
+        $jour = substr($maintenant, 0, 10);
+        $sql = "SELECT t.id_ticket, t.id_bureau, t.numero, t.statut, b.nom AS bureau, b.ville, b.adresse,
                     (SELECT COUNT(*) FROM ticket_postal avant
                      WHERE avant.id_bureau = t.id_bureau AND avant.jour = t.jour
-                     AND avant.numero < t.numero AND avant.statut IN ('en_attente','appele')) AS devant,
-                    (SELECT AVG(TIMESTAMPDIFF(SECOND, h.date_appel, h.date_fin))
-                     FROM ticket_postal h WHERE h.id_bureau = t.id_bureau AND h.statut = 'termine'
-                     AND h.date_fin > h.date_appel) AS moyenne_secondes
+                     AND avant.numero < t.numero AND avant.statut IN ('en_attente','appele')) AS devant
                 FROM ticket_postal t JOIN bureau_postal b ON b.id_bureau = t.id_bureau
                 WHERE t.id_citoyen = :citoyen AND t.jour = :jour
                 AND t.statut IN ('en_attente', 'appele') LIMIT 1";
@@ -101,17 +95,7 @@ class TicketPostalController extends Controller {
         $ticket = $query->fetch();
         if (!$ticket) return null;
 
-        // La personne déjà appelée compte aussi dans le temps d’attente des suivantes.
-        $devant = (int) $ticket['devant'];
-        $ticket['position'] = $devant + 1;
-        $ticket['duree'] = $ticket['moyenne_secondes'] === null ? 5 : (int) ceil($ticket['moyenne_secondes'] / 60);
-        $ticket['minutes'] = $devant * $ticket['duree'];
-        $ticket['calcul'] = t($ticket['moyenne_secondes'] === null ? 'poste.file.base' : 'poste.file.moyenne');
-        $ticket['alerte'] = t('poste.file.patienter');
-        if ($devant <= 1) $ticket['alerte'] = t('poste.file.proche');
-        if ($ticket['statut'] === 'appele') $ticket['alerte'] = t('poste.file.tour');
-        unset($ticket['moyenne_secondes']);
-        return $ticket;
+        return $this->previsionTicket($ticket, $maintenant);
     }
 
     private function ajouterTicket(TicketPostal $ticket): int {
@@ -147,7 +131,7 @@ class TicketPostalController extends Controller {
             $this->verrouillerBureau($idBureau);
             $date = $this->maintenant();
             $jour = substr($date, 0, 10);
-            if ($this->monTicket($idCitoyen, $jour)) {
+            if ($this->monTicket($idCitoyen, $date)) {
                 throw new DomainException(t('poste.file.doublon'));
             }
 
@@ -259,13 +243,11 @@ class TicketPostalController extends Controller {
         }
         $maintenant = $this->maintenant();
         $jour = substr($maintenant, 0, 10);
-        $ticket = $this->monTicket($idCitoyen, $jour);
-        $bureaux = $this->bureauxDuJour($jour);
+        $ticket = $this->monTicket($idCitoyen, $maintenant);
         $this->renderFront('poste/fileAttente', [
             'title' => t('poste.file.titre'), 'currentPage' => 'file-poste',
             'ticket' => $ticket, 'idBureau' => $idBureau,
-            'bureaux' => $bureaux,
-            'prevision' => $this->previsionGuichet($bureaux, $idBureau, $maintenant),
+            'bureaux' => $ticket ? [] : $this->bureauxDuJour($jour),
             'erreur' => $erreur, 'message' => $message,
         ]);
     }
@@ -274,7 +256,7 @@ class TicketPostalController extends Controller {
         $citoyen = exigerRole(['citoyen']);
         header('Content-Type: application/json; charset=utf-8');
         try {
-            $ticket = $this->monTicket((int) $citoyen['id'], substr($this->maintenant(), 0, 10));
+            $ticket = $this->monTicket((int) $citoyen['id'], $this->maintenant());
             echo json_encode(['ticket' => $ticket], JSON_UNESCAPED_UNICODE);
         } catch (Throwable $e) {
             error_log($e->getMessage());
