@@ -5,6 +5,7 @@ require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../Models/AbonnementTransport.php';
 require_once __DIR__ . '/LigneTransportController.php';
 require_once __DIR__ . '/BureauPostalController.php';
+require_once __DIR__ . '/PositionBureauController.php';
 class AbonnementTransportController extends Controller {
     private const SELECT_ABONNEMENT = "SELECT a.*, l.numero, l.nom AS ligne_nom, l.tarif,
                    b.nom AS bureau_nom, b.adresse AS bureau_adresse, b.ville AS bureau_ville,
@@ -354,7 +355,32 @@ class AbonnementTransportController extends Controller {
             'grille' => $grille,
             'old' => $old,
             'erreurs' => $erreurs,
+            'carteAbonnement' => $this->carteAbonnement($lignes),
         ]);
+    }
+
+
+    private function carteAbonnement(array $lignes): array {
+        $bureaux = (new PositionBureauController())->bureauxPlaces();
+        $stationC = new StationController();
+        $carte = ['bureaux' => PositionBureauController::pointsCarte($bureaux), 'lignes' => []];
+        foreach ($lignes as $ligne) {
+            $arrets = [];
+            foreach ($stationC->listerStations((int) $ligne['id_ligne'], '', true) as $s) {
+                if ($s['latitude'] === null || $s['longitude'] === null) continue;
+                $arrets[] = ['nom' => $s['nom'], 'ordre' => (int) $s['ordre'], 'lat' => (float) $s['latitude'], 'lng' => (float) $s['longitude']];
+            }
+            $proche = PositionBureauController::bureauLePlusProcheDeLigne($arrets, $bureaux);
+            $carte['lignes'][(string) $ligne['id_ligne']] = [
+                'arrets' => $arrets,
+                'conseil' => $proche === null ? null : [
+                    'id' => (int) $proche['id_bureau'],
+                    'texte' => sprintf(tr('Bureau conseillé : %s, à %s de la station %s.', 'المكتب المقترح: %s، على بعد %s من محطّة %s.'),
+                        $proche['nom'], StationController::distanceTexte((float) $proche['distance']), $proche['station']),
+                ],
+            ];
+        }
+        return $carte;
     }
 
     public function detail(): void {

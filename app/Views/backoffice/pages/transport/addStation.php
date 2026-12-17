@@ -57,6 +57,8 @@
         <?php echo errorFor($erreurs, 'adresse'); ?>
       </div>
 
+      <?php require __DIR__ . '/carteStation.php'; ?>
+
       <div class="col-12 d-flex gap-2 flex-wrap">
         <button class="btn-custom btn-custom-primary" type="submit">Ajouter</button>
         <a href="index.php?page=admin-stations" class="btn-custom btn-custom-light text-decoration-none">Annuler</a>

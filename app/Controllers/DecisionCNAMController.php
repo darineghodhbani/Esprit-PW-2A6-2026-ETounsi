@@ -4,6 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/CnamController.php';
 require_once __DIR__ . '/../Models/DecisionCNAM.php';
 require_once __DIR__ . '/DemandeRemboursementController.php';
+require_once __DIR__ . '/CnamCalculController.php';
+require_once __DIR__ . '/MandatPostalController.php';
 
 class DecisionCNAMController extends CnamController {
     public function historique(int $demande): array {
@@ -32,6 +34,11 @@ class DecisionCNAMController extends CnamController {
             $this->execute('INSERT INTO decision_cnam(id_demande,id_agent,resultat,motif,montant_accorde,date_decision) VALUES (?,?,?,?,?,UTC_TIMESTAMP())',
                 [$demande,$admin,$resultat,$motif,$montant]);
             $this->execute('UPDATE demande_remboursement SET statut=?,version=version+1 WHERE id_demande=?',[$resultat,$demande]);
+            // CNAM -> Poste : on garde le calcul retenu et on émet le mandat, dans la même transaction que la décision.
+            if ($resultat==='ACCEPTEE') {
+                (new CnamCalculController($this->db))->garderPreuve($demande,$admin,$montant);
+                (new MandatPostalController($this->db))->emettre($demande,$admin);
+            }
         });
     }
     public function enregistrerVersement(int $demande, int $version, array $data): void {
@@ -44,6 +51,8 @@ class DecisionCNAMController extends CnamController {
             $last = $this->one('SELECT * FROM decision_cnam WHERE id_demande=? ORDER BY id_decision DESC LIMIT 1',[$demande]);
             if (!$last || $last['resultat']!=='ACCEPTEE' || $last['montant_accorde']===null) throw new DomainException('Une acceptation chiffrée est nécessaire.',409);
             if ($date < substr($last['date_decision'],0,10)) throw new DomainException('Le versement ne peut pas précéder l’acceptation.',422);
+            $mandat = (new MandatPostalController($this->db))->actif($demande);
+            if ($mandat && in_array($mandat['statut'],['EMIS','DISPONIBLE'],true)) throw new DomainException('Un mandat postal est en cours : le versement se fait au guichet de La Poste.',409);
             $this->execute("UPDATE demande_remboursement SET statut='PAYEE',date_versement=?,reference_versement=?,version=version+1 WHERE id_demande=?",[$date,$reference,$demande]);
         });
     }

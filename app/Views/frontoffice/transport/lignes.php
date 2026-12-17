@@ -61,6 +61,7 @@ require __DIR__ . '/../poste/page-heading.php';
                 <div class="ligne-body">
                     <section aria-labelledby="<?= e($idTitre) ?>-stations">
                         <h2 class="ligne-section-title" id="<?= e($idTitre) ?>-stations"><?= e(tr('Stations', 'المحطّات')) ?></h2>
+                        <a class="button button-outline button-small ligne-carte-lien" href="index.php?page=carte-transport&amp;ligne=<?= (int) $ligne['id_ligne'] ?>"><?= et_icon('map-pin') ?> <?= e(tr('Voir sur la carte', 'عرض على الخريطة')) ?></a>
                         <?php if ($element['stations'] === []): ?>
                             <p class="small-note"><?= e(tr('Aucune station enregistrée pour cette ligne.', 'لا توجد محطّات مسجّلة لهذا الخطّ.')) ?></p>
                         <?php else: ?>

@@ -55,6 +55,16 @@
         },
         recu: function (v) {
             return /^[A-Za-z0-9][A-Za-z0-9\/-]{3,29}$/.test(v.trim()) ? null : 'La référence du reçu contient 4 à 30 caractères : lettres, chiffres, - ou /.';
+        },
+        latitude: function (v) {
+            var t = v.trim().replace(',', '.');
+            var n = parseFloat(t);
+            return /^-?\d{1,3}(\.\d{1,6})?$/.test(t) && n >= 30 && n <= 38 ? null : 'La latitude doit être un nombre entre 30 et 38 (Tunisie).';
+        },
+        longitude: function (v) {
+            var t = v.trim().replace(',', '.');
+            var n = parseFloat(t);
+            return /^-?\d{1,3}(\.\d{1,6})?$/.test(t) && n >= 7 && n <= 12 ? null : 'La longitude doit être un nombre entre 7 et 12 (Tunisie).';
         }
     };
 

@@ -53,12 +53,13 @@
           <th scope="col">Ordre</th>
           <th scope="col">Station</th>
           <th scope="col">Adresse</th>
+          <th scope="col">Carte</th>
           <th scope="col" class="text-center">Actions</th>
         </tr>
       </thead>
       <tbody>
         <?php if (!$liste): ?>
-          <tr><td colspan="5" class="text-center py-4">Aucune station. Ajoutez la première station.</td></tr>
+          <tr><td colspan="6" class="text-center py-4">Aucune station. Ajoutez la première station.</td></tr>
         <?php endif; ?>
 
         <?php foreach ($liste as $s): ?>
@@ -67,6 +68,13 @@
             <td><span class="ordre-badge"><?php echo (int) $s['ordre']; ?></span></td>
             <td class="table-product-name"><?php echo e($s['nom']); ?></td>
             <td><?php echo $s['adresse'] !== null && $s['adresse'] !== '' ? e($s['adresse']) : '—'; ?></td>
+            <td>
+              <?php if ($s['latitude'] !== null): ?>
+                <span class="badge text-bg-success" title="<?php echo e($s['latitude'] . ', ' . $s['longitude']); ?>"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Placée</span>
+              <?php else: ?>
+                <span class="badge text-bg-light">Non placée</span>
+              <?php endif; ?>
+            </td>
             <td>
               <div class="d-flex justify-content-center gap-1">
                 <a href="index.php?page=admin-station-update&amp;id=<?php echo (int) $s['id_station']; ?>" class="table-btn-action" title="Modifier" aria-label="Modifier la station <?php echo e($s['nom']); ?>"><i class="bi bi-pencil" aria-hidden="true"></i></a>

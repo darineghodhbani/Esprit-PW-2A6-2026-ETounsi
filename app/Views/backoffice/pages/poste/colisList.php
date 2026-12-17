@@ -1,33 +1,15 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">Colis</h1>
-    <p class="page-subtitle">La Poste : déclarations et suivi des colis.</p>
+    <p class="page-subtitle">
+      <a class="text-muted-green" href="index.php?page=admin-colis&amp;statut=En%20attente">
+        <?= (int) $nbEnAttente ?> colis en attente d’acceptation
+      </a>
+    </p>
   </div>
   <a href="index.php?page=addColis" class="btn-custom btn-custom-primary text-decoration-none">
     <i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un colis
   </a>
-</div>
-
-<p class="text-secondary">Les compteurs ci-dessous portent sur l’ensemble des colis.</p>
-<div class="row g-4 mb-4">
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">En attente d’acceptation</span><i class="bi bi-clock" aria-hidden="true"></i></div>
-      <div class="stat-value"><?php echo (int) $nbEnAttente; ?></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">En acheminement</span><i class="bi bi-truck" aria-hidden="true"></i></div>
-      <div class="stat-value"><?php echo (int) $nbEnAcheminement; ?></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Livrés</span><i class="bi bi-check-circle" aria-hidden="true"></i></div>
-      <div class="stat-value"><?php echo (int) $nbLivres; ?></div>
-    </div>
-  </div>
 </div>
 
 <section class="table-card-custom poste-recherche" aria-labelledby="rechercher-colis">
@@ -76,7 +58,7 @@
 
 <div class="table-card-custom">
   <div class="poste-resultats-entete">
-    <p><?php echo (int) $total; ?> colis trouvé(s).</p>
+    <p><?= (int) $total ?> <?= $total === 1 ? 'colis trouvé' : 'colis trouvés' ?>.</p>
     <small>Les tarifs sont des estimations de démonstration, sans encaissement.</small>
   </div>
   <div class="table-responsive" tabindex="0" role="region" aria-label="Tableau des colis">

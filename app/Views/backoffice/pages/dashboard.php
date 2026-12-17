@@ -18,6 +18,7 @@
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-stations">Stations</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-horaires">Horaires</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-abonnements">Abonnements</a>
+        <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-bureaux-carte">Bureaux sur la carte</a>
       </div>
     </div>
   </div>
@@ -31,6 +32,8 @@
       <div class="d-flex flex-wrap gap-2 mt-3">
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-services">Services</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-demandes-municipales">Demandes</a>
+        <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-municipalite-relations-cnam">Relation CNAM</a>
+        <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-municipalite-relations-finances">Relation Finances</a>
       </div>
     </div>
   </div>
@@ -57,7 +60,7 @@
         <span class="stat-icone stat-rouge"><i class="bi bi-envelope"></i></span>
       </div>
       <div class="d-flex flex-wrap gap-2 mt-3">
-        <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-poste">Activité</a>
+        <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-poste">Statistiques des colis</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-bureaux">Bureaux</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-colis">Colis</a>
         <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-paiements-postaux">Paiements postaux</a>

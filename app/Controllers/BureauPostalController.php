@@ -132,11 +132,9 @@ class BureauPostalController extends Controller {
     public function listBack(): void {
         CitoyenController::requireAdmin();
 
-        $colisC = new ColisController();
         $liste = $this->listerBureaux();
         $nbBureaux = $this->compterBureaux();
         $nbVilles = $this->compterVilles();
-        $nbColis = $colisC->compterColis();
 
         $title = 'E-Tounsi Admin - Bureaux de poste';
         $currentPage = 'admin-bureaux';
@@ -151,7 +149,6 @@ class BureauPostalController extends Controller {
             'liste' => $liste,
             'nbBureaux' => $nbBureaux,
             'nbVilles' => $nbVilles,
-            'nbColis' => $nbColis,
         ]);
     }
 
@@ -255,7 +252,7 @@ class BureauPostalController extends Controller {
             $supprime = $id !== null && $this->supprimerBureau($id);
             $_SESSION['flash'] = [
                 'type' => $supprime ? 'success' : 'warning',
-                'message' => $supprime ? 'Le bureau a été supprimé.' : 'Bureau introuvable ou associé à des colis, paiements ou abonnements : suppression refusée.',
+                'message' => $supprime ? 'Le bureau a été supprimé.' : 'Suppression impossible. Le bureau est introuvable ou lié à des colis, paiements, mandats, abonnements, tickets ou rendez-vous.',
             ];
         } else {
             if ($_SERVER['REQUEST_METHOD'] === 'POST') auditEvenement('ACCESS_DENIED', 'Jeton CSRF invalide pour la page ' . pageAudit() . '.');

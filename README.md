@@ -13,6 +13,8 @@ Projet Technologies Web, classe 2A6, Esprit School of Engineering, année univer
 - Finances : déclaration de propriétés, gestion des impôts, demande de paiement simulée, validation administrateur et reçus.
 - Transport : lignes, stations (ordre de passage) et horaires, consultables sans compte, avec le prochain départ à l’heure de Tunis ; CRUD complet des trois entités dans le Back Office.
 - Abonnements Transport payés à la Poste : le citoyen choisit une ligne, une formule (mensuelle, trimestrielle ou annuelle, prix calculé à partir du tarif de la ligne) et le bureau de poste où il paiera. La demande affiche le montant, le bureau et une référence de paiement, à l’état « En attente de paiement ». Après le paiement au guichet, l’administrateur vérifie le règlement et enregistre la référence du reçu : l’abonnement devient « Payé » et actif dès ce jour. Choisir un bureau ne valide pas le paiement.
+- Carte du Transport (Leaflet et OpenStreetMap) : les stations des lignes actives et le tracé de chaque ligne ; « Utiliser ma position » ou un clic sur la carte donne les 3 stations les plus proches (distance calculée par la formule de Haversine) avec leur prochain départ. Dans le Back Office, l’administrateur place une station d’un clic sur la carte (latitude et longitude limitées à la Tunisie). Les tuiles de la carte demandent une connexion Internet.
+- Bureaux de poste sur la carte (lien Transport → Poste) : la table `position_bureau` du module Transport garde la position de chaque bureau, avec une clé étrangère vers `bureau_postal` (ON DELETE CASCADE) ; la table du module Poste n’est pas modifiée. L’administrateur place les bureaux dans Transport → « Bureaux sur la carte ». La carte des lignes affiche les bureaux et le plus proche de la position choisie ; le formulaire d’abonnement conseille le bureau le plus proche des stations de la ligne et permet de le choisir d’un clic.
 - Audit : connexions réussies/refusées, déconnexions, opérations sur les comptes, changements de rôle et accès 403. Consultation administrateur avec filtres et pagination.
 
 ### Métiers avancés Poste
@@ -23,6 +25,13 @@ Projet Technologies Web, classe 2A6, Esprit School of Engineering, année univer
 - Historique des changements de statut avec date réelle et auteur, délai indicatif et signalement des retards après acceptation. Les anciens colis conservent leurs données : aucun prix, délai ou événement passé n’est inventé.
 
 Le règlement d’un impôt peut être demandé depuis **Finances** en choisissant un bureau de poste. La table `paiement_postal` relie l’impôt, le bureau et le citoyen et fournit une référence à présenter au bureau. Le choix du bureau laisse le règlement en attente ; l’administrateur confirme ensuite le règlement avec une référence de reçu. Cette confirmation met à jour le paiement postal et le statut de l’impôt dans une même transaction. Le citoyen retrouve alors le reçu dans les Finances et le suivi dans **Poste → Paiements à la Poste**.
+
+### Au guichet de La Poste
+
+- Dans **Bureaux de poste**, le citoyen peut prendre un ticket ou choisir un rendez-vous. Ces deux démarches sont indépendantes.
+- **File d’attente** (`file-poste`). Un ticket actif par citoyen et par jour. L’estimation utilise la durée moyenne des passages terminés au bureau et cinq minutes par personne en l’absence d’historique. La page ouverte actualise la position toutes les dix secondes. L’admin appelle le premier ticket puis termine le passage dans `admin-file-poste`.
+- **Rendez-vous postal** (`rendez-vous-poste`). Les horaires de démonstration suivent l’heure de Tunis, du lundi au vendredi, par demi-heures. Une annulation libère le créneau. L’admin peut annuler ou enregistrer une présence dans `admin-rendez-vous-poste`.
+- **Mes documents** (`portefeuille-poste`). Le citoyen filtre et recherche ses récépissés de colis, impôts payés, abonnements et mandats CNAM. Les liens utilisent les données des services existants. Le récapitulatif du mandat indique son état et ne vaut pas preuve de retrait.
 
 ## Tech Stack
 
@@ -96,7 +105,7 @@ Chef de groupe : **Mariem Kaabi**. Chaque membre a sa branche à son nom (`marie
 |---|---|---|
 | **Mariem Kaabi** (chef de groupe) | `mariem-kaabi` | Design de la template entière (Front Office et Back Office) et tout le Front Office ; module CNAM complet ; connexion Google ; intégration finale des branches |
 | Maryem Kochbati | `maryem-kochbati` | Poste (bureaux, colis, acceptation et suivi des étapes) et gestion sécurisée des utilisateurs |
-| Ranim Aissa | `ranim` | Transport (lignes, stations, horaires) et abonnements payés dans un bureau de poste |
+| Ranim Aissa | `ranim` | Transport (lignes, stations, horaires), carte des lignes et abonnements payés dans un bureau de poste |
 | Darine Ghodbani | `darine` | Recette des Finances (propriétés, impôts, reçus), intégration des modules, contrôle d’accès par rôle et validations |
 | Samar Debbichi | `samar` | Municipalité (services, demandes, rendez-vous, documents) |
 
@@ -106,7 +115,7 @@ Chef de groupe : **Mariem Kaabi**. Chaque membre a sa branche à son nom (`marie
 - **Front Office** : rue animée en 3 calques avec façades et intérieurs, entrée glissée dans chaque administration avec transition de vue, accueil en page unique (administrations et aide), ciel prolongé, hotspots animés, lumière animée WebGL, défilement fluide Lenis et optimisation des performances.
 - **Module CNAM** : dossier assuré, bénéficiaires avec justificatifs, demandes de remboursement (brouillon, dépôt, à compléter), décisions et versements ; espace agent « Suivi CNAM » (chiffres clés, parcours en 5 étapes, statuts) ; filtres des listes ; script de migration CNAM et données de démonstration (`scripts/seed-cnam-demo.php`).
 - **Connexion Google** (SSO OAuth) reliée au compte citoyen commun.
-- **Page Activité Poste** du Back Office et pages du Back Office harmonisées.
+- **Page Statistiques des colis** du Back Office et pages du Back Office harmonisées.
 - **Intégration** : fusion des branches de l’équipe dans `integration` et `main`, organisation des branches par membre.
 
 ## Academic Context
@@ -123,9 +132,15 @@ Développé à Esprit School of Engineering — Tunisia, dans le cadre du Projet
 
 Pour une base déjà installée avant l’ajout des champs de saisie des colis, sélectionner cette base dans phpMyAdmin et importer une seule fois `database/mise-a-jour-colis.sql`, uniquement si les colonnes `nom_citoyen` et `date_declaration` sont absentes. Cette mise à jour conserve les colis existants. Sur une installation neuve, `database/etounsi-complet.sql` contient déjà ces colonnes.
 
+### Installation des guichets et du portefeuille
+
+Après sauvegarde, sélectionner la base du site dans phpMyAdmin. Sur une installation existante, importer [mise-a-jour-guichets-poste.sql](database/mise-a-jour-guichets-poste.sql) pour ajouter les tables des tickets et rendez-vous. Une installation neuve via `etounsi-complet.sql` les inclut déjà. Si les mandats CNAM sont absents, importer aussi [cnam-poste.sql](database/cnam-poste.sql) sous MariaDB après la création des tables CNAM et Poste. Les autres documents restent consultables si un service est indisponible.
+
 ### Mise à jour Poste sur une base existante
 
 Pour les abonnements Transport, importer aussi `database/mise-a-jour-abonnement-transport.sql` dans la base configurée. Ce script crée la table `abonnement_transport`, reliée à `citoyen`, `ligne_transport` et `bureau_postal`, sans modifier les données existantes. Cette migration est également appliquée sur ce PC.
+
+Pour la carte du Transport, importer `database/mise-a-jour-carte-transport.sql` dans la base configurée. Ce script ajoute les colonnes facultatives `latitude` et `longitude` à `station` et place les 3 stations de démonstration ; il peut être relancé sans risque. Importer ensuite `database/mise-a-jour-carte-bureaux.sql`, qui crée `position_bureau` et place les 6 bureaux de démonstration, sans modifier `bureau_postal`. La bibliothèque Leaflet 1.9.4 est fournie dans `assets/frontoffice/lib/leaflet/` (licence BSD-2-Clause).
 
 Sauvegarder d’abord `etounsi_validation` par un export phpMyAdmin, puis sélectionner cette base et importer les migrations Poste dans cet ordre :
 
@@ -152,9 +167,9 @@ Routes principales :
 | Bureaux / suivi | `index.php?page=bureaux-poste` / `index.php?page=suivi-colis` |
 | Déclaration / mes colis | `index.php?page=declarer-envoi` / `index.php?page=mes-colis` |
 | Modifier / supprimer mon colis | `index.php?page=modifier-colis&id=ID` / `index.php?page=supprimer-colis&id=ID` |
-| Transport | `index.php?page=lignes-transport` / `index.php?page=stations-transport` |
+| Transport | `index.php?page=lignes-transport` / `index.php?page=stations-transport` / `index.php?page=carte-transport` |
 | Mes abonnements Transport | `index.php?page=abonnements-transport` / `index.php?page=abonnement-transport-nouveau` |
-| Transport back office | `index.php?page=admin-lignes` / `index.php?page=admin-stations` / `index.php?page=admin-horaires` / `index.php?page=admin-abonnements` |
+| Transport back office | `index.php?page=admin-lignes` / `index.php?page=admin-stations` / `index.php?page=admin-horaires` / `index.php?page=admin-abonnements` / `index.php?page=admin-bureaux-carte` |
 | Finances | `index.php?page=module&id=finances` |
 | CNAM citoyen | `index.php?page=module&id=cnam` |
 | Dossier / bénéficiaires / remboursements | `index.php?page=mon-dossier` / `index.php?page=mes-beneficiaires` / `index.php?page=mes-remboursements` |

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/CnamController.php';
 require_once __DIR__ . '/../Models/DocumentCNAM.php';
+require_once __DIR__ . '/../Models/RelationMunicipaliteCNAM.php';
 
 final class DocumentCNAMController extends CnamController {
     private const MIMES = ['pdf'=>'application/pdf','png'=>'image/png','jpg'=>'image/jpeg','jpeg'=>'image/jpeg'];
@@ -60,13 +61,19 @@ final class DocumentCNAMController extends CnamController {
         return $stored;
     }
     public function attacher(int $beneficiaire, ?int $demande, array $files, ?int $documentMunicipal = null): void {
-        foreach ($files as $f) $this->execute('INSERT INTO document_cnam(id_beneficiaire,id_demande,id_document_municipal,type_document,fichier,nom_original,mime,taille) VALUES (?,?,?,?,?,?,?,?)',
-            [$beneficiaire,$demande,$documentMunicipal,$f['type_document'],$f['fichier'],$f['nom_original'],$f['mime'],$f['taille']]);
+        foreach ($files as $f) {
+            $this->execute('INSERT INTO document_cnam(id_beneficiaire,id_demande,id_document_municipal,type_document,fichier,nom_original,mime,taille) VALUES (?,?,?,?,?,?,?,?)',
+                [$beneficiaire,$demande,$documentMunicipal,$f['type_document'],$f['fichier'],$f['nom_original'],$f['mime'],$f['taille']]);
+            if ($documentMunicipal !== null) {
+                RelationMunicipaliteCNAM::lier($this->db, $documentMunicipal, (int) $this->db->lastInsertId());
+            }
+        }
     }
     public function lierDernierJustificatifMunicipal(int $beneficiaire, int $documentMunicipal): void {
         $document = $this->one('SELECT id_document FROM document_cnam WHERE id_beneficiaire=? AND id_demande IS NULL AND type_document="RATTACHEMENT" ORDER BY id_document DESC LIMIT 1 FOR UPDATE', [$beneficiaire]);
         if (!$document) throw new DomainException('Ajoutez un justificatif CNAM avant de le relier au document municipal.', 422);
         $this->execute('UPDATE document_cnam SET id_document_municipal=? WHERE id_document=?', [$documentMunicipal, $document['id_document']]);
+        RelationMunicipaliteCNAM::lier($this->db, $documentMunicipal, (int) $document['id_document']);
     }
     public static function effacerFichiers(array $files): void {
         foreach ($files as $f) if (preg_match('/^[a-f0-9]{32}\.(pdf|png|jpg)$/D',$f['fichier']??'')) {

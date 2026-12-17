@@ -16,6 +16,13 @@ class AuditController extends Controller {
         'ACCOUNT_SUSPENDED' => 'Suspension du compte',
         'ACCOUNT_ACTIVATED' => 'Activation du compte',
         'ACCESS_DENIED' => 'Accès refusé',
+        'TICKET_PRIS' => 'Prise d’un ticket postal',
+        'TICKET_ANNULE' => 'Annulation d’un ticket postal',
+        'TICKET_APPELE' => 'Appel au guichet postal',
+        'TICKET_TERMINE' => 'Fin de passage au guichet postal',
+        'RDV_POSTE_RESERVE' => 'Réservation d’un rendez-vous postal',
+        'RDV_POSTE_ANNULE' => 'Annulation d’un rendez-vous postal',
+        'RDV_POSTE_HONORE' => 'Présence au rendez-vous postal',
         'ABONNEMENT_PAYE' => 'Paiement d’un abonnement transport',
     ];
 

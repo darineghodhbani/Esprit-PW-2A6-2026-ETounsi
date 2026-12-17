@@ -16,6 +16,9 @@ SET FOREIGN_KEY_CHECKS=0;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+DROP TABLE IF EXISTS municipalite_relation_interadministrative;
+DROP TABLE IF EXISTS municipalite_relation_cnam;
+DROP TABLE IF EXISTS municipalite_relation_finances;
 DROP TABLE IF EXISTS `paiement_postal`;
 DROP TABLE IF EXISTS `abonnement_transport`;
 CREATE TABLE `abonnement_transport` (
@@ -152,6 +155,20 @@ INSERT INTO `bureau_postal` (`id_bureau`, `nom`, `adresse`, `gouvernorat`, `tele
 INSERT INTO `bureau_postal` (`id_bureau`, `nom`, `adresse`, `gouvernorat`, `telephone`, `ville`) VALUES (6,'Bureau Nabeul Ville','Avenue Habib Thameur',NULL,NULL,'Nabeul');
 /*!40000 ALTER TABLE `bureau_postal` ENABLE KEYS */;
 UNLOCK TABLES;
+DROP TABLE IF EXISTS `position_bureau`;
+CREATE TABLE `position_bureau` (
+  `id_bureau` int NOT NULL,
+  `latitude` decimal(9,6) NOT NULL,
+  `longitude` decimal(9,6) NOT NULL,
+  PRIMARY KEY (`id_bureau`),
+  CONSTRAINT `fk_position_bureau` FOREIGN KEY (`id_bureau`) REFERENCES `bureau_postal` (`id_bureau`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (1,36.799000,10.178000);
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (2,36.861000,10.195000);
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (3,36.800000,10.186000);
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (4,34.740000,10.760000);
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (5,35.827000,10.638000);
+INSERT INTO `position_bureau` (`id_bureau`, `latitude`, `longitude`) VALUES (6,36.451000,10.735000);
 DROP TABLE IF EXISTS `citoyen`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -214,6 +231,44 @@ LOCK TABLES `cnam_schema_versions` WRITE;
 INSERT INTO `cnam_schema_versions` (`version`, `sha256`, `applied_at`) VALUES ('20261122-cnam-google','37f38f59dce56747f656ee5cce7a48b83b2ba481519ffa1b52fa6ef8d46e98d9','2026-11-22 19:23:40');
 /*!40000 ALTER TABLE `cnam_schema_versions` ENABLE KEYS */;
 UNLOCK TABLES;
+DROP TABLE IF EXISTS `ticket_postal`;
+DROP TABLE IF EXISTS `rendez_vous_postal`;
+-- Guichets de La Poste
+CREATE TABLE IF NOT EXISTS ticket_postal (
+    id_ticket INT AUTO_INCREMENT PRIMARY KEY,
+    id_bureau INT NOT NULL,
+    id_citoyen INT NOT NULL,
+    jour DATE NOT NULL,
+    numero INT NOT NULL,
+    statut ENUM('en_attente','appele','termine','annule') NOT NULL DEFAULT 'en_attente',
+    date_prise DATETIME NOT NULL,
+    date_appel DATETIME NULL,
+    date_fin DATETIME NULL,
+    UNIQUE KEY uq_ticket_numero (id_bureau, jour, numero),
+    KEY idx_ticket_citoyen (id_citoyen, jour, statut),
+    KEY idx_ticket_guichet (id_bureau, jour, statut, numero),
+    CONSTRAINT fk_ticket_bureau FOREIGN KEY (id_bureau) REFERENCES bureau_postal(id_bureau),
+    CONSTRAINT fk_ticket_citoyen FOREIGN KEY (id_citoyen) REFERENCES citoyen(id_citoyen)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Une réservation annulée reste dans l'historique et libère son créneau.
+CREATE TABLE IF NOT EXISTS rendez_vous_postal (
+    id_rdv INT NOT NULL AUTO_INCREMENT,
+    id_bureau INT NOT NULL,
+    id_citoyen INT NOT NULL,
+    reference VARCHAR(20) NOT NULL,
+    date_rdv DATE NOT NULL,
+    heure TIME NOT NULL,
+    statut ENUM('confirme','honore','annule') NOT NULL DEFAULT 'confirme',
+    actif TINYINT GENERATED ALWAYS AS (CASE WHEN statut = 'annule' THEN NULL ELSE 1 END) STORED,
+    PRIMARY KEY (id_rdv),
+    UNIQUE KEY uq_rdv_poste_reference (reference),
+    UNIQUE KEY uq_rdv_poste_bureau (id_bureau, date_rdv, heure, actif),
+    UNIQUE KEY uq_rdv_poste_citoyen (id_citoyen, date_rdv, heure, actif),
+    CONSTRAINT fk_rdv_poste_bureau FOREIGN KEY (id_bureau) REFERENCES bureau_postal (id_bureau) ON DELETE RESTRICT,
+    CONSTRAINT fk_rdv_poste_citoyen FOREIGN KEY (id_citoyen) REFERENCES citoyen (id_citoyen) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 DROP TABLE IF EXISTS `historique_colis`;
 DROP TABLE IF EXISTS `colis`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -736,6 +791,8 @@ CREATE TABLE `station` (
   `nom` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `adresse` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `ordre` int NOT NULL DEFAULT '1',
+  `latitude` decimal(9,6) DEFAULT NULL,
+  `longitude` decimal(9,6) DEFAULT NULL,
   `id_ligne` int NOT NULL,
   PRIMARY KEY (`id_station`),
   KEY `id_ligne` (`id_ligne`),
@@ -745,9 +802,9 @@ CREATE TABLE `station` (
 
 LOCK TABLES `station` WRITE;
 /*!40000 ALTER TABLE `station` DISABLE KEYS */;
-INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `id_ligne`) VALUES (1,'Tunis Centre','Tunis',1,1);
-INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `id_ligne`) VALUES (2,'Ariana Centre','Ariana',2,1);
-INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `id_ligne`) VALUES (3,'Sousse Centre','Sousse',2,2);
+INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `latitude`, `longitude`, `id_ligne`) VALUES (1,'Tunis Centre','Tunis',1,36.806400,10.181400,1);
+INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `latitude`, `longitude`, `id_ligne`) VALUES (2,'Ariana Centre','Ariana',2,36.862500,10.195600,1);
+INSERT INTO `station` (`id_station`, `nom`, `adresse`, `ordre`, `latitude`, `longitude`, `id_ligne`) VALUES (3,'Sousse Centre','Sousse',2,35.825000,10.640000,2);
 /*!40000 ALTER TABLE `station` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -759,5 +816,67 @@ UNLOCK TABLES;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Ajout non destructif de l'entité de liaison Municipalité–CNAM–Finances.
+-- À exécuter une fois dans la base utilisée par l'application (ex. etounsi_validation).
+
+-- Sépare les liens métier Municipalité–CNAM et Municipalité–Finances.
+-- Migration additive : les nouvelles lignes sont reconstruites depuis les clés des modules.
+SET NAMES utf8mb4;
+
+CREATE TABLE IF NOT EXISTS municipalite_relation_cnam (
+  id_relation_cnam INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  id_demande_municipale INT NOT NULL,
+  id_document_municipal INT NOT NULL,
+  id_document_cnam INT NOT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_relation_cnam_document (id_document_cnam),
+  KEY idx_relation_cnam_demande (id_demande_municipale),
+  CONSTRAINT fk_relation_cnam_demande FOREIGN KEY (id_demande_municipale)
+    REFERENCES municipalite_demande(id_demande) ON DELETE CASCADE,
+  CONSTRAINT fk_relation_cnam_document_municipal FOREIGN KEY (id_document_municipal)
+    REFERENCES municipalite_document(id_document) ON DELETE CASCADE,
+  CONSTRAINT fk_relation_cnam_document_cnam FOREIGN KEY (id_document_cnam)
+    REFERENCES document_cnam(id_document) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS municipalite_relation_finances (
+  id_relation_finances INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  id_demande_municipale INT NOT NULL,
+  id_propriete INT NOT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_relation_finances_demande (id_demande_municipale),
+  KEY idx_relation_finances_propriete (id_propriete),
+  CONSTRAINT fk_relation_finances_demande FOREIGN KEY (id_demande_municipale)
+    REFERENCES municipalite_demande(id_demande) ON DELETE CASCADE,
+  CONSTRAINT fk_relation_finances_propriete FOREIGN KEY (id_propriete)
+    REFERENCES propriete(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Reprise CNAM depuis les liens document_cnam -> municipalite_document existants.
+INSERT IGNORE INTO municipalite_relation_cnam
+  (id_demande_municipale,id_document_municipal,id_document_cnam)
+SELECT m.id_demande,m.id_document,dc.id_document
+FROM document_cnam dc
+JOIN municipalite_document m ON m.id_document=dc.id_document_municipal;
+
+-- Reprise Finances depuis les demandes qui référencent déjà une propriété.
+INSERT IGNORE INTO municipalite_relation_finances (id_demande_municipale,id_propriete)
+SELECT d.id_demande,d.id_propriete
+FROM municipalite_demande d
+WHERE d.id_propriete IS NOT NULL;
+
+-- Garde le parcours de paiement au guichet Finances pour les demandes en attente.
+UPDATE municipalite_paiement p
+JOIN municipalite_demande d ON d.id_demande=p.id_demande
+JOIN municipalite_service s ON s.id_service=d.id_service
+SET p.mode_paiement='finances_guichet'
+WHERE d.id_propriete IS NOT NULL
+  AND s.libelle='Autorisation d’occupation du domaine public'
+  AND p.statut='en_attente';
+
+-- L'ancienne table commune n'est plus utilisée ; les liens ont été reconstruits ci-dessus.
+DROP TABLE IF EXISTS municipalite_relation_interadministrative;
+
 
 SET FOREIGN_KEY_CHECKS=1;

@@ -107,9 +107,37 @@
             });
             glass.push({ host, container, nested, w: 0, h: 0 });
         });
-        document.documentElement.classList.add('liquid-on');
         api.enabled = true;
     };
+
+    // Le verre WebGL apparaît en fondu une fois ses premières images dessinées,
+    // au lieu de surgir d'un coup par-dessus le verre CSS (qui reste jusque-là).
+    const reveal = () => { if (mounted) document.documentElement.classList.add('liquid-on', 'liquid-ready'); };
+
+    // Juste avant de quitter la page, le navigateur photographie l'ancienne page
+    // pour la transition : on rend le verre CSS à la place des canevas WebGL,
+    // sinon un rectangle flou reste affiché par-dessus la page suivante.
+    // Les contextes WebGL sont aussi libérés : sans cela, la carte graphique
+    // garde la dernière image du verre affichée quelques instants sur la page suivante.
+    // Au retour arrière, le verre CSS (identique au repos) prend le relais.
+    const release = () => {
+        if (!mounted) return;
+        mounted = false;
+        api.enabled = false;
+        document.documentElement.classList.remove('liquid-on', 'liquid-ready');
+        glass.forEach((g) => {
+            [g.container, ...g.nested.map((n) => n.button)].forEach((inst) => {
+                try { inst.gl_refs?.gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* déjà perdu */ }
+            });
+            g.container.element.remove();
+            g.host.style.transition = 'none';   // la capture doit montrer le verre CSS tout de suite
+            g.host.classList.remove('has-liquid');
+            g.nested.forEach(({ el }) => el.classList.remove('has-liquid'));
+        });
+        glass.length = 0;
+    };
+    window.addEventListener('pageswap', release);
+    window.addEventListener('pagehide', release);
 
     const upload = (instance) => {
         const refs = instance.gl_refs;
@@ -171,4 +199,5 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) api.refresh(); });
     // first frames: wait for the shaders, which are created asynchronously
     [120, 400, 900, 1800].forEach((t) => setTimeout(() => api.refresh(), t));
+    setTimeout(() => requestAnimationFrame(reveal), 450);
 })();

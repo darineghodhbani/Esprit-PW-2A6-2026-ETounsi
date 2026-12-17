@@ -94,14 +94,50 @@ $etapes = ['Préparée', 'Déposée', 'Étudiée', 'Décidée', 'Remboursée'];
 
       <?php if ($peutTraiter && $d['statut']==='DEPOSEE'): ?>
         <form class="cnam-action" method="post" action="index.php?page=cnam-prise-en-charge"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="id_demande" value="<?= e($d['id_demande']) ?>"><input type="hidden" name="version" value="<?= e($d['version']) ?>"><button class="btn-custom btn-custom-primary" type="submit"><i class="bi bi-hand-index" aria-hidden="true"></i> Prendre en charge</button></form>
-      <?php elseif ($peutTraiter && $d['statut']==='EN_ETUDE'): ?>
+      <?php elseif ($peutTraiter && $d['statut']==='EN_ETUDE'): $calcul = $calculs[(int) $d['id_demande']] ?? null; ?>
+        <?php if ($calcul): ?>
+        <section class="cnam-calcul" aria-labelledby="calcul-<?= e($d['id_demande']) ?>">
+          <div class="cnam-calcul-head">
+            <p class="cnam-section-title" id="calcul-<?= e($d['id_demande']) ?>">Calcul proposé · règle CNAM</p>
+            <span class="cnam-calcul-soin"><?= e($calcul['soin_fr']) ?><?= $calcul['hors_plafond'] ? ' · hors plafond' : '' ?></span>
+          </div>
+          <ol class="cnam-calcul-etapes">
+            <li><span>Base</span><strong><bdi><?= e(cnam_montant($calcul['base'])) ?></bdi> TND</strong><small><?= $calcul['tarif'] !== null ? 'min(payé ' . e(cnam_montant($calcul['paye'])) . ', tarif conventionnel ' . e(cnam_montant($calcul['tarif'])) . ')' : 'montant payé (pas de tarif de référence)' ?></small></li>
+            <li><span>Part CNAM</span><strong><bdi><?= e(cnam_montant($calcul['part_cnam'])) ?></bdi> TND</strong><small>base × <?= e(rtrim(rtrim(number_format((float) $calcul['taux'], 2, ',', ''), '0'), ',')) ?> %<?= $calcul['forfait'] !== null ? ', forfait ' . e(cnam_montant($calcul['forfait'])) . ' TND' : '' ?></small></li>
+            <?php if (!$calcul['hors_plafond']): ?>
+            <li><span>Plafond <?= e($calcul['annee']) ?></span><strong><bdi><?= e(cnam_montant($calcul['plafond'])) ?></bdi> TND</strong><small><?= e($calcul['a_charge']) ?> à charge, <?= e($calcul['ascendants']) ?> ascendant(s)<?= (float) $calcul['majoration'] > 0 ? ', majoration ' . e(cnam_montant($calcul['majoration'])) : '' ?></small></li>
+            <li><span>Reste du plafond</span><strong><bdi><?= e(cnam_montant($calcul['reste'])) ?></bdi> TND</strong><small>déjà accordé cette année : <?= e(cnam_montant($calcul['deja_utilise'])) ?> TND</small></li>
+            <?php endif; ?>
+            <li class="is-total"><span>Montant proposé</span><strong><bdi><?= e(cnam_montant($calcul['montant_propose'])) ?></bdi> TND</strong><small>reste à la charge de l’assuré : <?= e(cnam_montant($calcul['reste_patient'])) ?> TND</small></li>
+          </ol>
+        </section>
+        <?php else: ?><p class="cnam-sub cnam-calcul-absent">Type de soin non renseigné (demande antérieure au barème) : saisissez le montant accordé.</p><?php endif; ?>
         <form class="cnam-action cnam-action-grid" method="post" action="index.php?page=cnam-decision"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="id_demande" value="<?= e($d['id_demande']) ?>"><input type="hidden" name="version" value="<?= e($d['version']) ?>">
           <div><label for="resultat-<?= e($d['id_demande']) ?>">Décision</label><select class="form-select-custom" id="resultat-<?= e($d['id_demande']) ?>" name="resultat" required><option value="A_COMPLETER">À compléter</option><option value="ACCEPTEE">Accepter</option><option value="REFUSEE">Refuser</option></select></div>
-          <div><label for="montant-<?= e($d['id_demande']) ?>">Montant accordé (TND)</label><input class="form-control-custom" id="montant-<?= e($d['id_demande']) ?>" type="number" name="montant_accorde" min="0" max="<?= e($d['montant_demande']) ?>" step="0.001"></div>
+          <div><label for="montant-<?= e($d['id_demande']) ?>">Montant accordé (TND)</label><input class="form-control-custom" id="montant-<?= e($d['id_demande']) ?>" type="number" name="montant_accorde" min="0" max="<?= e($d['montant_demande']) ?>" step="0.001"<?= $calcul ? ' value="' . e($calcul['montant_propose']) . '"' : '' ?>><?php if ($calcul): ?><small class="cnam-sub">Pré-rempli par le calcul. Si vous le changez, expliquez pourquoi dans le motif.</small><?php endif; ?></div>
           <div><label for="motif-<?= e($d['id_demande']) ?>">Motif ou pièce manquante</label><input class="form-control-custom" id="motif-<?= e($d['id_demande']) ?>" name="motif" maxlength="2000" required></div>
           <div><button class="btn-custom btn-custom-primary" type="submit">Enregistrer</button></div>
         </form>
-      <?php elseif ($peutTraiter && $d['statut']==='ACCEPTEE'): ?>
+      <?php endif; ?>
+      <?php $mandat = $mandats[(int) $d['id_demande']] ?? null; $preuve = $preuves[(int) $d['id_demande']] ?? null; ?>
+      <?php if ($preuve && in_array($d['statut'], ['ACCEPTEE', 'PAYEE'], true)): ?>
+        <p class="cnam-sub cnam-preuve">Calcul retenu (<?= e($preuve['libelle_fr']) ?>) : proposé <bdi><?= e(cnam_montant($preuve['montant_propose'])) ?></bdi> TND, accordé <bdi><?= e(cnam_montant($preuve['montant_accorde'])) ?></bdi> TND.</p>
+      <?php endif; ?>
+      <?php if ($mandat): ?>
+        <div class="cnam-mandat-admin cs-<?= e(MandatPostalController::statutTone($mandat['statut'])) ?>">
+          <i class="bi bi-cash-coin" aria-hidden="true"></i>
+          <div>
+            <strong>Mandat <bdi><?= e($mandat['numero']) ?></bdi> · <?= e(MandatPostalController::statutLabel($mandat['statut'])) ?></strong>
+            <small><bdi><?= e(cnam_montant($mandat['montant'])) ?></bdi> TND · <?= e($mandat['bureau'] . ' — ' . $mandat['ville']) ?><?= $mandat['statut'] === 'DISPONIBLE' && $mandat['date_limite'] ? ' · à retirer avant le ' . e(date('d/m/Y', strtotime($mandat['date_limite']))) : '' ?><?= $mandat['statut'] === 'PAYE' ? ' · payé le ' . e(date('d/m/Y', strtotime($mandat['date_paiement']))) : '' ?></small>
+          </div>
+          <?php if ($mandat['statut'] === 'EXPIRE' && $d['statut'] === 'ACCEPTEE'): ?>
+            <form method="post" action="index.php?page=mandat-action"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="id_mandat" value="<?= e($mandat['id_mandat']) ?>"><input type="hidden" name="action" value="reemettre"><input type="hidden" name="retour" value="admin-demandes-cnam"><button class="btn-custom btn-custom-light" type="submit"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Réémettre</button></form>
+          <?php elseif (in_array($mandat['statut'], ['EMIS', 'DISPONIBLE'], true)): ?>
+            <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-mandats-cnam">Suivi à La Poste</a>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
+      <?php if ($peutTraiter && $d['statut']==='ACCEPTEE' && !($mandat && in_array($mandat['statut'], ['EMIS', 'DISPONIBLE'], true))): ?>
         <form class="cnam-action cnam-action-grid cnam-action-grid--pay" method="post" action="index.php?page=cnam-versement"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="id_demande" value="<?= e($d['id_demande']) ?>"><input type="hidden" name="version" value="<?= e($d['version']) ?>">
           <div><label for="date-versement-<?= e($d['id_demande']) ?>">Date du versement manuel</label><input class="form-control-custom" id="date-versement-<?= e($d['id_demande']) ?>" type="date" name="date_versement"<?php $acceptation = $histoire ? substr((string) end($histoire)['date_decision'], 0, 10) : ''; if ($acceptation !== ''): ?> min="<?= e($acceptation) ?>"<?php endif; ?> max="<?= e(date('Y-m-d')) ?>" value="<?= e(date('Y-m-d')) ?>" required></div>
           <div><label for="reference-versement-<?= e($d['id_demande']) ?>">Référence de versement</label><input class="form-control-custom" id="reference-versement-<?= e($d['id_demande']) ?>" name="reference_versement" maxlength="100" required></div>

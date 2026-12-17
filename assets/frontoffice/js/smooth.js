@@ -86,7 +86,8 @@
         event.preventDefault();
         document.getElementById('main-nav')?.setAttribute('data-collapsed', 'true');
         document.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'false');
-        history.replaceState(null, '', url.hash || location.pathname + location.search);
+        // l'adresse reste celle de l'accueil : rouvrir ou recharger le site repart du haut
+        history.replaceState(null, '', location.pathname + location.search);
         glideTo(el ? sectionY(el) : 0, () => el && focusSection(el));
     });
 
@@ -105,8 +106,15 @@
                 if (!el) return;
                 jumpTo(sectionY(el));
                 focusSection(el);
+                // la section est atteinte : on retire #… de l'adresse pour que le prochain
+                // chargement de l'accueil commence en haut, sur la rue
+                history.replaceState(null, '', location.pathname + location.search);
             }));
         }, { once: true });
+    } else if (document.body?.classList.contains('page-home') && !location.hash) {
+        // L'accueil s'ouvre toujours en haut, même après un rechargement.
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
     }
 
     /* ---------- 3. navbar follows the reading position ---------- */

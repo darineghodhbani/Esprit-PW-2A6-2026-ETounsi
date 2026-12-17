@@ -362,3 +362,185 @@
 .abonnement-page .abonnement-note {
   margin-block-start: 10px;
 }
+
+/* Carte des lignes (Leaflet) et stations les plus proches. */
+.carte-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    gap: 1rem;
+    align-items: start;
+    margin-top: 1rem;
+}
+
+.carte-transport {
+    height: 520px;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.carte-panneau {
+    padding: 1.25rem;
+    display: grid;
+    gap: 0.75rem;
+}
+
+.carte-panneau .workspace-subtitle {
+    margin: 0;
+}
+
+.carte-panneau form {
+    margin: 0;
+}
+
+.carte-message:empty {
+    display: none;
+}
+
+.proches-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+}
+
+.proches-liste li {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.proches-liste li.proche-premier {
+    border-color: #4C623F;
+    box-shadow: inset 3px 0 0 #4C623F;
+}
+
+.proches-liste .badge {
+    justify-self: start;
+}
+
+.proche-tete {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.proche-distance {
+    margin-inline-start: auto;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ligne-carte-lien {
+    margin-bottom: 0.75rem;
+}
+
+@media (max-width: 900px) {
+    .carte-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .carte-transport {
+        height: 380px;
+    }
+}
+
+/* Légende de la carte et bureau de poste le plus proche. */
+.carte-colonne {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.carte-legende {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.9rem;
+}
+
+.carte-legende li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.legende-station,
+.legende-bureau {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+}
+
+.legende-station {
+    background: #4C623F;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 1px #4C623F;
+}
+
+.legende-bureau {
+    background: #F2B705;
+    border: 2px solid #0B130F;
+}
+
+.bureau-proche {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    border-radius: 12px;
+    background: #FFF8E1;
+    border: 1px solid #F2B705;
+}
+
+.bureau-proche h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.bureau-proche p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+/* Carte du formulaire d'abonnement : bureaux de poste et bureau conseillé. */
+.abonnement-carte {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.abonnement-carte .button {
+    justify-self: start;
+}
+
+.carte-abonnement {
+    height: 340px;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.conseil-bureau {
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+    background: #FFF8E1;
+    border: 1px solid #F2B705;
+}
+
+.conseil-bureau[hidden],
+.abonnement-carte .button[hidden] {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .carte-abonnement {
+        height: 280px;
+    }
+}
