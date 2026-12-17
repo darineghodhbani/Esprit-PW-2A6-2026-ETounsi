@@ -21,6 +21,70 @@ class TicketPostalController extends Controller {
         return $query->fetchAll();
     }
 
+    private function historiqueAttente(int $idBureau, string $date, string $aujourdhui): array {
+        // On mesure l’attente avant l’appel et on exclut la journée en cours.
+        $sql = "SELECT jour, HOUR(date_prise) * 60 + MINUTE(date_prise) AS minute_prise,
+                       TIMESTAMPDIFF(SECOND, date_prise, date_appel) AS secondes
+                FROM ticket_postal
+                WHERE id_bureau = :bureau AND statut = 'termine'
+                  AND jour >= DATE_SUB(:debut, INTERVAL 12 WEEK) AND jour < :fin
+                  AND WEEKDAY(jour) = WEEKDAY(:date)
+                  AND DATE(date_prise) = jour AND DATE(date_fin) = jour
+                  AND date_prise <= date_appel AND date_appel <= date_fin
+                ORDER BY jour DESC, id_ticket DESC";
+        $query = Database::getConnection()->prepare($sql);
+        $query->execute(['bureau' => $idBureau, 'debut' => $aujourdhui, 'fin' => $aujourdhui, 'date' => $date]);
+        return $query->fetchAll();
+    }
+
+    private function previsionGuichet(array $bureaux, ?int $idBureau, string $maintenant): array {
+        $heures = ['09:00', '10:30', '14:00', '15:30'];
+        $jour = new DateTimeImmutable($maintenant, new DateTimeZone('Africa/Tunis'));
+        $dates = [];
+        while (count($dates) < 5) {
+            if ($jour->format('N') <= 5 && $jour->format('Y-m-d') . ' ' . end($heures) > $maintenant) {
+                $dates[$jour->format('Y-m-d')] = t('poste.prevision.jour' . $jour->format('N')) . ' ' . $jour->format('d/m');
+            }
+            $jour = $jour->modify('+1 day');
+        }
+
+        $exemple = posteText($_GET, 'exemple') === '1';
+        $comparer = isset($_GET['date_prevision']) || isset($_GET['bureau_prevision']);
+        $date = $comparer ? posteText($_GET, 'date_prevision') : array_key_first($dates);
+        $bureau = $comparer ? posteId($_GET, 'bureau_prevision') : $idBureau;
+        $noms = array_column($bureaux, 'nom', 'id_bureau');
+        $resultat = [
+            'dates' => $dates, 'date' => $date, 'bureau' => $bureau, 'exemple' => $exemple,
+            'titre' => '', 'erreur' => '', 'horaires' => [], 'minimum' => null,
+        ];
+        if ($exemple) {
+            $historique = posteExempleAttente();
+            $resultat['titre'] = t('poste.prevision.fictif');
+        } elseif (!$comparer) {
+            return $resultat;
+        } elseif (!isset($dates[$date], $noms[$bureau])) {
+            $resultat['erreur'] = t('poste.prevision.invalide');
+            return $resultat;
+        } else {
+            $historique = $this->historiqueAttente($bureau, $date, substr($maintenant, 0, 10));
+            $resultat['titre'] = $noms[$bureau] . ' · ' . $dates[$date];
+        }
+
+        $durees = [];
+        foreach ($heures as $heure) {
+            if (!$exemple && $date . ' ' . $heure <= $maintenant) continue;
+            $estimation = postePrevoirAttente($historique, $heure);
+            $resultat['horaires'][$heure] = $estimation;
+            if ($estimation !== null) $durees[] = $estimation['minutes'];
+        }
+        if (!$durees) {
+            $resultat['horaires'] = [];
+        } elseif (min($durees) < max($durees)) {
+            $resultat['minimum'] = min($durees);
+        }
+        return $resultat;
+    }
+
     private function monTicket(int $idCitoyen, string $jour): ?array {
         $sql = "SELECT t.id_ticket, t.numero, t.statut, b.nom AS bureau, b.ville, b.adresse,
                     (SELECT COUNT(*) FROM ticket_postal avant
@@ -193,12 +257,15 @@ class TicketPostalController extends Controller {
                 http_response_code(500);
             }
         }
-        $jour = substr($this->maintenant(), 0, 10);
+        $maintenant = $this->maintenant();
+        $jour = substr($maintenant, 0, 10);
         $ticket = $this->monTicket($idCitoyen, $jour);
+        $bureaux = $this->bureauxDuJour($jour);
         $this->renderFront('poste/fileAttente', [
             'title' => t('poste.file.titre'), 'currentPage' => 'file-poste',
             'ticket' => $ticket, 'idBureau' => $idBureau,
-            'bureaux' => $ticket ? [] : $this->bureauxDuJour($jour),
+            'bureaux' => $bureaux,
+            'prevision' => $this->previsionGuichet($bureaux, $idBureau, $maintenant),
             'erreur' => $erreur, 'message' => $message,
         ]);
     }
