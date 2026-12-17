@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <?php require_once __DIR__ . '/../includes/head.php'; ?>
+    <link rel="stylesheet" href="assets/frontoffice/css/pages/finances.css?v=<?php echo filemtime(__DIR__ . '/../../../../assets/frontoffice/css/pages/finances.css'); ?>">
 </head>
 <body class="page-profile">
     <?php require_once __DIR__ . '/../includes/spinner.php'; ?>

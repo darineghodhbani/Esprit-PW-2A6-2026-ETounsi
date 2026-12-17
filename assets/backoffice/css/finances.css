@@ -8,3 +8,45 @@
 
 .finances-page { display: grid; gap: 20px; }
 .finances-page h2 { font-size: 1.05rem; font-weight: 700; margin: 0; }
+
+/* Les compteurs remplissent toute la ligne (4 pour les impôts, 3 pour les propriétés) */
+.finances-page .pa-metrics { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+/* En-tête du tableau des propriétés */
+.finances-liste-titre { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 20px 0; }
+.finances-compteur { padding: 4px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; color: #b0182e; background: rgb(220 48 72 / 10%); }
+
+/* Deux blocs côte à côte (statistiques et génération) */
+.finances-duo { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; align-items: stretch; }
+.finances-duo > .table-card-custom { margin: 0; }
+@media (max-width: 1100px) { .finances-duo { grid-template-columns: 1fr; } }
+
+/* Bloc « Générer les impôts d'une année » */
+.generer-impots { display: flex; flex-direction: column; gap: 18px; }
+.generer-entete { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid rgb(60 40 20 / 10%); }
+.generer-entete p { color: var(--text-muted-green); }
+.generer-icone {
+  flex-shrink: 0;
+  display: grid; place-items: center;
+  width: 46px; height: 46px;
+  border-radius: 14px;
+  color: #fff; font-size: 1.2rem;
+  background: linear-gradient(180deg, rgb(220 48 72 / 92%), rgb(176 24 46 / 94%));
+  box-shadow: 0 8px 18px -10px rgb(150 20 40 / 60%);
+}
+.generer-note { margin: 10px 0 0; font-size: .78rem; text-align: center; color: var(--text-muted-green); }
+
+/* Formulaires Ajouter / Modifier un impôt */
+.finances-form { display: flex; flex-direction: column; gap: 20px; }
+.finances-info {
+  margin-top: 8px; padding: 10px 12px;
+  border-radius: 12px;
+  font-size: .78rem; line-height: 1.6;
+  color: var(--text-muted-green);
+  background: rgb(60 40 20 / 5%);
+}
+.finances-actions {
+  display: flex; justify-content: flex-end; gap: 10px;
+  margin-top: 6px; padding-top: 18px;
+  border-top: 1px solid rgb(60 40 20 / 10%);
+}

@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS `impot` (
   `id_propriete` int(11) NOT NULL,
   `annee` int(11) NOT NULL,
   `montant` int(11) NOT NULL,
+  `penalite` int(11) NOT NULL DEFAULT 0,
   `date_limite` date NOT NULL,
   `statut` enum('non_paye','en_attente','paye') NOT NULL DEFAULT 'non_paye',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),

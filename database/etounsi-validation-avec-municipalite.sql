@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS `impot` (
   `id_propriete` int(11) NOT NULL,
   `annee` int(11) NOT NULL,
   `montant` int(11) NOT NULL,
+  `penalite` int(11) NOT NULL DEFAULT 0,
   `date_limite` date NOT NULL,
   `statut` enum('non_paye','en_attente','paye') NOT NULL DEFAULT 'non_paye',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -308,7 +309,7 @@ CREATE TABLE IF NOT EXISTS municipalite_demande (
   id_propriete INT DEFAULT NULL,
   CONSTRAINT fk_municipalite_demande_service FOREIGN KEY (id_service) REFERENCES municipalite_service(id_service),
   CONSTRAINT fk_municipalite_demande_citoyen FOREIGN KEY (id_citoyen) REFERENCES citoyen(id_citoyen) ON DELETE CASCADE,
-  CONSTRAINT fk_municipalite_demande_propriete FOREIGN KEY (id_propriete) REFERENCES propriete(id) ON DELETE SET NULL,
+  CONSTRAINT fk_municipalite_demande_propriete FOREIGN KEY (id_propriete) REFERENCES propriete(id) ON DELETE CASCADE,
   INDEX idx_municipalite_demande_propriete (id_propriete),
   INDEX idx_municipalite_demande_citoyen (id_citoyen, date_depot),
   INDEX idx_municipalite_demande_statut (statut)

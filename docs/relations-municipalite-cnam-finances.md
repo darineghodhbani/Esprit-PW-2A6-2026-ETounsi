@@ -10,13 +10,13 @@ La contrainte `fk_document_cnam_municipalite` est additive. Si la demande munici
 
 ## Municipalité ↔ Finances
 
-`municipalite_demande.id_propriete` référence `propriete.id` par `fk_municipalite_demande_propriete`. Les impôts de cette propriété sont dans `impot`, reliés eux aussi à `propriete.id`. Pour l'autorisation municipale liée à une propriété, le contrôleur vérifie les impôts non payés avant d'accepter la demande. Le trajet relationnel est donc `municipalite_demande → propriete → impot`.
+`municipalite_demande.id_propriete` référence `propriete.id` par `fk_municipalite_demande_propriete`. Les impôts de cette propriété sont dans `impot`, reliés eux aussi à `propriete.id`. Pour l'autorisation municipale liée à une propriété, le contrôleur vérifie les impôts non payés avant d'accepter la demande. Si une propriété est supprimée, ses demandes municipales liées sont supprimées aussi (`ON DELETE CASCADE`), comme ses impôts. Le trajet relationnel est donc `municipalite_demande → propriete → impot`.
 
 ## Installation dans phpMyAdmin
 
 Sélectionnez la base commune E-Tounsi, puis importez les schémas CNAM et Municipalité. Sur une installation existante, importez aussi :
 
 1. `database/relation-cnam-municipalite.sql`
-2. `database/relation-propriete-municipalite.sql` si la FK vers `propriete` n'est pas déjà présente.
+2. `database/relation-propriete-municipalite.sql` si la FK vers `propriete` n'est pas déjà présente, puis `database/mise-a-jour-demande-propriete-cascade.sql` si la FK existe encore en `SET NULL`.
 
 Les deux scripts sont réexécutables : ils ajoutent uniquement les colonnes, index et contraintes absents. Ils ne suppriment ni table ni données. Pour vérifier dans phpMyAdmin, ouvrez **Structure → Relations** de `document_cnam` et `municipalite_demande`.

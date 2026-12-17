@@ -1,17 +1,26 @@
-<div class="page-header">
-  <div>
-    <h1 class="page-title">Ajouter un impôt</h1>
-    <p class="page-subtitle">Tous les champs sont obligatoires.</p>
-  </div>
-  <nav aria-label="breadcrumb">
-    <ol class="breadcrumb mb-0">
-      <li class="breadcrumb-item"><a href="index.php?page=admin-impots" class="text-decoration-none text-muted-green">Impôts</a></li>
-      <li class="breadcrumb-item active text-main" aria-current="page">Ajouter</li>
-    </ol>
-  </nav>
-</div>
+<div class="finances-page">
 
-<div class="card border-light shadow-sm p-4 mb-4">
+<section class="pa-hero pa-hero--finances">
+  <div>
+    <span class="pa-eyebrow"><i class="bi bi-bank"></i> Administration · Recette des Finances</span>
+    <h1 class="page-title">Ajouter un impôt</h1>
+    <p>Tous les champs sont obligatoires.</p>
+  </div>
+  <div class="pa-hero-actions">
+    <a href="index.php?page=admin-impots" class="btn-custom btn-custom-light text-decoration-none">
+      <i class="bi bi-arrow-left"></i> Retour aux impôts
+    </a>
+  </div>
+</section>
+
+<div class="table-card-custom p-4 finances-form">
+  <div class="generer-entete">
+    <span class="generer-icone"><i class="bi bi-receipt"></i></span>
+    <div>
+      <h2 class="h5 mb-1">Nouvel impôt</h2>
+      <p class="small mb-0">Le montant est calculé à partir de la valeur de la propriété.</p>
+    </div>
+  </div>
   <form method="post" action="index.php?page=admin-impot-add" novalidate data-validate-form>
 <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
     <div class="row g-3">
@@ -42,8 +51,8 @@
       <div class="col-12 col-md-6">
         <label for="montant" class="form-label-custom">Montant (DT)</label>
         <input type="text" class="form-control-custom" id="montant" value="Calculé automatiquement" disabled>
-        <div class="small text-muted mt-1">
-          Valeur de la propriété × taux :
+        <div class="finances-info">
+          <i class="bi bi-calculator"></i> Valeur de la propriété × taux :
           <?php foreach (ImpotController::TAUX as $type => $taux): ?>
             <span class="me-2"><?php echo e(ProprieteController::TYPES[$type]); ?> <strong><?php echo $taux; ?> %</strong></span>
           <?php endforeach; ?>
@@ -56,7 +65,7 @@
       <div class="col-12 col-md-6">
         <label for="date_limite" class="form-label-custom">Date limite</label>
         <input type="date" class="form-control-custom" id="date_limite" name="date_limite"
-               value="<?php echo e($old['date_limite']); ?>" data-validate="required">
+               value="<?php echo e($old['date_limite']); ?>" data-validate="required|futureDate">
         <?php if (isset($erreurs['date_limite'])): ?>
           <div class="invalid-feedback d-block server-error"><?php echo $erreurs['date_limite']; ?></div>
         <?php endif; ?>
@@ -74,10 +83,11 @@
         <?php endif; ?>
       </div>
 
-      <div class="col-12 d-flex gap-2">
-        <button class="btn-custom btn-custom-primary" type="submit">Ajouter</button>
+      <div class="col-12 finances-actions">
         <a href="index.php?page=admin-impots" class="btn-custom btn-custom-light text-decoration-none">Annuler</a>
+        <button class="btn-custom btn-custom-primary" type="submit"><i class="bi bi-check-lg"></i> Ajouter</button>
       </div>
     </div>
   </form>
+</div>
 </div>

@@ -33,7 +33,7 @@ SET @municipalite_sql = IF(
      AND TABLE_NAME = 'municipalite_demande'
      AND CONSTRAINT_NAME = 'fk_municipalite_demande_propriete'
      AND CONSTRAINT_TYPE = 'FOREIGN KEY') = 0,
-  'ALTER TABLE `municipalite_demande` ADD CONSTRAINT `fk_municipalite_demande_propriete` FOREIGN KEY (`id_propriete`) REFERENCES `propriete` (`id`) ON DELETE SET NULL',
+  'ALTER TABLE `municipalite_demande` ADD CONSTRAINT `fk_municipalite_demande_propriete` FOREIGN KEY (`id_propriete`) REFERENCES `propriete` (`id`) ON DELETE CASCADE',
   'SELECT 1'
 );
 PREPARE municipalite_stmt FROM @municipalite_sql;

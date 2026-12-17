@@ -7,9 +7,6 @@
       <p>Les biens déclarés par les citoyens à la Recette des Finances.</p>
     </div>
     <div class="pa-hero-actions">
-      <a href="index.php?page=admin-propriete-add" class="btn-custom btn-custom-primary text-decoration-none">
-        <i class="bi bi-plus-lg"></i> Ajouter une propriété
-      </a>
       <a href="index.php?page=admin-impots" class="btn-custom btn-custom-light text-decoration-none">
         <i class="bi bi-receipt"></i> Impôts
       </a>
@@ -35,6 +32,10 @@
   </ul>
 
 <div class="table-card-custom">
+  <div class="finances-liste-titre">
+    <h2>Liste des propriétés</h2>
+    <span class="finances-compteur"><?php echo count($liste); ?> propriété<?php if (count($liste) > 1) echo 's'; ?></span>
+  </div>
   <form method="get" action="index.php" class="row g-3 align-items-end p-3">
     <input type="hidden" name="page" value="admin-proprietes">
     <div class="col-12 col-md-5">
@@ -67,13 +68,12 @@
           <th>Type</th>
           <th>Propriétaire</th>
           <th>Adresse</th>
-          <th>Valeur (DT)</th>
-          <th class="text-center">Actions</th>
+          <th class="text-end">Valeur (DT)</th>
         </tr>
       </thead>
       <tbody>
         <?php if (count($liste) == 0): ?>
-          <tr><td colspan="7" class="text-center py-4">Aucune propriété.</td></tr>
+          <tr><td colspan="6" class="text-center py-4">Aucune propriété.</td></tr>
         <?php endif; ?>
 
         <?php $icones = ['maison' => 'bi-house', 'appartement' => 'bi-building', 'terrain' => 'bi-map',
@@ -89,18 +89,7 @@
             </td>
             <td><i class="bi bi-person-circle me-1"></i><?php echo e($p['proprietaire']); ?></td>
             <td class="small"><?php echo e($p['adresse']); ?></td>
-            <td class="fw-bold"><?php echo number_format($p['valeur'], 0, ',', ' '); ?></td>
-            <td>
-              <div class="d-flex justify-content-center gap-1">
-                <a href="index.php?page=admin-propriete-update&id=<?php echo $p['id']; ?>" class="table-btn-action" title="Modifier"><i class="bi bi-pencil"></i></a>
-                <form method="post" action="index.php?page=admin-propriete-delete" class="d-inline"
-                      data-confirm="Supprimer cette propriété et tous ses impôts ?">
-<input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
-                  <input type="hidden" name="id" value="<?php echo $p['id']; ?>">
-                  <button type="submit" class="table-btn-action delete border-0" title="Supprimer"><i class="bi bi-trash"></i></button>
-                </form>
-              </div>
-            </td>
+            <td class="fw-bold text-end"><?php echo number_format($p['valeur'], 0, ',', ' '); ?></td>
           </tr>
         <?php endforeach; ?>
       </tbody>

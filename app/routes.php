@@ -31,13 +31,11 @@ $routes = [
     'mes-recus'              => ['ImpotController', 'recus'],
     'recu-impot'             => ['ImpotController', 'recu'],
     'admin-proprietes'       => ['ProprieteController', 'listBack'],
-    'admin-propriete-add'    => ['ProprieteController', 'addBack'],
-    'admin-propriete-update' => ['ProprieteController', 'updateBack'],
-    'admin-propriete-delete' => ['ProprieteController', 'deleteBack'],
     'admin-impots'           => ['ImpotController', 'listBack'],
     'admin-impot-add'        => ['ImpotController', 'addBack'],
     'admin-impot-update'     => ['ImpotController', 'updateBack'],
     'admin-impot-delete'     => ['ImpotController', 'deleteBack'],
+    'admin-impots-generer'   => ['ImpotController', 'genererBack'],
 ];
 
 

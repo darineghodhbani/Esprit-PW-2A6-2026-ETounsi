@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <?php require_once __DIR__ . '/../includes/head.php'; ?>
+    <link rel="stylesheet" href="assets/frontoffice/css/pages/finances.css?v=<?php echo filemtime(__DIR__ . '/../../../../assets/frontoffice/css/pages/finances.css'); ?>">
 </head>
 <body class="page-profile">
     <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
@@ -21,10 +22,7 @@
                     <?php unset($_SESSION['flash']); ?>
                 <?php endif; ?>
 
-                <div class="alert alert-info">
-                    <p>Cliquez sur « Payer », puis choisissez : payer par carte (l'impôt est payé tout de suite)
-                       ou payer à la poste (l'impôt passe à « Payé » après validation par l'administration).</p>
-                </div>
+                <p class="page-lead">Cliquez sur « Payer » puis choisissez la carte ou le bureau de poste.</p>
 
                 <form method="get" action="index.php" class="field-row">
                     <input type="hidden" name="page" value="payer-impot">
@@ -45,52 +43,52 @@
                     </div>
                 </form>
 
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Propriété</th>
-                                <th>Année</th>
-                                <th>Montant (DT)</th>
-                                <th>Date limite</th>
-                                <th>Statut</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (count($mesImpots) == 0): ?>
-                                <tr><td colspan="6">Vous n'avez aucun impôt.</td></tr>
-                            <?php endif; ?>
+                <?php if (count($mesImpots) == 0): ?>
+                    <div class="content-panel">
+                        <p>Vous n'avez aucun impôt.</p>
+                    </div>
+                <?php else: ?>
+                    <ul class="impot-list">
+                        <?php foreach ($mesImpots as $i): ?>
+                            <li class="impot-carte impot-carte--<?php echo $i['statut']; ?>">
+                                <div class="impot-haut">
+                                    <span class="impot-ref"><?php echo e($i['reference']); ?></span>
+                                    <span class="impot-annee"><?php echo $i['annee']; ?></span>
+                                </div>
 
-                            <?php foreach ($mesImpots as $i): ?>
-                                <tr>
-                                    <td><?php echo e($i['reference']); ?></td>
-                                    <td><?php echo $i['annee']; ?></td>
-                                    <td><?php echo $i['montant']; ?></td>
-                                    <td><?php echo $i['date_limite']; ?></td>
-                                    <td>
-                                        <?php if ($i['statut'] == 'paye'): ?>
-                                            <span class="badge badge-success">Payé</span>
-                                        <?php elseif ($i['statut'] == 'en_attente'): ?>
-                                            <span class="badge badge-warning">En attente de validation</span>
-                                        <?php else: ?>
-                                            <span class="badge badge-error">Non payé</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <?php if ($i['statut'] == 'non_paye'): ?>
-                                            <a href="index.php?page=payer-impot&id=<?php echo $i['id']; ?>" class="button button-small button-dark">Payer</a>
-                                        <?php elseif ($i['statut'] == 'en_attente'): ?>
-                                            À régler à la poste
-                                        <?php else: ?>
-                                            -
-                                        <?php endif; ?>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
+                                <div class="impot-badges">
+                                    <?php if ($i['statut'] == 'paye'): ?>
+                                        <span class="badge badge-success">Payé</span>
+                                    <?php elseif ($i['statut'] == 'en_attente'): ?>
+                                        <span class="badge badge-warning">En attente de validation</span>
+                                    <?php else: ?>
+                                        <span class="badge badge-error">Non payé</span>
+                                    <?php endif; ?>
+                                    <?php if ($i['statut'] == 'non_paye' && $i['date_limite'] < date('Y-m-d')): ?>
+                                        <span class="badge badge-error">En retard</span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <p class="impot-montant"><?php echo $i['montant']; ?><small>DT</small></p>
+                                <?php if ($i['penalite'] > 0): ?>
+                                    <span class="fin-penalite">dont pénalité de retard : <?php echo $i['penalite']; ?> DT</span>
+                                <?php endif; ?>
+
+                                <p class="impot-date">Date limite : <strong><?php echo $i['date_limite']; ?></strong></p>
+
+                                <div class="impot-action">
+                                    <?php if ($i['statut'] == 'non_paye'): ?>
+                                        <a href="index.php?page=payer-impot&id=<?php echo $i['id']; ?>" class="button button-dark">Payer</a>
+                                    <?php elseif ($i['statut'] == 'en_attente'): ?>
+                                        <span class="impot-info">À régler au bureau de poste</span>
+                                    <?php else: ?>
+                                        <a href="index.php?page=recu-impot&id=<?php echo $i['id']; ?>" class="button button-light">Voir le reçu</a>
+                                    <?php endif; ?>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </div>
         </div>
     </main>

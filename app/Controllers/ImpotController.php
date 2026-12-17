@@ -17,6 +17,9 @@ class ImpotController extends Controller {
         'local_commercial' => 0.2, 'voiture' => 0.3,
     ];
 
+    // Pénalité de retard en % du montant
+    public const PENALITE = 10;
+
     public function calculerMontant($idPropriete) {
         $proprieteController = new ProprieteController();
         $propriete = $proprieteController->recupererPropriete($idPropriete);
@@ -64,7 +67,9 @@ class ImpotController extends Controller {
             $sql .= " AND impot.statut = :statut";
             $parametres['statut'] = $statut;
         }
-        $sql .= " ORDER BY impot.id ASC";
+        // statut est un ENUM : MySQL trie dans l'ordre de la liste (non_paye, en_attente, paye)
+        // donc les impôts à payer viennent en premier, puis par date limite
+        $sql .= " ORDER BY impot.statut ASC, impot.date_limite ASC";
         $db = Database::getConnection();
         try {
             $query = $db->prepare($sql);
@@ -127,6 +132,68 @@ class ImpotController extends Controller {
         }
     }
 
+    // Ajoute la pénalité de retard aux impôts non payés dont la date limite est passée.
+    // penalite = 0 : la pénalité n'est ajoutée qu'une seule fois.
+    public function appliquerPenalites() {
+        $sql = "UPDATE impot
+                SET penalite = ROUND(montant * :pourcentage1 / 100),
+                    montant = montant + ROUND(montant * :pourcentage2 / 100)
+                WHERE statut = 'non_paye' AND date_limite < CURDATE() AND penalite = 0";
+        $db = Database::getConnection();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute(['pourcentage1' => self::PENALITE, 'pourcentage2' => self::PENALITE]);
+
+            // date limite pas encore passée : l'impôt n'est plus en retard, on retire la pénalité
+            $db->exec("UPDATE impot SET montant = montant - penalite, penalite = 0
+                       WHERE statut = 'non_paye' AND date_limite >= CURDATE() AND penalite > 0");
+
+            return $query->rowCount();
+        } catch (Exception $e) {
+            echo 'Error: ' . $e->getMessage();
+        }
+    }
+
+    public function compterImpotsEnRetard() {
+        $sql = "SELECT COUNT(*) FROM impot WHERE statut = 'non_paye' AND date_limite < CURDATE()";
+        $db = Database::getConnection();
+        try {
+            return $db->query($sql)->fetchColumn();
+        } catch (Exception $e) {
+            echo 'Error: ' . $e->getMessage();
+        }
+    }
+
+    // Les propriétés qui n'ont pas encore d'impôt pour cette année
+    public function listerProprietesSansImpot($annee) {
+        $sql = "SELECT id FROM propriete
+                WHERE id NOT IN (SELECT id_propriete FROM impot WHERE annee = :annee)";
+        $db = Database::getConnection();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute(['annee' => $annee]);
+            return $query->fetchAll();
+        } catch (Exception $e) {
+            echo 'Error: ' . $e->getMessage();
+        }
+    }
+
+    // Crée un impôt « Non payé » pour chaque propriété sans impôt cette année.
+    // Renvoie le nombre d'impôts créés.
+    public function genererImpots($annee, $dateLimite) {
+        $nb = 0;
+        foreach ($this->listerProprietesSansImpot($annee) as $propriete) {
+            $montant = $this->calculerMontant($propriete['id']);
+            // une propriété de trop petite valeur (montant 0) n'a pas d'impôt
+            if ($montant > 0) {
+                $impot = new Impot(null, (int) $propriete['id'], (int) $annee, $montant, $dateLimite, 'non_paye');
+                $this->ajouterImpot($impot);
+                $nb++;
+            }
+        }
+        return $nb;
+    }
+
     // Utilisée par le module Municipalité : nombre d'impôts non payés d'une propriété.
     public function compterImpotsNonPayesPropriete($idPropriete) {
         $sql = "SELECT COUNT(*) FROM impot WHERE id_propriete = :id_propriete AND statut = 'non_paye'";
@@ -173,10 +240,10 @@ class ImpotController extends Controller {
             if ($query->fetch()) throw new DomainException('Cet impôt est lié à un règlement postal. Utilisez la page Paiements postaux pour sa confirmation.');
             // sinon on modifie l'impôt
             $query = $db->prepare("UPDATE impot SET id_propriete = :id_propriete, annee = :annee, montant = :montant,
-                date_limite = :date_limite, statut = :statut WHERE id = :id");
+                penalite = :penalite, date_limite = :date_limite, statut = :statut WHERE id = :id");
             $query->execute(['id_propriete'=>$impot->getIdPropriete(), 'annee'=>$impot->getAnnee(),
-                'montant'=>$impot->getMontant(), 'date_limite'=>$impot->getDateLimite(),
-                'statut'=>$impot->getStatut(), 'id'=>$id]);
+                'montant'=>$impot->getMontant(), 'penalite'=>$impot->getPenalite(),
+                'date_limite'=>$impot->getDateLimite(), 'statut'=>$impot->getStatut(), 'id'=>$id]);
             
             $db->commit();
         } catch (Throwable $e) {
@@ -304,6 +371,9 @@ class ImpotController extends Controller {
         CitoyenController::requireLogin();
         $idCitoyen = (int) $_SESSION['id_citoyen'];
 
+        // les impôts en retard reçoivent leur pénalité avant l'affichage et le paiement
+        $this->appliquerPenalites();
+
         // un impôt est choisi : on affiche la page du choix (poste ou carte)
         if (isset($_GET['id'])) {
             $impot = $this->recupererImpotCitoyen((int) $_GET['id'], $idCitoyen);
@@ -368,10 +438,17 @@ class ImpotController extends Controller {
                 }
             }
 
+            // mode affiché : '' = page du choix, 'poste' ou 'carte' = un seul formulaire
+            $modeAffiche = '';
+            if (isset($_GET['mode']) && ($_GET['mode'] == 'poste' || $_GET['mode'] == 'carte')) {
+                $modeAffiche = $_GET['mode'];
+            }
+
             $this->renderFront('finances/choixPaiement', [
                 'title'       => 'Payer un impôt — E-Tounsi',
                 'currentPage' => 'payer-impot',
                 'impot'       => $impot,
+                'mode'        => $modeAffiche,
                 // liste des bureaux de poste (module La Poste) pour le choix du citoyen
                 'bureaux'     => (new BureauPostalController())->listerBureaux(),
                 'bureauChoisi' => posteText($_POST, 'id_bureau'),
@@ -432,6 +509,8 @@ class ImpotController extends Controller {
             $tri = $_GET['tri'];
         }
 
+        $this->appliquerPenalites();
+
         $this->renderBack('finances/impots', [
             'title'       => 'Impôts — E-Tounsi',
             'currentPage' => 'admin-impots',
@@ -442,6 +521,7 @@ class ImpotController extends Controller {
             'nbNonPayes'  => $this->compterImpots('non_paye'),
             'nbEnAttente' => $this->compterImpots('en_attente'),
             'nbPayes'     => $this->compterImpots('paye'),
+            'nbEnRetard'  => $this->compterImpotsEnRetard(),
         ]);
     }
 
@@ -455,6 +535,11 @@ class ImpotController extends Controller {
             $old = self::clean($_POST);
             $old['montant'] = $this->calculerMontant($old['id_propriete']);
             $erreurs = $this->verifierImpot($old);
+
+            // la date limite ne doit pas être déjà passée
+            if ($old['date_limite'] != '' && $old['date_limite'] < date('Y-m-d')) {
+                $erreurs['date_limite'] = "La date limite doit être aujourd'hui ou plus tard.";
+            }
 
             if (count($erreurs) == 0) {
                 $impot = new Impot(null, $old['id_propriete'], (int) $old['annee'], (int) $old['montant'], $old['date_limite'], $old['statut']);
@@ -488,12 +573,17 @@ class ImpotController extends Controller {
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $penalite = (int) $old['penalite'];
             $old = self::clean($_POST);
-            $old['montant'] = $this->calculerMontant($old['id_propriete']);
+            // nouvelle date limite pas encore passée : l'impôt n'est plus en retard, on retire la pénalité
+            if ($old['date_limite'] >= date('Y-m-d')) {
+                $penalite = 0;
+            }
+            $old['montant'] = $this->calculerMontant($old['id_propriete']) + $penalite;
             $erreurs = $this->verifierImpot($old);
 
             if (count($erreurs) == 0) {
-                $impot = new Impot($id, $old['id_propriete'], (int) $old['annee'], (int) $old['montant'], $old['date_limite'], $old['statut']);
+                $impot = new Impot($id, $old['id_propriete'], (int) $old['annee'], (int) $old['montant'], $old['date_limite'], $old['statut'], $penalite);
                 try {
                     $this->modifierImpot($impot, $id);
                     $_SESSION['flash'] = ['type' => 'success', 'message' => 'Impôt modifié avec succès.'];
@@ -516,6 +606,34 @@ class ImpotController extends Controller {
             'old'         => $old,
             'proprietes'  => $proprieteController->listerProprietes(),
         ]);
+    }
+
+    public function genererBack(): void {
+        CitoyenController::requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $annee = trim($_POST['annee']);
+            $dateLimite = trim($_POST['date_limite']);
+            $erreur = '';
+
+            // même contrôle qu'en JS
+            if ($annee == '' || !is_numeric($annee) || $annee < 2000 || $annee > 2100) {
+                $erreur = "L'année doit être un nombre entre 2000 et 2100.";
+            } elseif ($dateLimite == '') {
+                $erreur = 'La date limite est obligatoire.';
+            } elseif ($dateLimite < date('Y-m-d')) {
+                $erreur = "La date limite doit être aujourd'hui ou plus tard.";
+            }
+
+            if ($erreur != '') {
+                $_SESSION['flash'] = ['type' => 'error', 'message' => $erreur];
+            } else {
+                $nb = $this->genererImpots((int) $annee, $dateLimite);
+                $_SESSION['flash'] = ['type' => 'success', 'message' => $nb . ' impôt(s) généré(s) pour ' . (int) $annee . '.'];
+            }
+        }
+        header('Location: index.php?page=admin-impots');
+        exit;
     }
 
     public function deleteBack(): void {

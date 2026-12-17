@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <?php require_once __DIR__ . '/../includes/head.php'; ?>
+    <link rel="stylesheet" href="assets/frontoffice/css/pages/finances.css?v=<?php echo filemtime(__DIR__ . '/../../../../assets/frontoffice/css/pages/finances.css'); ?>">
 </head>
 <body class="page-profile">
     <?php require_once __DIR__ . '/../includes/spinner.php'; ?>
@@ -33,7 +34,10 @@
                                     <span>Année <?php echo $r['annee']; ?></span>
                                     <span class="receipt-amount"><?php echo $r['montant']; ?><small>DT</small></span>
                                 </div>
-                                <a href="index.php?page=recu-impot&id=<?php echo $r['id']; ?>" class="button button-small button-light">Imprimer / PDF</a>
+                                <?php if ($r['penalite'] > 0): ?>
+                                    <span class="fin-penalite">dont pénalité de retard : <?php echo $r['penalite']; ?> DT</span>
+                                <?php endif; ?>
+                                <a href="index.php?page=recu-impot&id=<?php echo $r['id']; ?>" class="button button-small button-light receipt-lien">Voir le reçu</a>
                             </li>
                         <?php endforeach; ?>
                     </ul>
