@@ -19,6 +19,8 @@ $menu = [
     ['section' => 'Municipalité', 'module' => 'municipalite', 'items' => [
         ['page' => 'admin-services', 'label' => 'Services', 'icone' => 'bi-building'],
         ['page' => 'admin-demandes-municipales', 'label' => 'Demandes', 'icone' => 'bi-inbox'],
+        ['page' => 'admin-municipalite-relations-cnam', 'label' => 'Relation CNAM', 'icone' => 'bi-heart-pulse'],
+        ['page' => 'admin-municipalite-relations-finances', 'label' => 'Relation Finances', 'icone' => 'bi-bank'],
     ]],
     ['section' => 'CNAM',         'module' => 'cnam', 'items' => [
         ['page' => 'admin-cnam', 'label' => 'Suivi', 'icone' => 'bi-activity'],

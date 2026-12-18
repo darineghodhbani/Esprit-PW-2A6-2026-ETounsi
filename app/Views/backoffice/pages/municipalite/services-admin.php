@@ -1,18 +1,20 @@
-<header class="page-header poste-page-header">
+<?php require dirname(__DIR__, 3) . '/municipalite-ui.php'; ?>
+<div class="muni-ui">
+<header class="muni-heading">
   <div>
-    <span class="poste-hero-label">Back Office · Municipalité</span>
-    <h1 class="page-title">Services et tarifs</h1>
-    <p class="page-subtitle">Ajoutez ou modifiez les démarches affichées dans le Front Office. Les demandes déjà déposées sont conservées.</p>
+    <span class="muni-kicker">Back Office · Municipalité</span>
+    <h1>Services et tarifs</h1>
+    <p>Ajoutez ou modifiez les démarches affichées dans le Front Office. Les demandes déjà déposées sont conservées.</p>
   </div>
-  <div class="poste-table-actions">
-    <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-demandes-municipales">Voir les demandes</a>
+  <div class="muni-actions">
+    <a class="muni-action" href="index.php?page=admin-demandes-municipales">Voir les demandes</a>
   </div>
 </header>
 
 <section class="poste-form-card mt-4" aria-labelledby="ajouter-service-title">
-  <h2 class="h4" id="ajouter-service-title">Ajouter un service municipal</h2>
+  <h2 class="muni-section-title" id="ajouter-service-title">Ajouter un service municipal</h2>
   <p class="poste-form-intro">Le nouveau service sera visible dans le Front Office s’il est activé.</p>
-  <form method="post" action="index.php?page=admin-municipalite-service-save">
+  <form method="post" action="index.php?page=admin-municipalite-service-save" data-municipalite-validation>
     <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
     <input type="hidden" name="id_service" value="0">
     <div class="row g-3">
@@ -75,7 +77,7 @@
               </div>
               <details>
                 <summary class="btn-custom btn-custom-light">Modifier</summary>
-                <form method="post" action="index.php?page=admin-municipalite-service-save" class="poste-form-card mt-3">
+                <form method="post" action="index.php?page=admin-municipalite-service-save" class="poste-form-card mt-3" data-municipalite-validation>
                   <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
                   <input type="hidden" name="id_service" value="<?= (int) $s['id_service'] ?>">
                   <div class="row g-3">
@@ -99,3 +101,5 @@
     </div>
   <?php endif; ?>
 </section>
+</div>
+<script src="assets/frontoffice/js/municipalite-validation.js?v=<?= (int) @filemtime(__DIR__ . '/../../../../../assets/frontoffice/js/municipalite-validation.js') ?>" defer></script>

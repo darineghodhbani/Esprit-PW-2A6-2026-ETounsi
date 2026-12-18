@@ -7,10 +7,16 @@ require_once __DIR__ . '/../Models/RendezVous.php';
 require_once __DIR__ . '/../Models/DocumentMunicipal.php';
 require_once __DIR__ . '/../Models/PaiementMunicipal.php';
 require_once __DIR__ . '/../Models/NotificationMunicipale.php';
+require_once __DIR__ . '/../Models/RelationMunicipaliteCNAM.php';
+require_once __DIR__ . '/../Models/RelationMunicipaliteFinances.php';
 require_once __DIR__ . '/ProprieteController.php';
 require_once __DIR__ . '/ImpotController.php';
 
-/** Module Municipalité intégré au compte et au thème communs E-Tounsi. */
+/**
+ * Contrôleur MVC du module Municipalité.
+ * Il reçoit les routes, vérifie les entrées et les droits, appelle la base,
+ * puis transmet les données aux vues Front Office ou Back Office.
+ */
 class MunicipaliteModuleController extends Controller
 {
     // ce service concerne une propriété du citoyen.
@@ -126,6 +132,7 @@ class MunicipaliteModuleController extends Controller
         return [$details, $errors, $name];
     }
 
+    /** Métier citoyen : rechercher et consulter le catalogue des services actifs. */
     public function services(): void
     {
         $recherche = mb_substr(posteText($_GET, 'q'), 0, 100);
@@ -135,6 +142,7 @@ class MunicipaliteModuleController extends Controller
         $this->renderFront('municipalite/services', compact('services', 'currentPage', 'title', 'recherche'));
     }
 
+    /** Métier citoyen : afficher les démarches dont le parcours exige un rendez-vous. */
     public function rendezVous(): void
     {
         $recherche = mb_substr(posteText($_GET, 'q'), 0, 100);
@@ -146,6 +154,7 @@ class MunicipaliteModuleController extends Controller
 
     private function rechercherServices(?string $modeTraitement, string $recherche): array
     {
+        // R (Read) : catalogue des services actifs, filtré si une recherche est saisie.
         $sql = 'SELECT * FROM municipalite_service WHERE actif = 1';
         $parametres = [];
 
@@ -167,9 +176,11 @@ class MunicipaliteModuleController extends Controller
         return $statement->fetchAll();
     }
 
+    /** Métier citoyen : consulter uniquement les documents rattachés à son compte. */
     public function documents(): void
     {
         $recherche = mb_substr(posteText($_GET, 'q'), 0, 100);
+        // JOINTURE : chaque document est rattaché à sa demande ; le WHERE limite aux demandes du citoyen connecté.
         $sql = 'SELECT doc.id_document, doc.id_demande, doc.type_document, doc.statut AS document_statut, doc.date_depot, d.date_depot AS date_demande, d.statut AS demande_statut FROM municipalite_document doc JOIN municipalite_demande d ON d.id_demande = doc.id_demande WHERE d.id_citoyen = :citoyen';
         $parametres = ['citoyen' => $this->citoyenId()];
         if ($recherche !== '') {
@@ -188,6 +199,7 @@ class MunicipaliteModuleController extends Controller
         $title = 'Mes documents municipaux · E-Tounsi';
         $this->renderFront('municipalite/documents', compact('documents', 'currentPage', 'title', 'recherche'));
     }
+    /** Affiche le formulaire adapté au service choisi (naissance, mariage, décès, etc.). */
     public function nouveau(): void
     {
         $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
@@ -212,6 +224,11 @@ class MunicipaliteModuleController extends Controller
         }
         $this->renderFront('municipalite/formulaire', compact('service', 'delegations', 'currentPage', 'title', 'proprietes'));
     }
+    /**
+     * Métier citoyen : valide puis enregistre la demande.
+     * Une transaction SQL regroupe demande, document, rendez-vous éventuel,
+     * paiement éventuel et notification initiale : tout est validé ou annulé ensemble.
+     */
     public function enregistrer(): void
     {
         $id = (int) ($_POST['id_service'] ?? 0);
@@ -300,6 +317,7 @@ class MunicipaliteModuleController extends Controller
         $db = $this->db();
         $db->beginTransaction();
         try {
+            // C (Create) : création de la demande principale, puis des éléments métier associés ci-dessous.
             //finances
             $insertRequest = $db->prepare('INSERT INTO municipalite_demande (id_service,id_citoyen,nom_concerne,telephone_contact,date_acte,lieu_acte,precision_demande,gouvernorat,delegation,date_souhaitee,statut_rdv,id_propriete) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
             $insertRequest->execute([
@@ -317,12 +335,16 @@ class MunicipaliteModuleController extends Controller
                 $request->getIdPropriete(),
             ]);
             $requestId = (int) $db->lastInsertId();
+            if ($request->getIdPropriete() !== null) {
+                RelationMunicipaliteFinances::lier($db, $requestId, $request->getIdPropriete());
+            }
 
             $document = new DocumentMunicipal(null, $requestId, (string) $service['libelle'], null, null, null, null, 'en_attente_demande');
             $db->prepare('INSERT INTO municipalite_document (id_demande,type_document,statut) VALUES (?,?,?)')
                 ->execute([$document->getIdDemande(), $document->getTypeDocument(), $document->getStatut()]);
 
             if ($appointmentDate) {
+                // C (Create) conditionnel : un rendez-vous n'est créé que pour un parcours au guichet.
                 $appointment = new RendezVous(null, $requestId, $governorate, $delegation, $appointmentDate->format('Y-m-d H:i:s'));
                 $insertAppointment = $db->prepare('INSERT INTO municipalite_rendez_vous (id_demande,gouvernorat,delegation,date_rendez_vous,statut) VALUES (?,?,?,?,?)');
                 $insertAppointment->execute([
@@ -335,6 +357,7 @@ class MunicipaliteModuleController extends Controller
             }
 
             if ((float) $service['frais'] > 0) {
+                // C (Create) conditionnel : les frais du service deviennent un paiement à régler.
                 $insertPayment = $db->prepare('INSERT INTO municipalite_paiement (id_demande,montant) VALUES (?,?)');
                 $insertPayment->execute([$requestId, $service['frais']]);
             }
@@ -342,6 +365,7 @@ class MunicipaliteModuleController extends Controller
             $message = $appointmentDate
                 ? 'Votre demande de rendez-vous est reçue et attend la confirmation de la municipalité.'
                 : 'Votre demande a été enregistrée. Vous recevrez une notification lorsque son état changera.';
+            // C (Create) : confirmation de dépôt visible dans le suivi du citoyen.
             $insertNotification = $db->prepare('INSERT INTO municipalite_notification (id_citoyen,id_demande,titre,message) VALUES (?,?,?,?)');
             $insertNotification->execute([$this->citoyenId(), $requestId, 'Demande reçue', $message]);
             $db->commit();
@@ -358,8 +382,11 @@ class MunicipaliteModuleController extends Controller
         $this->flash('success', 'Votre demande a été envoyée. Vous pouvez imprimer son récépissé.');
         $this->redirect('municipalite-recu', ['id' => $requestId]);
     }
+    /** Métier citoyen : retrouver ses demandes et notifications, sans voir celles d'autrui. */
     public function suivi(): void
     {
+        // R (Read) + JOINTURES : demande et service sont requis (JOIN) ; paiement/document sont facultatifs (LEFT JOIN).
+        // Le filtre par id_citoyen empêche d'afficher le dossier d'un autre compte.
         $query = $this->db()->prepare('SELECT d.*, s.libelle, s.frais, s.mode_traitement, p.statut AS paiement_statut, p.id_paiement, p.reference AS paiement_reference, doc.statut AS document_statut, doc.type_document AS document_type FROM municipalite_demande d JOIN municipalite_service s ON s.id_service = d.id_service LEFT JOIN municipalite_paiement p ON p.id_demande = d.id_demande LEFT JOIN municipalite_document doc ON doc.id_demande = d.id_demande WHERE d.id_citoyen = ? ORDER BY d.date_depot DESC, d.id_demande DESC');
         $query->execute([$this->citoyenId()]);
         $demandes = $query->fetchAll();
@@ -378,9 +405,12 @@ class MunicipaliteModuleController extends Controller
         $this->renderFront('municipalite/suivi', compact('demandes', 'notifications', 'currentPage', 'title', 'carteActive', 'demoActive'));
     }
 
+    /** Affiche le récépissé appartenant au citoyen connecté ; la vue propose son impression. */
     public function recu(): void
     {
         $id = (int) ($_GET['id'] ?? 0);
+        // JOINTURES du reçu : rassemble les infos du service et les états facultatifs de paiement/document.
+        // Double condition de propriété : id_demande demandé ET id_citoyen connecté.
         $query = $this->db()->prepare('SELECT d.*, s.libelle, s.frais, s.mode_traitement, p.statut AS paiement_statut, p.id_paiement, p.reference AS paiement_reference, doc.statut AS document_statut, doc.type_document AS document_type FROM municipalite_demande d JOIN municipalite_service s ON s.id_service = d.id_service LEFT JOIN municipalite_paiement p ON p.id_demande = d.id_demande LEFT JOIN municipalite_document doc ON doc.id_demande = d.id_demande WHERE d.id_demande = ? AND d.id_citoyen = ?');
         $query->execute([$id, $this->citoyenId()]);
         $demande = $query->fetch();
@@ -400,6 +430,7 @@ class MunicipaliteModuleController extends Controller
 
         $this->renderFront('municipalite/recu', compact('demande', 'details', 'currentPage', 'title', 'carteActive', 'demoActive'));
     }
+    /** Initialise le paiement en ligne si Konnect est configuré dans config.local.php. */
     public function payer(): void {
         $id=(int)($_POST['id_demande']??0);$q=$this->db()->prepare('SELECT p.*,d.id_citoyen FROM municipalite_paiement p JOIN municipalite_demande d ON d.id_demande=p.id_demande WHERE p.id_demande=? AND d.id_citoyen=? AND p.statut="en_attente"');$q->execute([$id,$this->citoyenId()]);$p=$q->fetch();
         if(!$p){$this->flash('warning','Aucun paiement en attente pour cette demande.');$this->redirect('municipalite-suivi');}
@@ -415,15 +446,18 @@ class MunicipaliteModuleController extends Controller
         $cfg=is_file(__DIR__.'/../../config.local.php')?require __DIR__.'/../../config.local.php':[];try{$ctx=stream_context_create(['http'=>['method'=>'GET','header'=>"Accept: application/json\r\nx-api-key: ".($cfg['konnect_api_key']??'')."\r\n",'timeout'=>20,'ignore_errors'=>true]]);$raw=file_get_contents(rtrim($cfg['konnect_api_base']??'https://api.sandbox.konnect.network/api/v2','/').'/payments/'.rawurlencode((string)$p['reference']),false,$ctx);$json=json_decode((string)$raw,true);$pay=$json['payment']??[];$expected='ETM-'.$id.'-'.$p['id_paiement'];$success=false;foreach(($pay['transactions']??[]) as $tx)if(($tx['status']??'')==='success')$success=true;$ok=($pay['status']??'')==='completed'&&($pay['token']??'')==='TND'&&(int)($pay['amount']??-1)===(int)round((float)$p['montant']*1000)&&(int)($pay['reachedAmount']??-1)>=(int)round((float)$p['montant']*1000)&&($pay['orderId']??'')===$expected&&$success;if($ok){$this->db()->prepare('UPDATE municipalite_paiement SET statut="payee",paye_le=NOW() WHERE id_paiement=? AND statut="en_attente"')->execute([$p['id_paiement']]);$this->flash('success','Paiement par carte confirmé.');}else $this->flash('warning','Le paiement n’est pas encore confirmé par Konnect.');}catch(Throwable $e){$this->flash('danger','La confirmation de paiement est momentanément indisponible.');}
         $this->redirect('municipalite-recu',['id'=>$id]);
     }
+    /** Paiement fictif réservé au développement : aucune carte ni somme réelle n'est débitée. */
     public function payerDemo(): void {
         $cfg=is_file(__DIR__.'/../../config.local.php')?require __DIR__.'/../../config.local.php':[];
         if(($cfg['app_env']??'production')!=='development'){$this->flash('danger','Le paiement de démonstration est désactivé hors du mode développement.');$this->redirect('municipalite-suivi');}
         $id=(int)($_POST['id_demande']??0);$q=$this->db()->prepare('SELECT p.id_paiement FROM municipalite_paiement p JOIN municipalite_demande d ON d.id_demande=p.id_demande WHERE p.id_demande=? AND d.id_citoyen=? AND p.statut="en_attente"');$q->execute([$id,$this->citoyenId()]);$p=$q->fetch();if(!$p){$this->flash('warning','Aucun paiement en attente.');$this->redirect('municipalite-suivi');}
         $ref='DEMO-ETM-'.$id.'-'.bin2hex(random_bytes(4));$this->db()->prepare('UPDATE municipalite_paiement SET statut="payee",mode_paiement="demo",reference=?,paye_le=NOW() WHERE id_paiement=?')->execute([$ref,$p['id_paiement']]);$this->db()->prepare('INSERT INTO municipalite_notification (id_citoyen,id_demande,titre,message) VALUES (?,?,?,?)')->execute([$this->citoyenId(),$id,'Paiement de démonstration','Le paiement de démonstration a été enregistré. Aucune transaction bancaire réelle n’a eu lieu.']);$this->flash('info','Paiement de démonstration enregistré. Aucune somme n’a été débitée.');$this->redirect('municipalite-recu',['id'=>$id]);
     }
+    /** Back Office : liste les demandes, rendez-vous et états de paiement pour l'admin. */
     public function demandesAdmin(): void
     {
         CitoyenController::requireAdmin();
+        // R (Read) + JOINTURES : associe chaque demande à son service et son citoyen ; le paiement peut être absent.
         $sql = 'SELECT d.*, s.libelle, c.nom AS citoyen_nom, c.prenom, c.email, p.statut AS paiement_statut
                 FROM municipalite_demande d
                 JOIN municipalite_service s ON s.id_service = d.id_service
@@ -437,6 +471,25 @@ class MunicipaliteModuleController extends Controller
 
         $this->renderBack('municipalite/demandes', compact('demandes', 'currentPage', 'title', 'peutTraiter'));
     }
+    /** Back Office : met à jour l'état d'un dossier et avertit le citoyen du changement. */
+    public function relationsCNAMAdmin(): void
+    {
+        CitoyenController::requireAdmin();
+        $relations = RelationMunicipaliteCNAM::lister($this->db());
+        $currentPage = 'admin-municipalite-relations-cnam';
+        $title = 'Relations avec la CNAM · Municipalité';
+        $this->renderBack('municipalite/relations-cnam', compact('relations', 'currentPage', 'title'));
+    }
+
+    public function relationsFinancesAdmin(): void
+    {
+        CitoyenController::requireAdmin();
+        $relations = RelationMunicipaliteFinances::lister($this->db());
+        $currentPage = 'admin-municipalite-relations-finances';
+        $title = 'Relations avec les Finances · Municipalité';
+        $this->renderBack('municipalite/relations-finances', compact('relations', 'currentPage', 'title'));
+    }
+
     public function statutAdmin(): void
     {
         CitoyenController::requireAdmin();
@@ -450,6 +503,7 @@ class MunicipaliteModuleController extends Controller
         }
 
         $db = $this->db();
+        // JOINTURE : récupère le citoyen à notifier et le libellé du service associé à la demande.
         $query = $db->prepare('SELECT d.id_citoyen, d.statut, s.libelle FROM municipalite_demande d JOIN municipalite_service s ON s.id_service = d.id_service WHERE d.id_demande = ?');
         $query->execute([$id]);
         $before = $query->fetch();
@@ -459,6 +513,7 @@ class MunicipaliteModuleController extends Controller
             $this->redirect('admin-demandes-municipales');
         }
 
+        // U (Update) : met à jour le statut de la demande et synchronise celui du rendez-vous.
         $db->prepare('UPDATE municipalite_demande SET statut = ?, statut_rdv = CASE WHEN date_souhaitee IS NULL THEN statut_rdv WHEN ? = "approuvee" THEN "confirme" WHEN ? = "rejetee" THEN "refuse" ELSE statut_rdv END WHERE id_demande = ?')
             ->execute([$status, $status, $status, $id]);
 
@@ -494,16 +549,21 @@ class MunicipaliteModuleController extends Controller
         $this->redirect('admin-demandes-municipales');
     }
 
+    /** Back Office / lecture : affiche les services et tarifs configurés. */
     public function servicesAdmin(): void
     {
         CitoyenController::requireAdmin();
+        // R (Read) admin : afficher aussi les services inactifs pour permettre leur réactivation/modification.
         $services = $this->db()->query('SELECT * FROM municipalite_service ORDER BY id_service')->fetchAll();
         $currentPage = 'admin-services-municipaux';
         $title = 'Services municipaux · Back Office';
         $this->renderBack('municipalite/services-admin', compact('services', 'currentPage', 'title'));
     }
 
-    /** Création et modification des services sans supprimer l'historique des demandes. */
+    /**
+     * Back Office / Create-Update : ajoute ou modifie un service après validation.
+     * Un service peut être désactivé (actif = 0) pour préserver l'historique des demandes.
+     */
     public function enregistrerServiceAdmin(): void
     {
         CitoyenController::requireAdmin();
@@ -536,6 +596,7 @@ class MunicipaliteModuleController extends Controller
         $db = $this->db();
         try {
             if ($id === 0) {
+                // C (Create) : id_service absent ou égal à 0 => insertion d'un nouveau service.
                 $sql = 'INSERT INTO municipalite_service
                         (libelle, type_formulaire, description, pieces_requises, frais, mode_traitement, actif)
                         VALUES (?, ?, ?, ?, ?, ?, ?)';
@@ -543,6 +604,7 @@ class MunicipaliteModuleController extends Controller
                 $savedId = (int) $db->lastInsertId();
                 $action = 'créé';
             } else {
+                // U (Update) : un identifiant existant sélectionne le service à modifier.
                 $exists = $db->prepare('SELECT id_service FROM municipalite_service WHERE id_service = ?');
                 $exists->execute([$id]);
                 if (!$exists->fetchColumn()) {
