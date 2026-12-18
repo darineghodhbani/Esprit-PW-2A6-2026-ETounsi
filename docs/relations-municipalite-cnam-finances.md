@@ -1,22 +1,27 @@
-# Relations Municipalité, CNAM et Finances
+# Relations de la Municipalité
 
-Ces relations s'appuient sur les tables métier déjà présentes. Elles n'ajoutent aucune ligne de démonstration et ne remplacent pas les traitements des autres modules.
+Dans le Back Office, ouvrez **Municipalité → Relation CNAM** ou **Relation Finances**.
+Chaque page présente les dossiers liés et leur état.
 
-## Municipalité ↔ CNAM
+## CNAM
 
-Le formulaire CNAM d'ajout d'un bénéficiaire permet de choisir un extrait municipal déjà délivré et appartenant au citoyen. Le scan doit toujours être joint au dossier CNAM ; son enregistrement conserve aussi la clé étrangère nullable `document_cnam.id_document_municipal` vers `municipalite_document.id_document`. Le document CNAM est déjà rattaché à `beneficiaire` par `document_cnam.id_beneficiaire` : la chaîne relie donc le bénéficiaire à son justificatif téléversé et à la demande municipale qui a produit l'extrait. La clé est dans la table CNAM dépendante.
+Le citoyen choisit un extrait de naissance municipal disponible dans le formulaire
+de bénéficiaire CNAM et joint le justificatif demandé. Le lien est enregistré dans
+`municipalite_relation_cnam`. La jointure relie la demande municipale, son document
+et le justificatif CNAM. Le compte propriétaire est vérifié.
 
-La contrainte `fk_document_cnam_municipalite` est additive. Si la demande municipale liée est supprimée, le fichier CNAM et le bénéficiaire restent ; seul le lien devient `NULL`.
+## Finances
 
-## Municipalité ↔ Finances
+Lors d’une demande d’autorisation d’occupation du domaine public, le citoyen choisit
+une de ses propriétés. Le contrôleur vérifie les impôts non payés avant le dépôt.
+Le lien est enregistré dans `municipalite_relation_finances`. La page affiche la
+demande, la propriété et l’état des frais municipaux.
 
-`municipalite_demande.id_propriete` référence `propriete.id` par `fk_municipalite_demande_propriete`. Les impôts de cette propriété sont dans `impot`, reliés eux aussi à `propriete.id`. Pour l'autorisation municipale liée à une propriété, le contrôleur vérifie les impôts non payés avant d'accepter la demande. Le trajet relationnel est donc `municipalite_demande → propriete → impot`.
+## Installation
 
-## Installation dans phpMyAdmin
+Sur une base existante contenant les modules Municipalité, CNAM et Finances,
+sélectionnez la base utilisée par le site dans phpMyAdmin et importez
+`database/municipalite-relations-separees.sql`. Ce script crée les tables absentes
+et reprend les liens existants. Il peut être réexécuté.
 
-Sélectionnez la base commune E-Tounsi, puis importez les schémas CNAM et Municipalité. Sur une installation existante, importez aussi :
-
-1. `database/relation-cnam-municipalite.sql`
-2. `database/relation-propriete-municipalite.sql` si la FK vers `propriete` n'est pas déjà présente.
-
-Les deux scripts sont réexécutables : ils ajoutent uniquement les colonnes, index et contraintes absents. Ils ne suppriment ni table ni données. Pour vérifier dans phpMyAdmin, ouvrez **Structure → Relations** de `document_cnam` et `municipalite_demande`.
+Une installation neuve avec `database/etounsi-complet.sql` inclut cette migration.

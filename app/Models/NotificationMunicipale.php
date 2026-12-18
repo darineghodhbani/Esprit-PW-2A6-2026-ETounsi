@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** Entité métier correspondant à une ligne de municipalite_notification. */
+/** Entité métier d'un message adressé au citoyen au sujet d'une demande municipale. */
 final class NotificationMunicipale
 {
     public function __construct(

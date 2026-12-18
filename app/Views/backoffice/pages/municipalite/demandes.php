@@ -1,6 +1,8 @@
-<section class="poste-hero" aria-labelledby="municipalite-demandes-title">
-  <span class="poste-hero-label">Back Office · Municipalité</span>
-  <h1 class="page-title" id="municipalite-demandes-title">Demandes des citoyens</h1>
+<?php require dirname(__DIR__, 3) . '/municipalite-ui.php'; ?>
+<div class="muni-ui">
+<section class="muni-heading" aria-labelledby="municipalite-demandes-title">
+  <span class="muni-kicker">Back Office · Municipalité</span>
+  <h1 id="municipalite-demandes-title">Demandes des citoyens</h1>
   <p>Les comptes Administrateur peuvent consulter et traiter toutes les demandes municipales. Chaque changement de statut déclenche une notification au citoyen.</p>
 </section>
 
@@ -11,7 +13,7 @@
     <a class="btn-custom btn-custom-primary text-decoration-none" href="index.php?page=municipalite-services">Ouvrir les services municipaux</a>
   </section>
 <?php else: ?>
-  <div class="table-responsive content-panel mt-4">
+  <div class="table-responsive muni-table mt-4">
     <table class="table align-middle">
       <caption class="visually-hidden">Demandes municipales reçues</caption>
       <thead><tr><th scope="col">Référence</th><th scope="col">Citoyen / service</th><th scope="col">Rendez-vous</th><th scope="col">Paiement</th><th scope="col">Statut</th><th scope="col">Action</th></tr></thead>
@@ -42,3 +44,4 @@
     </table>
   </div>
 <?php endif; ?>
+</div>

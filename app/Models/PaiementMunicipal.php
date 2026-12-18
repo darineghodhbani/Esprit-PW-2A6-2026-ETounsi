@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** Entité métier correspondant à une ligne de municipalite_paiement. */
+/** Entité métier des frais d'une demande municipale, avec montant, mode et état du paiement. */
 final class PaiementMunicipal
 {
     public const STATUTS = ['en_attente', 'payee', 'annulee'];

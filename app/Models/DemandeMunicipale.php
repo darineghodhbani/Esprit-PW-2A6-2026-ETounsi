@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** Entité métier d'une demande citoyenne du module Municipalité. */
+/** Entité métier d'une demande citoyenne, liée à un service et au compte qui l'a déposée. */
 final class DemandeMunicipale
 {
     public function __construct(

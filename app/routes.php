@@ -137,7 +137,8 @@ $routes['admin-abonnement-paiement'] = ['AbonnementTransportController', 'paieme
 $routes['admin-abonnement-annuler'] = ['AbonnementTransportController', 'annulerBack', ['POST'], 'admin'];
 $routes['admin-abonnement-delete'] = ['AbonnementTransportController', 'deleteBack', ['POST'], 'admin'];
 
-// Module Municipalité : démarches citoyennes, suivi, paiement et habilitations métiers.
+// MVC Municipalité : chaque route associe une URL logique au contrôleur et à sa méthode.
+// Les routes Front Office sont réservées aux comptes autorisés ; les routes admin sont protégées par le rôle admin.
 require_once __DIR__ . '/Controllers/MunicipaliteModuleController.php';
 $routes['municipalite-services'] = ['MunicipaliteModuleController', 'services', ['GET'], ['citoyen','admin']];
 $routes['municipalite-rendez-vous'] = ['MunicipaliteModuleController', 'rendezVous', ['GET'], ['citoyen','admin']];
@@ -153,6 +154,8 @@ $routes['admin-services-municipaux'] = ['MunicipaliteModuleController', 'service
 $routes['admin-services'] = ['MunicipaliteModuleController', 'servicesAdmin', ['GET'], 'admin'];
 $routes['admin-municipalite-service-save'] = ['MunicipaliteModuleController', 'enregistrerServiceAdmin', ['POST'], 'admin'];
 $routes['admin-demandes-municipales'] = ['MunicipaliteModuleController', 'demandesAdmin', ['GET'], 'admin'];
+$routes['admin-municipalite-relations-cnam'] = ['MunicipaliteModuleController', 'relationsCNAMAdmin', ['GET'], 'admin'];
+$routes['admin-municipalite-relations-finances'] = ['MunicipaliteModuleController', 'relationsFinancesAdmin', ['GET'], 'admin'];
 $routes['admin-demande-municipale-statut'] = ['MunicipaliteModuleController', 'statutAdmin', ['POST'], 'admin'];
 // Assistant Aslema : questions, réponses et avis. « aslema-contexte » est réservé à n8n (jeton signé).
 require_once __DIR__ . '/Controllers/ChatbotController.php';
