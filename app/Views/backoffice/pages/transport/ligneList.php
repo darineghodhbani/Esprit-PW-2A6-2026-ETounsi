@@ -8,26 +8,23 @@
   </a>
 </div>
 
-<div class="row g-4 mb-4">
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Lignes enregistrées</span><span class="stat-icone stat-rouge"><i class="bi bi-bus-front" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo (int) $stats['total']; ?></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Lignes actives</span><span class="stat-icone stat-jaune"><i class="bi bi-check-circle" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo (int) $stats['actives']; ?> <small class="stat-unit">/ <?php echo (int) $stats['total']; ?></small></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Tarifs</span><span class="stat-icone stat-gris"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo e(number_format((float) $stats['tarif_min'], 3)); ?> <small class="stat-unit">à <?php echo e(number_format((float) $stats['tarif_max'], 3)); ?> DT</small></div>
-    </div>
-  </div>
-</div>
+<ul class="pa-metrics transport-metrics mb-4" aria-label="Chiffres des lignes">
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-bus-front" aria-hidden="true"></i></span>
+    <strong><?php echo (int) $stats['total']; ?></strong>
+    <span>Lignes enregistrées</span>
+  </li>
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+    <strong><?php echo (int) $stats['actives']; ?> <small class="stat-unit">/ <?php echo (int) $stats['total']; ?></small></strong>
+    <span>Lignes actives</span>
+  </li>
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></span>
+    <strong><?php echo e(number_format((float) $stats['tarif_min'], 3)); ?> <small class="stat-unit">à <?php echo e(number_format((float) $stats['tarif_max'], 3)); ?> DT</small></strong>
+    <span>Tarifs</span>
+  </li>
+</ul>
 
 <section class="table-card-custom" aria-label="Lignes de transport">
   <form method="get" action="index.php" class="table-header-control transport-filter" novalidate>

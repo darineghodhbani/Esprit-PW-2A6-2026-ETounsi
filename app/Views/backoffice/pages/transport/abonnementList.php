@@ -10,26 +10,23 @@ $filtreActif = $statut !== '' || $idBureau > 0 || $recherche !== '';
   </div>
 </div>
 
-<div class="row g-4 mb-4">
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">En attente de paiement</span><span class="stat-icone stat-jaune"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo (int) $stats['en_attente']; ?></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Actifs aujourd’hui</span><span class="stat-icone stat-rouge"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo (int) $stats['actifs']; ?></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Montant encaissé</span><span class="stat-icone stat-gris"><i class="bi bi-cash-coin" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo e(number_format((float) $stats['encaisse'], 3, '.', ' ')); ?> <small class="stat-unit">DT</small></div>
-    </div>
-  </div>
-</div>
+<ul class="pa-metrics transport-metrics mb-4" aria-label="Chiffres des abonnements">
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+    <strong><?php echo (int) $stats['en_attente']; ?></strong>
+    <span>En attente de paiement</span>
+  </li>
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></span>
+    <strong><?php echo (int) $stats['actifs']; ?></strong>
+    <span>Actifs aujourd’hui</span>
+  </li>
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+    <strong><?php echo e(number_format((float) $stats['encaisse'], 3, '.', ' ')); ?> <small class="stat-unit">DT</small></strong>
+    <span>Montant encaissé</span>
+  </li>
+</ul>
 
 <section class="table-card-custom" aria-label="Abonnements">
   <form method="get" action="index.php" class="table-header-control transport-filter" novalidate>

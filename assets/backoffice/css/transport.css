@@ -127,3 +127,8 @@
         padding-top: 0;
     }
 }
+
+/* Chiffres en haut des pages Transport : mêmes tuiles que Poste et Finances (.pa-metric, poste.css). */
+.transport-metrics.pa-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}

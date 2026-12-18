@@ -9,26 +9,23 @@
   </a>
 </div>
 
-<div class="row g-4 mb-4">
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Horaires enregistrés</span><span class="stat-icone stat-rouge"><i class="bi bi-clock" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo (int) $stats['total']; ?></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Circulent aujourd’hui</span><span class="stat-icone stat-jaune"><i class="bi bi-calendar-check" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo (int) $nbAujourdhui; ?></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-4">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Aller / Retour</span><span class="stat-icone stat-gris"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo (int) $stats['aller']; ?> <small class="stat-unit">/ <?php echo (int) $stats['retour']; ?></small></div>
-    </div>
-  </div>
-</div>
+<ul class="pa-metrics transport-metrics mb-4" aria-label="Chiffres des horaires">
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-clock" aria-hidden="true"></i></span>
+    <strong><?php echo (int) $stats['total']; ?></strong>
+    <span>Horaires enregistrés</span>
+  </li>
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+    <strong><?php echo (int) $nbAujourdhui; ?></strong>
+    <span>Circulent aujourd’hui</span>
+  </li>
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
+    <strong><?php echo (int) $stats['aller']; ?> <small class="stat-unit">/ <?php echo (int) $stats['retour']; ?></small></strong>
+    <span>Aller / Retour</span>
+  </li>
+</ul>
 
 <section class="table-card-custom" aria-label="Horaires">
   <form method="get" action="index.php" class="table-header-control transport-filter" novalidate>
