@@ -5,20 +5,18 @@
   </div>
 </div>
 
-<div class="row g-4 mb-4">
-  <div class="col-12 col-sm-6">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Bureaux placés sur la carte</span><span class="stat-icone stat-rouge"><i class="bi bi-geo-alt" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo (int) $nbPlaces; ?> <small class="stat-unit">/ <?php echo count($bureaux); ?></small></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-6">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Bureaux à placer</span><span class="stat-icone stat-jaune"><i class="bi bi-envelope" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo count($bureaux) - (int) $nbPlaces; ?></div>
-    </div>
-  </div>
-</div>
+<ul class="pa-metrics transport-metrics mb-4" aria-label="Chiffres des bureaux sur la carte">
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+    <strong><?php echo (int) $nbPlaces; ?> <small class="stat-unit">/ <?php echo count($bureaux); ?></small></strong>
+    <span>Bureaux placés sur la carte</span>
+  </li>
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+    <strong><?php echo count($bureaux) - (int) $nbPlaces; ?></strong>
+    <span>Bureaux à placer</span>
+  </li>
+</ul>
 
 <section class="card border-light shadow-sm p-3 mb-4" aria-label="Carte des bureaux de poste">
   <div class="carte-station" id="carte-bureaux" dir="ltr" data-carte-bureaux role="img" aria-label="Carte des bureaux de poste placés"></div>

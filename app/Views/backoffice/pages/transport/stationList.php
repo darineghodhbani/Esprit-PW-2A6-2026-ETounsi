@@ -9,20 +9,18 @@
   </a>
 </div>
 
-<div class="row g-4 mb-4">
-  <div class="col-12 col-sm-6">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Stations enregistrées</span><span class="stat-icone stat-rouge"><i class="bi bi-geo-alt" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo (int) $stats['total']; ?></div>
-    </div>
-  </div>
-  <div class="col-12 col-sm-6">
-    <div class="card card-stat">
-      <div class="card-header"><span class="stat-label">Lignes desservies</span><span class="stat-icone stat-jaune"><i class="bi bi-bus-front" aria-hidden="true"></i></span></div>
-      <div class="stat-value"><?php echo (int) $stats['lignes']; ?> <small class="stat-unit">/ <?php echo count($lignes); ?></small></div>
-    </div>
-  </div>
-</div>
+<ul class="pa-metrics transport-metrics mb-4" aria-label="Chiffres des stations">
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+    <strong><?php echo (int) $stats['total']; ?></strong>
+    <span>Stations enregistrées</span>
+  </li>
+  <li class="pa-metric">
+    <span class="pa-metric-icon"><i class="bi bi-bus-front" aria-hidden="true"></i></span>
+    <strong><?php echo (int) $stats['lignes']; ?> <small class="stat-unit">/ <?php echo count($lignes); ?></small></strong>
+    <span>Lignes desservies</span>
+  </li>
+</ul>
 
 <section class="table-card-custom" aria-label="Stations">
   <form method="get" action="index.php" class="table-header-control transport-filter" novalidate>
