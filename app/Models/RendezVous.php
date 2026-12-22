@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** Entité métier du rendez-vous demandé pour une démarche municipale. */
+/** Entité métier du rendez-vous demandé pour une démarche ; il référence la demande concernée. */
 final class RendezVous
 {
     public const STATUTS = ['en_attente', 'confirme', 'refuse', 'annule'];

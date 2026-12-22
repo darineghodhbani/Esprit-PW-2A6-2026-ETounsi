@@ -1,0 +1,187 @@
+/* Présentation des écrans Municipalité uniquement. */
+.muni-ui {
+  --muni-ink: #17334a;
+  --muni-muted: #52697a;
+  --muni-accent: #176a70;
+  --muni-line: #d7e3e5;
+  --muni-paper: #fff;
+  color: var(--muni-ink);
+}
+.muni-ui .muni-heading {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(1.5rem, 3.5vw, 2.8rem);
+  margin: 0 0 1.6rem;
+  border: 1px solid #325b69;
+  border-radius: 24px;
+  background: linear-gradient(115deg, #16394e, #17666b);
+  color: #fff;
+  box-shadow: 0 12px 30px #17334a19;
+}
+.muni-ui .muni-heading::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 280px;
+  height: 280px;
+  right: -85px;
+  top: -120px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  box-shadow: 0 0 0 30px #ffffff0c, 0 0 0 62px #ffffff0a, 0 0 0 98px #ffffff08;
+}
+.muni-ui .muni-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .85rem;
+  padding: .35rem .75rem;
+  border: 1px solid #ffffff50;
+  border-radius: 100px;
+  background: #ffffff16;
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.muni-ui .muni-heading h1 {
+  margin: 0 0 .6rem;
+  color: #fff;
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.muni-ui .muni-heading p {
+  max-width: 68ch;
+  margin: 0;
+  color: #e0f1f0;
+  line-height: 1.55;
+}
+.muni-ui .muni-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .7rem;
+  margin-top: 1.2rem;
+}
+.muni-ui .muni-heading .muni-action {
+  display: inline-flex;
+  align-items: center;
+  padding: .65rem 1rem;
+  border: 1px solid #fff;
+  border-radius: 12px;
+  background: #fff;
+  color: #173b4b;
+  font-weight: 700;
+  text-decoration: none;
+}
+.muni-ui .muni-heading .muni-action:hover { background: #e1f2ef; }
+.muni-ui .muni-section-title {
+  margin: 1.8rem 0 .9rem;
+  color: var(--muni-ink);
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-weight: 750;
+}
+.muni-ui .muni-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 1rem;
+}
+.muni-ui .muni-card,
+.muni-ui .content-panel,
+.muni-ui .poste-form-card {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--muni-line);
+  border-radius: 18px;
+  background: var(--muni-paper);
+  color: var(--muni-ink);
+  box-shadow: 0 5px 18px #17334a0b;
+}
+.muni-ui .muni-card h2,
+.muni-ui .muni-card h3 { color: var(--muni-ink); font-weight: 720; }
+.muni-ui .muni-card p { color: var(--muni-muted); line-height: 1.5; }
+.muni-ui a.muni-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .55rem;
+  color: var(--muni-ink);
+  text-decoration: none;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.muni-ui a.muni-card:hover {
+  border-color: var(--muni-accent);
+  box-shadow: 0 9px 22px #176a7022;
+  transform: translateY(-2px);
+}
+.muni-ui .muni-tag {
+  display: inline-block;
+  padding: .3rem .65rem;
+  border-radius: 100px;
+  background: #e2f3ef;
+  color: #14564e;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.muni-ui .muni-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem .8rem;
+  margin: .6rem 0;
+  color: var(--muni-muted);
+  font-size: .9rem;
+}
+.muni-ui .muni-empty {
+  padding: 1.3rem;
+  border: 1px dashed #a8bfc6;
+  border-radius: 16px;
+  background: #f2f8f8;
+  color: var(--muni-muted);
+}
+.muni-ui .search-form {
+  border: 1px solid var(--muni-line);
+  border-radius: 14px;
+  background: #fff;
+}
+.muni-ui .muni-card details { margin-top: .8rem; }
+.muni-ui .muni-card summary { cursor: pointer; font-weight: 650; color: var(--muni-accent); }
+.muni-ui .muni-table {
+  overflow-x: auto;
+  padding: .5rem;
+  border: 1px solid var(--muni-line);
+  border-radius: 16px;
+  background: #fff;
+}
+.muni-ui .muni-table table { margin: 0; }
+.muni-ui .muni-table thead th {
+  background: #e9f2f2;
+  color: #244c56;
+  white-space: nowrap;
+}
+.muni-ui :focus-visible { outline: 3px solid #26858e; outline-offset: 3px; }
+.workspace-sidebar.muni-sidebar {
+  border-color: #cddfe0;
+  background: linear-gradient(160deg, #f4fbfa, #e8f2f1);
+}
+.workspace-sidebar.muni-sidebar nav a[aria-current="page"] {
+  background: #17666b;
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .muni-ui a.muni-card { transition: none; }
+}
+
+@media (max-width: 860px) {
+  .workspace-sidebar.muni-sidebar nav {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .workspace-sidebar.muni-sidebar nav a {
+    flex: 0 1 auto;
+    white-space: normal;
+  }
+}

@@ -121,6 +121,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('form').forEach(function (form) {
+            if (form.hasAttribute('data-municipalite-validation')) return;
             form.addEventListener('submit', function (event) {
                 var customValid = validateForm(form);
                 var nativeValid = form.checkValidity();

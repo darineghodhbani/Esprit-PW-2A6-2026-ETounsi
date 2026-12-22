@@ -1,4 +1,4 @@
-<aside class="workspace-sidebar">
+<aside class="workspace-sidebar muni-sidebar">
   <p class="eyebrow">Municipalité</p>
   <?php if($utilisateur): ?><div class="sidebar-person"><?= et_icon('user') ?><div><strong><?= e(trim(($utilisateur['prenom']??'').' '.$utilisateur['nom'])) ?></strong><small><?= e($utilisateur['email']) ?></small></div></div><?php endif; ?>
   <nav aria-label="Services municipaux">
