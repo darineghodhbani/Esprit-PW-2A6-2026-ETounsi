@@ -9,6 +9,9 @@ require_once __DIR__ . '/../Models/PaiementMunicipal.php';
 require_once __DIR__ . '/../Models/NotificationMunicipale.php';
 require_once __DIR__ . '/../Models/RelationMunicipaliteCNAM.php';
 require_once __DIR__ . '/../Models/RelationMunicipaliteFinances.php';
+require_once __DIR__ . '/../Models/MetiersMunicipalite.php';
+require_once __DIR__ . '/../Models/RecuMunicipalPdf.php';
+require_once __DIR__ . '/../Models/KonnectMunicipalite.php';
 require_once __DIR__ . '/ProprieteController.php';
 require_once __DIR__ . '/ImpotController.php';
 
@@ -335,6 +338,7 @@ class MunicipaliteModuleController extends Controller
                 $request->getIdPropriete(),
             ]);
             $requestId = (int) $db->lastInsertId();
+            MetiersMunicipalite::historique($db, $requestId, $this->citoyenId(), 'Depot', null, 'en_attente');
             if ($request->getIdPropriete() !== null) {
                 RelationMunicipaliteFinances::lier($db, $requestId, $request->getIdPropriete());
             }
@@ -385,6 +389,8 @@ class MunicipaliteModuleController extends Controller
     /** Métier citoyen : retrouver ses demandes et notifications, sans voir celles d'autrui. */
     public function suivi(): void
     {
+        // Vérifie les rappels dus pour ce citoyen, même sans tâche planifiée.
+        MetiersMunicipalite::envoyerRappels($this->db(), $this->citoyenId());
         // R (Read) + JOINTURES : demande et service sont requis (JOIN) ; paiement/document sont facultatifs (LEFT JOIN).
         // Le filtre par id_citoyen empêche d'afficher le dossier d'un autre compte.
         $query = $this->db()->prepare('SELECT d.*, s.libelle, s.frais, s.mode_traitement, p.statut AS paiement_statut, p.id_paiement, p.reference AS paiement_reference, doc.statut AS document_statut, doc.type_document AS document_type FROM municipalite_demande d JOIN municipalite_service s ON s.id_service = d.id_service LEFT JOIN municipalite_paiement p ON p.id_demande = d.id_demande LEFT JOIN municipalite_document doc ON doc.id_demande = d.id_demande WHERE d.id_citoyen = ? ORDER BY d.date_depot DESC, d.id_demande DESC');
@@ -430,21 +436,136 @@ class MunicipaliteModuleController extends Controller
 
         $this->renderFront('municipalite/recu', compact('demande', 'details', 'currentPage', 'title', 'carteActive', 'demoActive'));
     }
-    /** Initialise le paiement en ligne si Konnect est configuré dans config.local.php. */
-    public function payer(): void {
-        $id=(int)($_POST['id_demande']??0);$q=$this->db()->prepare('SELECT p.*,d.id_citoyen FROM municipalite_paiement p JOIN municipalite_demande d ON d.id_demande=p.id_demande WHERE p.id_demande=? AND d.id_citoyen=? AND p.statut="en_attente"');$q->execute([$id,$this->citoyenId()]);$p=$q->fetch();
-        if(!$p){$this->flash('warning','Aucun paiement en attente pour cette demande.');$this->redirect('municipalite-suivi');}
-        $cfg=is_file(__DIR__.'/../../config.local.php')?require __DIR__.'/../../config.local.php':[];
-        if(!empty($cfg['konnect_api_key'])&&!empty($cfg['konnect_wallet_id'])){
-            try{$root=rtrim((string)($cfg['public_url']??''),'/').'/index.php';if($root==='/index.php')throw new RuntimeException('Définissez public_url dans config.local.php.');$payload=['receiverWalletId'=>$cfg['konnect_wallet_id'],'token'=>'TND','amount'=>(int)round((float)$p['montant']*1000),'type'=>'immediate','description'=>'Frais de demande municipale #'.$id,'acceptedPaymentMethods'=>['bank_card'],'lifespan'=>20,'checkoutForm'=>true,'addPaymentFeesToAmount'=>false,'orderId'=>'ETM-'.$id.'-'.$p['id_paiement'],'successUrl'=>$root.'?page=municipalite-paiement-retour&id='.$id,'failUrl'=>$root.'?page=municipalite-paiement-retour&id='.$id.'&cancel=1'];$ctx=stream_context_create(['http'=>['method'=>'POST','header'=>"Accept: application/json\r\nContent-Type: application/json\r\nx-api-key: ".$cfg['konnect_api_key']."\r\n",'content'=>json_encode($payload),'timeout'=>20,'ignore_errors'=>true]]);$raw=file_get_contents(rtrim($cfg['konnect_api_base']??'https://api.sandbox.konnect.network/api/v2','/').'/payments/init-payment',false,$ctx);$j=json_decode((string)$raw,true);$pay=$j['payment']??$j;if(empty($pay['payUrl'])||empty($pay['paymentRef'])||!str_ends_with(strtolower((string)parse_url($pay['payUrl'],PHP_URL_HOST)),'konnect.network'))throw new RuntimeException('Lien hébergé Konnect absent ou invalide.');$u=$this->db()->prepare('UPDATE municipalite_paiement SET mode_paiement="konnect",reference=? WHERE id_paiement=?');$u->execute([$pay['paymentRef'],$p['id_paiement']]);header('Location: '.$pay['payUrl']);exit;}catch(Throwable $e){$this->flash('danger','Paiement Konnect non initialisé. Vérifiez sa configuration puis réessayez.');error_log('Konnect municipalite: '.$e->getMessage());$this->redirect('municipalite-suivi');}
+    /** Télécharge le récépissé du citoyen connecté. */
+    public function recuPdf(): void
+    {
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
+        $query = $this->db()->prepare('SELECT d.*,s.libelle,s.frais,p.statut AS paiement_statut,
+            p.reference AS paiement_reference FROM municipalite_demande d
+            JOIN municipalite_service s ON s.id_service=d.id_service
+            LEFT JOIN municipalite_paiement p ON p.id_demande=d.id_demande
+            WHERE d.id_demande=? AND d.id_citoyen=?');
+        $query->execute([$id, $this->citoyenId()]);
+        $demande = $query->fetch();
+        if (!$demande) {
+            http_response_code(404);
+            exit('Récépissé introuvable.');
         }
-        $this->flash('info','Paiement de démonstration uniquement : ajoutez vos identifiants Konnect dans config.local.php pour activer le règlement par carte.');$this->redirect('municipalite-suivi');
+        $details = json_decode((string) $demande['precision_demande'], true) ?: [];
+        $pdf = RecuMunicipalPdf::generer($demande, $details);
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="municipalite-DM-' . $id . '.pdf"');
+        header('Cache-Control: private, no-store');
+        header('Content-Length: ' . strlen($pdf));
+        echo $pdf;
+        exit;
     }
-    public function retourPaiement(): void {
-        $id=(int)($_GET['id']??0);$q=$this->db()->prepare('SELECT p.*,d.id_citoyen FROM municipalite_paiement p JOIN municipalite_demande d ON d.id_demande=p.id_demande WHERE p.id_demande=? AND d.id_citoyen=?');$q->execute([$id,$this->citoyenId()]);$p=$q->fetch();if(!$p){$this->redirect('municipalite-suivi');}
-        if(isset($_GET['cancel'])){$this->flash('warning','Paiement interrompu : aucun règlement n’a été confirmé.');$this->redirect('municipalite-suivi');}
-        $cfg=is_file(__DIR__.'/../../config.local.php')?require __DIR__.'/../../config.local.php':[];try{$ctx=stream_context_create(['http'=>['method'=>'GET','header'=>"Accept: application/json\r\nx-api-key: ".($cfg['konnect_api_key']??'')."\r\n",'timeout'=>20,'ignore_errors'=>true]]);$raw=file_get_contents(rtrim($cfg['konnect_api_base']??'https://api.sandbox.konnect.network/api/v2','/').'/payments/'.rawurlencode((string)$p['reference']),false,$ctx);$json=json_decode((string)$raw,true);$pay=$json['payment']??[];$expected='ETM-'.$id.'-'.$p['id_paiement'];$success=false;foreach(($pay['transactions']??[]) as $tx)if(($tx['status']??'')==='success')$success=true;$ok=($pay['status']??'')==='completed'&&($pay['token']??'')==='TND'&&(int)($pay['amount']??-1)===(int)round((float)$p['montant']*1000)&&(int)($pay['reachedAmount']??-1)>=(int)round((float)$p['montant']*1000)&&($pay['orderId']??'')===$expected&&$success;if($ok){$this->db()->prepare('UPDATE municipalite_paiement SET statut="payee",paye_le=NOW() WHERE id_paiement=? AND statut="en_attente"')->execute([$p['id_paiement']]);$this->flash('success','Paiement par carte confirmé.');}else $this->flash('warning','Le paiement n’est pas encore confirmé par Konnect.');}catch(Throwable $e){$this->flash('danger','La confirmation de paiement est momentanément indisponible.');}
-        $this->redirect('municipalite-recu',['id'=>$id]);
+
+    /** Tableau de bord réservé aux administrateurs. */
+    public function statistiquesAdmin(): void
+    {
+        CitoyenController::requireAdmin();
+        $statistiques = MetiersMunicipalite::statistiques($this->db());
+        $historique = MetiersMunicipalite::listeHistorique($this->db());
+        $currentPage = 'admin-municipalite-statistiques';
+        $title = 'Pilotage municipal · Back Office';
+        $this->renderBack('municipalite/statistiques', compact('statistiques', 'historique', 'currentPage', 'title'));
+    }
+
+    /** Initialise le paiement en ligne si Konnect est configuré dans config.local.php. */
+    public function payer(): void
+    {
+        $id = (int) ($_POST['id_demande'] ?? 0);
+        $query = $this->db()->prepare('SELECT p.* FROM municipalite_paiement p
+            JOIN municipalite_demande d ON d.id_demande=p.id_demande
+            WHERE p.id_demande=? AND d.id_citoyen=? AND p.statut="en_attente"');
+        $query->execute([$id, $this->citoyenId()]);
+        $paiement = $query->fetch();
+        if (!$paiement) {
+            $this->flash('warning', 'Aucun paiement en attente pour cette demande.');
+            $this->redirect('municipalite-suivi');
+        }
+        try {
+            $config = KonnectMunicipalite::config();
+            $root = rtrim((string) ($config['public_url'] ?? ''), '/');
+            if (!$root || empty($config['konnect_wallet_id'])) {
+                throw new RuntimeException('Configuration Konnect incomplète.');
+            }
+            $payload = [
+                'receiverWalletId' => $config['konnect_wallet_id'], 'token' => 'TND',
+                'amount' => (int) round((float) $paiement['montant'] * 1000),
+                'type' => 'immediate', 'description' => 'Frais municipaux #' . $id,
+                'acceptedPaymentMethods' => ['bank_card'], 'lifespan' => 20,
+                'checkoutForm' => true, 'addPaymentFeesToAmount' => false,
+                'orderId' => 'ETM-' . $id . '-' . $paiement['id_paiement'],
+                'successUrl' => $root . '/index.php?page=municipalite-paiement-retour&id=' . $id,
+                'failUrl' => $root . '/index.php?page=municipalite-paiement-retour&id=' . $id . '&cancel=1',
+            ];
+            if (str_starts_with($root, 'https://')) {
+                $payload['webhook'] = $root . '/index.php?page=municipalite-konnect-webhook';
+            }
+            $response = KonnectMunicipalite::api($config, '/payments/init-payment', $payload);
+            $url = $response['payUrl'] ?? '';
+            $reference = $response['paymentRef'] ?? '';
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+            if (parse_url($url, PHP_URL_SCHEME) !== 'https'
+                || ($host !== 'konnect.network' && !str_ends_with($host, '.konnect.network'))
+                || !preg_match('/^[a-f0-9]{24}$/i', $reference)) {
+                throw new RuntimeException('Réponse de paiement invalide.');
+            }
+            $this->db()->prepare('UPDATE municipalite_paiement SET mode_paiement="konnect",reference=?
+                WHERE id_paiement=? AND statut="en_attente"')->execute([$reference, $paiement['id_paiement']]);
+            header('Location: ' . $url);
+            exit;
+        } catch (Throwable $e) {
+            error_log('Konnect municipalité : ' . $e->getMessage());
+            $this->flash('danger', 'Paiement Konnect indisponible. Vérifiez la configuration.');
+            $this->redirect('municipalite-suivi');
+        }
+    }
+
+    public function retourPaiement(): void
+    {
+        $id = (int) ($_GET['id'] ?? 0);
+        $query = $this->db()->prepare('SELECT p.reference FROM municipalite_paiement p
+            JOIN municipalite_demande d ON d.id_demande=p.id_demande
+            WHERE p.id_demande=? AND d.id_citoyen=? AND p.mode_paiement="konnect"');
+        $query->execute([$id, $this->citoyenId()]);
+        $reference = $query->fetchColumn();
+        if (!$reference) $this->redirect('municipalite-suivi');
+        try {
+            $ok = KonnectMunicipalite::confirmer($this->db(), (string) $reference, KonnectMunicipalite::config());
+            $this->flash($ok ? 'success' : 'warning', $ok ? 'Paiement confirmé.' : 'Paiement non confirmé.');
+        } catch (Throwable $e) {
+            $this->flash('warning', 'La confirmation est momentanément indisponible.');
+        }
+        $this->redirect('municipalite-recu', ['id' => $id]);
+    }
+
+    public function webhookKonnect(): void
+    {
+        $reference = $_GET['payment_ref'] ?? '';
+        if (!is_string($reference) || !preg_match('/^[a-f0-9]{24}$/i', $reference)) {
+            http_response_code(400);
+            exit('Référence invalide.');
+        }
+        try {
+            $ok = KonnectMunicipalite::confirmer($this->db(), $reference, KonnectMunicipalite::config());
+            if ($ok && $this->citoyenId() > 0) {
+                $query = $this->db()->prepare('SELECT p.id_demande FROM municipalite_paiement p
+                    JOIN municipalite_demande d ON d.id_demande=p.id_demande
+                    WHERE p.reference=? AND d.id_citoyen=?');
+                $query->execute([$reference, $this->citoyenId()]);
+                $id = $query->fetchColumn();
+                if ($id) $this->redirect('municipalite-recu', ['id' => $id]);
+            }
+            http_response_code($ok ? 200 : 409);
+            echo $ok ? 'Paiement confirmé.' : 'Paiement non confirmé.';
+        } catch (Throwable $e) {
+            error_log('Webhook municipal : ' . $e->getMessage());
+            http_response_code(503);
+            echo 'Confirmation indisponible.';
+        }
     }
     /** Paiement fictif réservé au développement : aucune carte ni somme réelle n'est débitée. */
     public function payerDemo(): void {
@@ -458,18 +579,19 @@ class MunicipaliteModuleController extends Controller
     {
         CitoyenController::requireAdmin();
         // R (Read) + JOINTURES : associe chaque demande à son service et son citoyen ; le paiement peut être absent.
-        $sql = 'SELECT d.*, s.libelle, c.nom AS citoyen_nom, c.prenom, c.email, p.statut AS paiement_statut
-                FROM municipalite_demande d
-                JOIN municipalite_service s ON s.id_service = d.id_service
-                JOIN citoyen c ON c.id_citoyen = d.id_citoyen
-                LEFT JOIN municipalite_paiement p ON p.id_demande = d.id_demande
-                ORDER BY d.date_depot DESC, d.id_demande DESC';
-        $demandes = $this->db()->query($sql)->fetchAll();
+        $filtres = ['q' => mb_substr(posteText($_GET, 'q'), 0, 100),
+            'statut' => posteText($_GET, 'statut'), 'du' => posteText($_GET, 'du'), 'au' => posteText($_GET, 'au')];
+        if (!in_array($filtres['statut'], ['', 'en_attente', 'en_cours', 'approuvee', 'document_pret', 'rejetee', 'annulee'], true)) $filtres['statut'] = '';
+        foreach (['du', 'au'] as $cle) {
+            $date = DateTimeImmutable::createFromFormat('!Y-m-d', $filtres[$cle]);
+            if (!$date || $date->format('Y-m-d') !== $filtres[$cle]) $filtres[$cle] = '';
+        }
+        $demandes = MetiersMunicipalite::rechercher($this->db(), $filtres);
         $currentPage = 'admin-demandes-municipales';
         $title = 'Demandes municipales · Back Office';
         $peutTraiter = true;
 
-        $this->renderBack('municipalite/demandes', compact('demandes', 'currentPage', 'title', 'peutTraiter'));
+        $this->renderBack('municipalite/demandes', compact('demandes', 'filtres', 'currentPage', 'title', 'peutTraiter'));
     }
     /** Back Office : met à jour l'état d'un dossier et avertit le citoyen du changement. */
     public function relationsCNAMAdmin(): void
@@ -534,6 +656,7 @@ class MunicipaliteModuleController extends Controller
             ->execute([$status, $status, $id]);
 
         if ($before['statut'] !== $status) {
+            MetiersMunicipalite::historique($db, $id, $this->citoyenId(), 'Changement de statut', $before['statut'], $status);
             $messages = [
                 'en_cours' => 'Votre demande est en cours de traitement.',
                 'approuvee' => 'Votre demande a été approuvée.',
@@ -554,10 +677,37 @@ class MunicipaliteModuleController extends Controller
     {
         CitoyenController::requireAdmin();
         // R (Read) admin : afficher aussi les services inactifs pour permettre leur réactivation/modification.
-        $services = $this->db()->query('SELECT * FROM municipalite_service ORDER BY id_service')->fetchAll();
+        $services = $this->db()->query('SELECT s.*,
+            (SELECT COUNT(*) FROM municipalite_demande d WHERE d.id_service=s.id_service) AS nombre_demandes
+            FROM municipalite_service s ORDER BY s.actif DESC,s.id_service')->fetchAll();
         $currentPage = 'admin-services-municipaux';
         $title = 'Services municipaux · Back Office';
         $this->renderBack('municipalite/services-admin', compact('services', 'currentPage', 'title'));
+    }
+
+    /** Actions réservées à l'administrateur sur la publication des services. */
+    public function gererServiceAdmin(): void
+    {
+        CitoyenController::requireAdmin();
+        $id = filter_var($_POST['id_service'] ?? null, FILTER_VALIDATE_INT) ?: 0;
+        $action = is_string($_POST['action_service'] ?? null) ? $_POST['action_service'] : '';
+        try {
+            $resultat = MunicipaliteService::gerer($this->db(), $id, $action);
+        } catch (PDOException $e) {
+            error_log('Gestion service municipal : ' . $e->getMessage());
+            $this->flash('danger', 'Action impossible. Le service a été conservé.');
+            $this->redirect('admin-services');
+        }
+        if ($resultat === 'utilise') {
+            $this->flash('warning', 'Ce service possède des demandes. Archivez-le pour conserver leur historique.');
+        } elseif ($resultat !== 'ok') {
+            $this->flash('danger', 'Service ou action invalide.');
+        } else {
+            $messages = ['activer' => 'Service publié.', 'archiver' => 'Service archivé.', 'supprimer' => 'Service supprimé.'];
+            auditEvenement('MUNICIPALITE_SERVICE_ACTION', $messages[$action], $id);
+            $this->flash('success', $messages[$action]);
+        }
+        $this->redirect('admin-services');
     }
 
     /**

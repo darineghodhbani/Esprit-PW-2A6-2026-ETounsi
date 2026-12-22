@@ -63,6 +63,11 @@
   }
 
   function initialize() {
+    document.querySelectorAll('[data-municipalite-confirm]').forEach(button => {
+      button.addEventListener('click', event => {
+        if (!window.confirm(button.dataset.municipaliteConfirm)) event.preventDefault();
+      });
+    });
     document.querySelectorAll('form[data-municipalite-validation]').forEach(form => {
       // Les messages sont affichés par JavaScript sous les champs.
       form.noValidate = true;

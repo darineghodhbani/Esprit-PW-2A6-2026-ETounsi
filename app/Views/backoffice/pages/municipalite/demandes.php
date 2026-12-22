@@ -6,6 +6,26 @@
   <p>Les comptes Administrateur peuvent consulter et traiter toutes les demandes municipales. Chaque changement de statut déclenche une notification au citoyen.</p>
 </section>
 
+<form method="get" action="index.php" class="content-panel mt-4 p-3 d-flex flex-wrap gap-2 align-items-end">
+  <input type="hidden" name="page" value="admin-demandes-municipales">
+  <label>Référence, citoyen ou service
+    <input class="form-control" name="q" maxlength="100" value="<?= e($filtres['q']) ?>">
+  </label>
+  <label>Statut
+    <select class="form-select" name="statut">
+      <option value="">Tous</option>
+      <?php foreach (['en_attente','en_cours','approuvee','document_pret','rejetee','annulee'] as $s): ?>
+        <option value="<?= e($s) ?>" <?= $filtres['statut'] === $s ? 'selected' : '' ?>><?= e(str_replace('_', ' ', $s)) ?></option>
+      <?php endforeach; ?>
+    </select>
+  </label>
+  <label>Du <input class="form-control" type="date" name="du" value="<?= e($filtres['du']) ?>"></label>
+  <label>Au <input class="form-control" type="date" name="au" value="<?= e($filtres['au']) ?>"></label>
+  <button class="button button-dark" type="submit">Filtrer</button>
+  <a class="button button-light" href="index.php?page=admin-demandes-municipales">Réinitialiser</a>
+</form>
+<p class="mt-3" role="status"><?= count($demandes) ?> dossier(s) affiché(s), limite de 500.</p>
+
 <?php if ($demandes === []): ?>
   <section class="content-panel mt-4 p-4" role="status" aria-labelledby="demandes-vides-title">
     <h2 class="h5" id="demandes-vides-title">Aucune demande municipale pour le moment</h2>

@@ -17,6 +17,7 @@ $menu = [
         ['page' => 'admin-abonnements', 'label' => 'Abonnements', 'icone' => 'bi-ticket-perforated'],
     ]],
     ['section' => 'Municipalité', 'module' => 'municipalite', 'items' => [
+        ['page' => 'admin-municipalite-statistiques', 'label' => 'Statistiques et historique', 'icone' => 'bi-bar-chart'],
         ['page' => 'admin-services', 'label' => 'Services', 'icone' => 'bi-building'],
         ['page' => 'admin-demandes-municipales', 'label' => 'Demandes', 'icone' => 'bi-inbox'],
         ['page' => 'admin-municipalite-relations-cnam', 'label' => 'Relation CNAM', 'icone' => 'bi-heart-pulse'],

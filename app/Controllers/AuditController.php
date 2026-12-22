@@ -17,6 +17,8 @@ class AuditController extends Controller {
         'ACCOUNT_ACTIVATED' => 'Activation du compte',
         'ACCESS_DENIED' => 'Accès refusé',
         'ABONNEMENT_PAYE' => 'Paiement d’un abonnement transport',
+        'MUNICIPALITE_SERVICE_SAVED' => 'Création ou modification d’un service municipal',
+        'MUNICIPALITE_SERVICE_ACTION' => 'Publication, archivage ou suppression d’un service municipal',
     ];
 
     private PDO $db;
