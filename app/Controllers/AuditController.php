@@ -24,6 +24,8 @@ class AuditController extends Controller {
         'RDV_POSTE_ANNULE' => 'Annulation d’un rendez-vous postal',
         'RDV_POSTE_HONORE' => 'Présence au rendez-vous postal',
         'ABONNEMENT_PAYE' => 'Paiement d’un abonnement transport',
+        'MUNICIPALITE_SERVICE_SAVED' => 'Création ou modification d’un service municipal',
+        'MUNICIPALITE_SERVICE_ACTION' => 'Publication, archivage ou suppression d’un service municipal',
     ];
 
     private PDO $db;

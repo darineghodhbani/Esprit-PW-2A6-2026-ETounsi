@@ -1,5 +1,5 @@
--- Sépare les liens métier Municipalité–CNAM et Municipalité–Finances.
--- Migration additive : les nouvelles lignes sont reconstruites depuis les clés des modules.
+-- Relations municipales. À importer après le schéma Municipalité, CNAM et Finances.
+-- Cette migration conserve les données existantes.
 SET NAMES utf8mb4;
 
 CREATE TABLE IF NOT EXISTS municipalite_relation_cnam (
@@ -31,27 +31,21 @@ CREATE TABLE IF NOT EXISTS municipalite_relation_finances (
     REFERENCES propriete(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Reprise CNAM depuis les liens document_cnam -> municipalite_document existants.
-INSERT IGNORE INTO municipalite_relation_cnam
-  (id_demande_municipale,id_document_municipal,id_document_cnam)
+INSERT IGNORE INTO municipalite_relation_cnam (id_demande_municipale,id_document_municipal,id_document_cnam)
 SELECT m.id_demande,m.id_document,dc.id_document
 FROM document_cnam dc
-JOIN municipalite_document m ON m.id_document=dc.id_document_municipal;
+JOIN municipalite_document m ON m.id_document=dc.id_document_municipal
+JOIN municipalite_demande d ON d.id_demande=m.id_demande
+JOIN beneficiaire b ON b.id_beneficiaire=dc.id_beneficiaire
+JOIN assure_social a ON a.id_assure=b.id_assure AND a.id_citoyen=d.id_citoyen;
 
--- Reprise Finances depuis les demandes qui référencent déjà une propriété.
 INSERT IGNORE INTO municipalite_relation_finances (id_demande_municipale,id_propriete)
-SELECT d.id_demande,d.id_propriete
-FROM municipalite_demande d
-WHERE d.id_propriete IS NOT NULL;
+SELECT d.id_demande,p.id FROM municipalite_demande d
+JOIN propriete p ON p.id=d.id_propriete AND p.id_citoyen=d.id_citoyen;
 
--- Garde le parcours de paiement au guichet Finances pour les demandes en attente.
-UPDATE municipalite_paiement p
-JOIN municipalite_demande d ON d.id_demande=p.id_demande
+-- Oriente les frais liés à une propriété vers le guichet Finances.
+UPDATE municipalite_paiement p JOIN municipalite_demande d ON d.id_demande=p.id_demande
 JOIN municipalite_service s ON s.id_service=d.id_service
 SET p.mode_paiement='finances_guichet'
-WHERE d.id_propriete IS NOT NULL
-  AND s.libelle='Autorisation d’occupation du domaine public'
-  AND p.statut='en_attente';
-
--- L'ancienne table commune n'est plus utilisée ; les liens ont été reconstruits ci-dessus.
-DROP TABLE IF EXISTS municipalite_relation_interadministrative;
+WHERE d.id_propriete IS NOT NULL AND p.statut='en_attente'
+  AND s.libelle='Autorisation d’occupation du domaine public';

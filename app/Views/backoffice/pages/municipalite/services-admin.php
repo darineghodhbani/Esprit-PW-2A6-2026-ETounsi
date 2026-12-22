@@ -1,18 +1,20 @@
-<header class="page-header poste-page-header">
+<?php require dirname(__DIR__, 3) . '/municipalite-ui.php'; ?>
+<div class="muni-ui">
+<header class="muni-heading">
   <div>
-    <span class="poste-hero-label">Back Office · Municipalité</span>
-    <h1 class="page-title">Services et tarifs</h1>
-    <p class="page-subtitle">Ajoutez ou modifiez les démarches affichées dans le Front Office. Les demandes déjà déposées sont conservées.</p>
+    <span class="muni-kicker">Back Office · Municipalité</span>
+    <h1>Services et tarifs</h1>
+    <p>Ajoutez ou modifiez les démarches affichées dans le Front Office. Les demandes déjà déposées sont conservées.</p>
   </div>
-  <div class="poste-table-actions">
-    <a class="btn-custom btn-custom-light text-decoration-none" href="index.php?page=admin-demandes-municipales">Voir les demandes</a>
+  <div class="muni-actions">
+    <a class="muni-action" href="index.php?page=admin-demandes-municipales">Voir les demandes</a>
   </div>
 </header>
 
 <section class="poste-form-card mt-4" aria-labelledby="ajouter-service-title">
-  <h2 class="h4" id="ajouter-service-title">Ajouter un service municipal</h2>
+  <h2 class="muni-section-title" id="ajouter-service-title">Ajouter un service municipal</h2>
   <p class="poste-form-intro">Le nouveau service sera visible dans le Front Office s’il est activé.</p>
-  <form method="post" action="index.php?page=admin-municipalite-service-save">
+  <form method="post" action="index.php?page=admin-municipalite-service-save" data-municipalite-validation>
     <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
     <input type="hidden" name="id_service" value="0">
     <div class="row g-3">
@@ -72,10 +74,11 @@
                 <h3 class="h5 mb-2"><?= e($s['libelle']) ?></h3>
                 <p class="mb-1"><strong>Frais :</strong> <?= e(number_format((float) $s['frais'], 3, ',', ' ')) ?> DT</p>
                 <p class="mb-0"><strong>Publication :</strong> <?= (int) $s['actif'] === 1 ? 'Actif' : 'Inactif' ?></p>
+                <p class="small text-secondary"><?= (int) $s['nombre_demandes'] ?> demande(s) associée(s)</p>
               </div>
               <details>
                 <summary class="btn-custom btn-custom-light">Modifier</summary>
-                <form method="post" action="index.php?page=admin-municipalite-service-save" class="poste-form-card mt-3">
+                <form method="post" action="index.php?page=admin-municipalite-service-save" class="poste-form-card mt-3" data-municipalite-validation>
                   <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
                   <input type="hidden" name="id_service" value="<?= (int) $s['id_service'] ?>">
                   <div class="row g-3">
@@ -91,6 +94,23 @@
                 </form>
               </details>
             </div>
+            <form method="post" action="index.php?page=admin-municipalite-service-gerer" class="d-flex flex-wrap gap-2 mt-3">
+              <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+              <input type="hidden" name="id_service" value="<?= (int) $s['id_service'] ?>">
+              <?php if ((int) $s['actif'] === 1): ?>
+                <button class="btn-custom btn-custom-light" type="submit" name="action_service" value="archiver"
+                  data-municipalite-confirm="Archiver ce service ? Il ne sera plus proposé aux citoyens.">Archiver</button>
+              <?php else: ?>
+                <button class="btn-custom btn-custom-light" type="submit" name="action_service" value="activer">Republier</button>
+              <?php endif; ?>
+              <?php if ((int) $s['nombre_demandes'] === 0): ?>
+                <button class="btn-custom btn-custom-light text-danger" type="submit" name="action_service" value="supprimer"
+                  data-municipalite-confirm="Supprimer définitivement ce service ? Cette action est irréversible.">Supprimer</button>
+              <?php endif; ?>
+            </form>
+            <?php if ((int) $s['nombre_demandes'] > 0): ?>
+              <p class="small text-secondary mt-2">L’archivage conserve les demandes existantes.</p>
+            <?php endif; ?>
             <p class="mt-3 mb-0"><?= e($s['description']) ?></p>
             <p class="small text-secondary mt-2 mb-0"><strong>Pièces :</strong> <?= e($s['pieces_requises']) ?></p>
           </article>
@@ -99,3 +119,5 @@
     </div>
   <?php endif; ?>
 </section>
+</div>
+<script src="assets/frontoffice/js/municipalite-validation.js?v=<?= (int) @filemtime(__DIR__ . '/../../../../../assets/frontoffice/js/municipalite-validation.js') ?>" defer></script>
