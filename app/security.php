@@ -131,8 +131,8 @@ function pageAudit() {
 function auditEvenement($action, $details, $cible = null) {
     try {
         (new AuditController())->log($_SESSION['user_id'] ?? null, $action, $details, $cible);
-    } catch (PDOException $erreur) {
-        // Une panne du journal ne doit pas empêcher un refus d'accès ou une déconnexion.
+    } catch (Throwable $erreur) {
+        // Le journal reste contrôlé, mais une erreur d'audit ne bloque pas l'action métier.
         error_log('Audit indisponible : ' . $erreur->getMessage());
     }
 }

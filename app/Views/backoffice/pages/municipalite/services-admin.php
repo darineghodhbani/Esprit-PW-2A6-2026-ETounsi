@@ -74,6 +74,7 @@
                 <h3 class="h5 mb-2"><?= e($s['libelle']) ?></h3>
                 <p class="mb-1"><strong>Frais :</strong> <?= e(number_format((float) $s['frais'], 3, ',', ' ')) ?> DT</p>
                 <p class="mb-0"><strong>Publication :</strong> <?= (int) $s['actif'] === 1 ? 'Actif' : 'Inactif' ?></p>
+                <p class="small text-secondary"><?= (int) $s['nombre_demandes'] ?> demande(s) associée(s)</p>
               </div>
               <details>
                 <summary class="btn-custom btn-custom-light">Modifier</summary>
@@ -93,6 +94,23 @@
                 </form>
               </details>
             </div>
+            <form method="post" action="index.php?page=admin-municipalite-service-gerer" class="d-flex flex-wrap gap-2 mt-3">
+              <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+              <input type="hidden" name="id_service" value="<?= (int) $s['id_service'] ?>">
+              <?php if ((int) $s['actif'] === 1): ?>
+                <button class="btn-custom btn-custom-light" type="submit" name="action_service" value="archiver"
+                  data-municipalite-confirm="Archiver ce service ? Il ne sera plus proposé aux citoyens.">Archiver</button>
+              <?php else: ?>
+                <button class="btn-custom btn-custom-light" type="submit" name="action_service" value="activer">Republier</button>
+              <?php endif; ?>
+              <?php if ((int) $s['nombre_demandes'] === 0): ?>
+                <button class="btn-custom btn-custom-light text-danger" type="submit" name="action_service" value="supprimer"
+                  data-municipalite-confirm="Supprimer définitivement ce service ? Cette action est irréversible.">Supprimer</button>
+              <?php endif; ?>
+            </form>
+            <?php if ((int) $s['nombre_demandes'] > 0): ?>
+              <p class="small text-secondary mt-2">L’archivage conserve les demandes existantes.</p>
+            <?php endif; ?>
             <p class="mt-3 mb-0"><?= e($s['description']) ?></p>
             <p class="small text-secondary mt-2 mb-0"><strong>Pièces :</strong> <?= e($s['pieces_requises']) ?></p>
           </article>
