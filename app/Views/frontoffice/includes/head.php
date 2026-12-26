@@ -30,6 +30,6 @@
 <?php if (in_array($currentPage ?? '', ['carte-transport', 'abonnement-transport-nouveau'], true)): ?>
 <link rel="stylesheet" href="assets/frontoffice/lib/leaflet/leaflet.css">
 <?php endif; ?>
-<link rel="stylesheet" href="assets/frontoffice/css/liquid.css">
+<link rel="stylesheet" href="assets/frontoffice/css/liquid.css?v=<?= $etVersion('css/liquid.css') ?>">
 <link rel="stylesheet" href="assets/frontoffice/css/cnam-poste.css?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/css/cnam-poste.css') ?>">
 <link rel="stylesheet" href="assets/frontoffice/css/aslema.css?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/css/aslema.css') ?>">

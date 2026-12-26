@@ -20,7 +20,7 @@
                         <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
                         <input type="hidden" name="id" value="<?= (int) $paiement['id_paiement'] ?>">
                         <label class="form-label-custom" for="recu-<?= (int) $paiement['id_paiement'] ?>">Référence du reçu au guichet</label>
-                        <input class="form-control-custom" id="recu-<?= (int) $paiement['id_paiement'] ?>" name="reference_recu" required minlength="3" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9/_.\-]{2,63}">
+                        <input class="form-control-custom" id="recu-<?= (int) $paiement['id_paiement'] ?>" name="reference_recu" required data-message="La référence du reçu contient 3 à 64 caractères : lettres, chiffres, / _ . ou -." minlength="3" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9/_.\-]{2,63}">
                         <label><input type="checkbox" name="reglement_verifie" value="1" required> Règlement vérifié au guichet</label>
                         <button class="btn-custom btn-custom-primary" type="submit">Confirmer le règlement</button>
                     </form>

@@ -41,7 +41,7 @@
             <div class="workspace-content">
                 <h1><?php echo t('account.welcome'); ?> <?php echo e($citoyen['prenom']); ?></h1>
 
-                <?php if ($citoyen['role'] === 'citoyen'): ?><p class="profile-shortcut"><a class="button button-light" href="index.php?page=mon-dossier"><?= e(tr('Mon dossier CNAM', 'ملفي لدى الصندوق')) ?></a></p><?php endif; ?>
+                <?php if ($citoyen['role'] === 'citoyen'): ?><p class="profile-shortcut"><a class="button button-light" href="index.php?page=mon-dossier"><?= e(tr('Mon dossier CNAM', 'ملفي لدى الصندوق')) ?></a> <a class="button button-light" href="index.php?page=mes-documents"><?= e(tr('Mes documents', 'وثائقي')) ?></a></p><?php endif; ?>
 
                 <div class="profile-card surface">
                     <h2><?php echo t('account.infos'); ?></h2>
@@ -73,7 +73,7 @@
                     <?php else: ?><form class="stack" method="post" action="index.php?page=google-start">
                         <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>"><input type="hidden" name="mode" value="link">
                         <label for="google-password"><?= e(tr('Confirmez votre mot de passe actuel', 'تأكيد كلمة المرور الحالية')) ?></label>
-                        <input id="google-password" name="password" type="password" autocomplete="current-password" required>
+                        <input id="google-password" name="password" type="password" autocomplete="current-password" required data-validate="required">
                         <button class="button button-outline" type="submit"><?= e(tr('Lier mon compte Google', 'ربط حساب Google')) ?></button>
                     </form><?php endif; ?>
                 </section><?php endif; ?>
@@ -87,6 +87,7 @@
                         'password' => [t('profil.nouveau_mot_de_passe'), 'password'], 'confirmation' => [t('profil.confirmer_mot_de_passe'), 'password']] as $champ => $info): ?>
                     <div class="field"><label for="<?php echo e($champ); ?>"><?php echo e($info[0]); ?></label>
                         <input id="<?php echo e($champ); ?>" name="<?php echo e($champ); ?>" type="<?php echo e($info[1]); ?>" <?php echo $info[1] !== 'password' ? 'required' : ''; ?>
+                            data-validate="<?php echo e(['nom' => 'required|min:2|max:80', 'email' => 'required|email', 'mot_de_passe_actuel' => 'requisSiRempli:password|requisSiModifie:email', 'password' => 'min:8|max:72', 'confirmation' => 'requisSiRempli:password|match:password'][$champ]); ?>"
                             value="<?php echo e($info[1] === 'password' ? '' : $old[$champ]); ?>"
                             autocomplete="<?php echo $champ === 'mot_de_passe_actuel' ? 'current-password' : ($info[1] === 'password' ? 'new-password' : ($champ === 'email' ? 'email' : 'name')); ?>"
                             <?php echo isset($erreurs[$champ]) ? 'aria-invalid="true" aria-describedby="erreur-' . e($champ) . '"' : ''; ?>>

@@ -100,6 +100,51 @@ class CnamCalculController extends CnamController {
         ];
     }
 
+    /**
+     * Jauge du plafond annuel de l'assuré, pour « Mon dossier ».
+     * utilisé  = accordé cette année pour des soins sous plafond (même règle que le calcul) ;
+     * en cours = part CNAM estimée des demandes déposées ou en étude, sous plafond ;
+     * hors plafond = accordé cette année pour des soins qui ne consomment pas le plafond.
+     * Le plafond affiché n'inclut pas les majorations propres à certains soins.
+     */
+    public function jauge(int $idAssure, ?int $annee = null): array {
+        $annee ??= (int) (new DateTimeImmutable('now', new DateTimeZone('Africa/Tunis')))->format('Y');
+        $famille = $this->famille($idAssure);
+        $personnes = min($famille['a_charge'], self::PLAFOND_PERSONNES_MAX);
+        $plafond = self::PLAFOND_BASE + self::PLAFOND_PAR_PERSONNE * $personnes + self::PLAFOND_PAR_ASCENDANT * $famille['ascendants'];
+        $utilise = $this->dejaUtilise($idAssure, $annee, 0);
+
+        $enCours = 0; $demandesEnCours = 0;
+        $attente = $this->all("SELECT d.id_demande FROM demande_remboursement d JOIN beneficiaire b ON b.id_beneficiaire = d.id_beneficiaire
+            WHERE b.id_assure = ? AND d.statut IN ('DEPOSEE','EN_ETUDE') AND YEAR(d.date_soins) = ?", [$idAssure, $annee]);
+        foreach ($attente as $d) {
+            $c = $this->proposer((int) $d['id_demande']);
+            if ($c === null || $c['hors_plafond']) continue;
+            $enCours += CnamValidation::millimes($c['part_cnam']);
+            $demandesEnCours++;
+        }
+        $h = $this->one("SELECT COALESCE(SUM(dc.montant_accorde),0) AS total
+            FROM demande_remboursement d
+            JOIN beneficiaire b ON b.id_beneficiaire = d.id_beneficiaire
+            JOIN cnam_bareme cb ON cb.id_bareme = d.id_bareme AND cb.hors_plafond = 1
+            JOIN decision_cnam dc ON dc.id_decision = (SELECT MAX(dx.id_decision) FROM decision_cnam dx WHERE dx.id_demande = d.id_demande)
+            WHERE b.id_assure = ? AND d.statut IN ('ACCEPTEE','PAYEE') AND dc.resultat = 'ACCEPTEE' AND YEAR(d.date_soins) = ?", [$idAssure, $annee]);
+        $horsPlafond = CnamValidation::millimes(number_format((float) ($h['total'] ?? 0), 3, '.', ''));
+
+        $reste = max(0, $plafond - $utilise);
+        $pctUtilise = $plafond > 0 ? min(100, (int) round($utilise * 100 / $plafond)) : 0;
+        $pctEnCours = $plafond > 0 ? min(100 - $pctUtilise, (int) round(min($enCours, $reste) * 100 / $plafond)) : 0;
+        return [
+            'annee' => $annee, 'plafond' => self::dinars($plafond), 'utilise' => self::dinars($utilise),
+            'reste' => self::dinars($reste), 'en_cours' => self::dinars($enCours), 'demandes_en_cours' => $demandesEnCours,
+            'hors_plafond' => self::dinars($horsPlafond), 'pct_utilise' => $pctUtilise, 'pct_en_cours' => $pctEnCours,
+            'base' => self::dinars(self::PLAFOND_BASE), 'a_charge' => $personnes, 'a_charge_total' => $famille['a_charge'],
+            'part_personnes' => self::dinars(self::PLAFOND_PAR_PERSONNE * $personnes),
+            'ascendants' => $famille['ascendants'], 'part_ascendants' => self::dinars(self::PLAFOND_PAR_ASCENDANT * $famille['ascendants']),
+            'ton' => $pctUtilise >= 90 ? 'off' : ($pctUtilise >= 70 ? 'todo' : 'ok'),
+        ];
+    }
+
     /** Calcul de chaque demande « En étude », pour la page des demandes du Back Office. */
     public function propositions(array $demandes): array {
         $out = [];

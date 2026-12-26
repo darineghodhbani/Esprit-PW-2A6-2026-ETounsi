@@ -8,7 +8,11 @@ require_once __DIR__ . '/../cnam_ui.php';
 
 abstract class CnamController extends Controller {
     protected PDO $db;
-    public function __construct(?PDO $db = null) { $this->db = $db ?? Database::getConnection(); }
+    public function __construct(?PDO $db = null) {
+        $this->db = $db ?? Database::getConnection();
+        // Table de l'historique, créée au besoin avant toute transaction.
+        CnamHistoriqueController::preparerSchema($this->db);
+    }
     protected function one(string $sql, array $args = []): ?array {
         $q = $this->db->prepare($sql); $q->execute($args);
         return $q->fetch() ?: null;
@@ -34,3 +38,6 @@ abstract class CnamController extends Controller {
         return exigerRole(['admin']);
     }
 }
+
+// Chargé après CnamController, dont il hérite.
+require_once __DIR__ . '/CnamHistoriqueController.php';

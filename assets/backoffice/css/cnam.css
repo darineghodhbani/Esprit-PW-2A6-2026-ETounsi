@@ -166,6 +166,16 @@
 .cnam-doc:hover { background: rgb(255 255 255 / 90%); color: var(--brand-forest-medium); }
 .cnam-doc:active { transform: scale(.97); }
 .cnam-doc small { color: var(--text-muted-green); font-weight: 500; white-space: nowrap; }
+/* une pièce = « ouvrir » (onglet) + « télécharger » collés */
+.cnam-doc-ligne { display: inline-flex; align-items: stretch; gap: 2px; }
+.cnam-doc-ligne > .cnam-doc:first-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.cnam-doc-dl { padding-inline: 8px; border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.cnam-docs-col { flex-direction: column; align-items: flex-start; }
+.cnam-dossier-decision { display: grid; gap: 6px; min-width: 220px; }
+.cnam-dossier-decision .form-label-custom { margin: 0; font-size: .75rem; }
+.cnam-dossier-decision .btn-custom { justify-self: start; }
+.cnam-motif-admin { max-width: 240px; margin-top: 6px; white-space: pre-line; }
+.cnam-dossiers-table td { vertical-align: top; }
 
 /* apple.css paints every capsule with !important: the tints must match it */
 .btn-custom.btn-custom-success {
@@ -281,3 +291,16 @@
 
 /* sidebar group labels: not below the 11px floor */
 .sidebar-menu-title { font-size: 0.75rem; }
+
+/* Historique daté d'un dossier assuré */
+.cnam-lien-historique { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 0.82rem; font-weight: 600; text-decoration: none; }
+.cnam-chrono-admin { margin: 12px 0 0; padding: 0; list-style: none; }
+.cnam-chrono-admin li { --ton: #6b7a8c; display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(23 40 61 / 8%); }
+.cnam-chrono-admin li:last-child { border-bottom: 0; }
+.cnam-chrono-admin li.is-ok, .cnam-chrono-admin li.is-paid { --ton: #2f8a57; }
+.cnam-chrono-admin li.is-todo { --ton: #c47f12; }
+.cnam-chrono-admin li.is-off { --ton: #b3283f; }
+.cnam-chrono-admin li.is-study { --ton: #2f6fb0; }
+.cnam-chrono-icone { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--ton) 14%, #fff); color: var(--ton); }
+.cnam-chrono-admin .cnam-chrono-titre { margin: 0; font-weight: 650; }
+.cnam-chrono-admin .cnam-chrono-detail { margin: 2px 0; overflow-wrap: anywhere; }

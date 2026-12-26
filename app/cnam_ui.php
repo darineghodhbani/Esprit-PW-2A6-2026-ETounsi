@@ -47,6 +47,47 @@ if (!function_exists('cnam_statut_label')) {
         return match ($code) { 'VALIDE' => 'ok', 'REFUSE' => 'off', default => 'todo' };
     }
 
+    /** Statut du dossier de l’assuré (ouverture contrôlée par la CNAM). */
+    function cnam_dossier_label(?string $code): string {
+        return match ($code) {
+            'EN_ATTENTE'  => tr('En vérification', 'قيد التحقق'),
+            'A_COMPLETER' => tr('Pièces à compléter', 'وثائق يجب استكمالها'),
+            'VALIDE'      => tr('Validé', 'مُصادَق عليه'),
+            'REFUSE'      => tr('Refusé', 'مرفوض'),
+            default       => (string) $code,
+        };
+    }
+
+    function cnam_dossier_tone(?string $code): string {
+        return match ($code) { 'VALIDE' => 'ok', 'REFUSE' => 'off', 'A_COMPLETER' => 'todo', default => 'study' };
+    }
+
+    function cnam_activite_label(?string $code): string {
+        return match ($code) {
+            'SALARIE'       => tr('Salarié du secteur privé (CNSS)', 'أجير في القطاع الخاص (CNSS)'),
+            'FONCTIONNAIRE' => tr('Agent du secteur public (CNRPS)', 'عون بالقطاع العمومي (CNRPS)'),
+            'RETRAITE'      => tr('Retraité', 'متقاعد'),
+            'INDEPENDANT'   => tr('Travailleur non salarié', 'عامل غير أجير'),
+            default         => $code === null || $code === '' ? '—' : (string) $code,
+        };
+    }
+
+    /** Nom lisible d’une pièce selon son type enregistré. */
+    function cnam_piece_label(?string $type): string {
+        return match ($type) {
+            'DOSSIER_CIN'      => tr('Carte d’identité nationale', 'بطاقة التعريف الوطنية'),
+            'DOSSIER_ACTIVITE' => tr('Justificatif d’activité', 'وثيقة تثبت النشاط'),
+            'DOSSIER_AUTRE'    => tr('Pièce complémentaire', 'وثيقة إضافية'),
+            'RATTACHEMENT'     => tr('Justificatif du lien', 'ما يثبت صلة القرابة'),
+            default            => tr('Justificatif', 'وثيقة'),
+        };
+    }
+
+    /** Lien d’un justificatif : ouvert dans le navigateur ($voir) ou téléchargé. */
+    function cnam_doc_url(array $doc, bool $voir): string {
+        return 'index.php?page=document-cnam&id=' . (int) $doc['id_document'] . ($voir ? '&voir=1' : '');
+    }
+
     function cnam_lien_label(?string $code): string {
         return match ($code) {
             'SOI'      => tr('Assuré(e)', 'المؤمَّن له'),

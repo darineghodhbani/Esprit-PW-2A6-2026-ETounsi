@@ -9,6 +9,8 @@
 <?php require __DIR__ . '/cnam/menu.php'; ?>
 <?php elseif (in_array($currentPage, ['lignes-transport', 'stations-transport', 'carte-transport', 'abonnements-transport', 'abonnement-transport', 'abonnement-transport-nouveau'], true)): ?>
 <?php require __DIR__ . '/transport/menu.php'; ?>
+<?php elseif ($currentPage === 'mes-documents'): ?>
+<?php require __DIR__ . '/cnam/coffre-menu.php'; ?>
 <?php elseif (str_starts_with($currentPage, 'municipalite-')): ?>
 <?php require __DIR__ . '/municipalite/menu.php'; ?>
 <?php else: ?>

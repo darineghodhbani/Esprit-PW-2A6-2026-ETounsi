@@ -58,7 +58,7 @@ $enAttente = $compte['ouvert'] ?? 0;
                     <input type="hidden" name="csrf" value="<?php echo e($csrf); ?>">
                     <input type="hidden" name="id_ticket" value="<?php echo (int) $t['id_ticket']; ?>">
                     <label class="form-label" for="reponse-<?php echo (int) $t['id_ticket']; ?>">Votre réponse, dans la langue du citoyen si possible</label>
-                    <textarea class="form-control" id="reponse-<?php echo (int) $t['id_ticket']; ?>" name="reponse" rows="3" minlength="2" maxlength="1500" required dir="auto"></textarea>
+                    <textarea class="form-control" id="reponse-<?php echo (int) $t['id_ticket']; ?>" name="reponse" rows="3" minlength="2" maxlength="1500" required data-validate="required|min:2|max:1500" dir="auto"></textarea>
                     <button class="btn-custom btn-custom-primary" type="submit"><i class="bi bi-send" aria-hidden="true"></i> Envoyer la réponse</button>
                 </form>
             <?php endif; ?>

@@ -62,17 +62,22 @@ class DemandeRemboursementController extends CnamController {
                 if ($deposer) {
                     if (!$documents->demande($id)) throw new DomainException('Ajoutez au moins un justificatif pour déposer la demande.',422);
                     $this->execute("UPDATE demande_remboursement SET statut='DEPOSEE',date_depot=UTC_TIMESTAMP(),version=version+1 WHERE id_demande=?",[$id]);
+                    $ref = $this->one('SELECT reference FROM demande_remboursement WHERE id_demande=?',[$id])['reference'] ?? '';
+                    CnamHistoriqueController::noter($this->db,(int)$assure['id_assure'],'DEMANDE_DEPOSEE',
+                        ['reference'=>$ref,'nature'=>$d['nature_soins'],'montant'=>$d['montant_demande']],$citoyen,$d['id_beneficiaire'],$id);
                 }
                 return $id;
             });
         } catch (Throwable $e) { DocumentCNAMController::effacerFichiers($stored); throw $e; }
     }
-    public function prendreEnChargeDemande(int $id, int $version): void {
-        $this->transaction(function () use ($id,$version) {
+    public function prendreEnChargeDemande(int $id, int $version, ?int $agent = null): void {
+        $this->transaction(function () use ($id,$version,$agent) {
             $d = $this->trouver($id,null,true);
             if (!$d) throw new DomainException('Demande introuvable.',404);
             if ($d['statut']!=='DEPOSEE' || (int)$d['version']!==$version) throw new DomainException('La demande a changé ou est déjà prise en charge.',409);
             $this->execute("UPDATE demande_remboursement SET statut='EN_ETUDE',version=version+1 WHERE id_demande=?",[$id]);
+            $assure = CnamHistoriqueController::assureDe($this->db,null,$id);
+            if ($assure !== null) CnamHistoriqueController::noter($this->db,$assure,'DEMANDE_EN_ETUDE',['reference'=>$d['reference']],$agent,(int)$d['id_beneficiaire'],$id);
         });
     }
     public function supprimerBrouillon(int $citoyen, int $id, int $version): void {
@@ -161,8 +166,8 @@ class DemandeRemboursementController extends CnamController {
             'mandats'=>(new MandatPostalController())->derniersParDemandes($ids)]);
     }
     public function prendreEnCharge(): void {
-        exigerRole(['admin']);
-        try { $this->prendreEnChargeDemande(CnamValidation::id($_POST['id_demande']??null),CnamValidation::id($_POST['version']??null));
+        $agent=exigerRole(['admin']);
+        try { $this->prendreEnChargeDemande(CnamValidation::id($_POST['id_demande']??null),CnamValidation::id($_POST['version']??null),(int)$agent['id']);
             $_SESSION['flash']=['type'=>'success','message'=>'La demande est maintenant à l’étude.']; }
         catch (DomainException $e) { $_SESSION['flash']=['type'=>'danger','message'=>$e->getMessage()]; }
         header('Location: index.php?page=admin-demandes-cnam',true,303); exit;
