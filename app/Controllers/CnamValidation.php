@@ -38,8 +38,10 @@ final class CnamValidation {
             'adresse'=>self::text($d['adresse']??null,'L’adresse',255)];
         if (!preg_match('/^\+?[0-9][0-9 ()-]{6,24}$/D',$out['telephone'])) throw new DomainException('Le téléphone est invalide.',422);
         if ($new) {
-            $out['matricule_cnam'] = self::text($d['matricule_cnam']??null,'Le matricule CNAM',32);
-            if (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\/ -]{1,31}$/D',$out['matricule_cnam'])) throw new DomainException('Le matricule CNAM est invalide.',422);
+            // Le matricule n’est plus saisi : la CNAM l’attribue à la création du dossier.
+            $activite = $d['type_activite'] ?? '';
+            if (!in_array($activite,['SALARIE','FONCTIONNAIRE','RETRAITE','INDEPENDANT'],true)) throw new DomainException('Choisissez votre situation professionnelle.',422);
+            $out['type_activite'] = $activite;
             $out += self::beneficiaire($d + ['lien_parente'=>'SOI'],true);
         }
         return $out;

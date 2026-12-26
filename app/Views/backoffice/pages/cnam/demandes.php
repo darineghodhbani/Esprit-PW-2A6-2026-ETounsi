@@ -73,7 +73,7 @@ $etapes = ['Préparée', 'Déposée', 'Étudiée', 'Décidée', 'Remboursée'];
         <p class="cnam-section-title">Justificatifs</p>
         <?php if ($pieces): ?>
           <ul class="cnam-docs">
-            <?php foreach ($pieces as $doc): ?><li><a class="cnam-doc" href="index.php?page=document-cnam&amp;id=<?= e($doc['id_document']) ?>"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span><?= e($doc['nom_original']) ?></span> <small><?= e(number_format($doc['taille']/1024,0)) ?> Ko</small></a></li><?php endforeach; ?>
+            <?php foreach ($pieces as $doc): ?><li class="cnam-doc-ligne"><a class="cnam-doc" href="<?= e(cnam_doc_url($doc, true)) ?>" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet"><i class="bi bi-eye" aria-hidden="true"></i><span><?= e($doc['nom_original']) ?></span> <small><?= e(number_format($doc['taille']/1024,0)) ?> Ko</small></a><a class="cnam-doc cnam-doc-dl" href="<?= e(cnam_doc_url($doc, false)) ?>" download aria-label="Télécharger <?= e($doc['nom_original']) ?>" title="Télécharger"><i class="bi bi-download" aria-hidden="true"></i></a></li><?php endforeach; ?>
           </ul>
         <?php else: ?><span class="cnam-sub">Aucune pièce jointe.</span><?php endif; ?>
       </div>
@@ -113,9 +113,9 @@ $etapes = ['Préparée', 'Déposée', 'Étudiée', 'Décidée', 'Remboursée'];
         </section>
         <?php else: ?><p class="cnam-sub cnam-calcul-absent">Type de soin non renseigné (demande antérieure au barème) : saisissez le montant accordé.</p><?php endif; ?>
         <form class="cnam-action cnam-action-grid" method="post" action="index.php?page=cnam-decision"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="id_demande" value="<?= e($d['id_demande']) ?>"><input type="hidden" name="version" value="<?= e($d['version']) ?>">
-          <div><label for="resultat-<?= e($d['id_demande']) ?>">Décision</label><select class="form-select-custom" id="resultat-<?= e($d['id_demande']) ?>" name="resultat" required><option value="A_COMPLETER">À compléter</option><option value="ACCEPTEE">Accepter</option><option value="REFUSEE">Refuser</option></select></div>
-          <div><label for="montant-<?= e($d['id_demande']) ?>">Montant accordé (TND)</label><input class="form-control-custom" id="montant-<?= e($d['id_demande']) ?>" type="number" name="montant_accorde" min="0" max="<?= e($d['montant_demande']) ?>" step="0.001"<?= $calcul ? ' value="' . e($calcul['montant_propose']) . '"' : '' ?>><?php if ($calcul): ?><small class="cnam-sub">Pré-rempli par le calcul. Si vous le changez, expliquez pourquoi dans le motif.</small><?php endif; ?></div>
-          <div><label for="motif-<?= e($d['id_demande']) ?>">Motif ou pièce manquante</label><input class="form-control-custom" id="motif-<?= e($d['id_demande']) ?>" name="motif" maxlength="2000" required></div>
+          <div><label for="resultat-<?= e($d['id_demande']) ?>">Décision</label><select class="form-select-custom" id="resultat-<?= e($d['id_demande']) ?>" name="resultat" required data-validate="required"><option value="A_COMPLETER">À compléter</option><option value="ACCEPTEE">Accepter</option><option value="REFUSEE">Refuser</option></select></div>
+          <div><label for="montant-<?= e($d['id_demande']) ?>">Montant accordé (TND)</label><input class="form-control-custom" id="montant-<?= e($d['id_demande']) ?>" type="number" name="montant_accorde" min="0" max="<?= e($d['montant_demande']) ?>" step="0.001" inputmode="decimal" data-validate="montantZero|requisSi:resultat-<?= e($d['id_demande']) ?>=ACCEPTEE"<?= $calcul ? ' value="' . e($calcul['montant_propose']) . '"' : '' ?>><?php if ($calcul): ?><small class="cnam-sub">Pré-rempli par le calcul. Si vous le changez, expliquez pourquoi dans le motif.</small><?php endif; ?></div>
+          <div><label for="motif-<?= e($d['id_demande']) ?>">Motif ou pièce manquante</label><input class="form-control-custom" id="motif-<?= e($d['id_demande']) ?>" name="motif" maxlength="2000" required data-validate="required|text|min:3|max:2000"></div>
           <div><button class="btn-custom btn-custom-primary" type="submit">Enregistrer</button></div>
         </form>
       <?php endif; ?>
@@ -139,8 +139,8 @@ $etapes = ['Préparée', 'Déposée', 'Étudiée', 'Décidée', 'Remboursée'];
       <?php endif; ?>
       <?php if ($peutTraiter && $d['statut']==='ACCEPTEE' && !($mandat && in_array($mandat['statut'], ['EMIS', 'DISPONIBLE'], true))): ?>
         <form class="cnam-action cnam-action-grid cnam-action-grid--pay" method="post" action="index.php?page=cnam-versement"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="id_demande" value="<?= e($d['id_demande']) ?>"><input type="hidden" name="version" value="<?= e($d['version']) ?>">
-          <div><label for="date-versement-<?= e($d['id_demande']) ?>">Date du versement manuel</label><input class="form-control-custom" id="date-versement-<?= e($d['id_demande']) ?>" type="date" name="date_versement"<?php $acceptation = $histoire ? substr((string) end($histoire)['date_decision'], 0, 10) : ''; if ($acceptation !== ''): ?> min="<?= e($acceptation) ?>"<?php endif; ?> max="<?= e(date('Y-m-d')) ?>" value="<?= e(date('Y-m-d')) ?>" required></div>
-          <div><label for="reference-versement-<?= e($d['id_demande']) ?>">Référence de versement</label><input class="form-control-custom" id="reference-versement-<?= e($d['id_demande']) ?>" name="reference_versement" maxlength="100" required></div>
+          <div><label for="date-versement-<?= e($d['id_demande']) ?>">Date du versement manuel</label><input class="form-control-custom" id="date-versement-<?= e($d['id_demande']) ?>" type="date" name="date_versement"<?php $acceptation = $histoire ? substr((string) end($histoire)['date_decision'], 0, 10) : ''; if ($acceptation !== ''): ?> min="<?= e($acceptation) ?>"<?php endif; ?> max="<?= e(date('Y-m-d')) ?>" value="<?= e(date('Y-m-d')) ?>" required data-validate="required|pastDate"></div>
+          <div><label for="reference-versement-<?= e($d['id_demande']) ?>">Référence de versement</label><input class="form-control-custom" id="reference-versement-<?= e($d['id_demande']) ?>" name="reference_versement" maxlength="100" required data-validate="required|reference"></div>
           <div><button class="btn-custom btn-custom-success" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> Confirmer le versement</button></div>
         </form>
       <?php endif; ?>

@@ -97,6 +97,11 @@ $routes['remboursement-form'] = ['DemandeRemboursementController', 'formulaire',
 $routes['remboursement-delete'] = ['DemandeRemboursementController', 'supprimer', ['POST'], ['citoyen']];
 $routes['document-cnam'] = ['DocumentCNAMController', 'telecharger', ['GET'], ['citoyen', 'admin']];
 $routes['admin-assures'] = ['AssureSocialController', 'assures', ['GET'], 'admin'];
+$routes['cnam-decision-dossier'] = ['AssureSocialController', 'traiterDecision', ['POST'], 'admin'];
+$routes['admin-historique-cnam'] = ['CnamHistoriqueController', 'adminDossier', ['GET'], 'admin'];
+// Coffre-fort : tous les documents du citoyen, tous modules confondus.
+require_once __DIR__ . '/Controllers/CoffreFortController.php';
+$routes['mes-documents'] = ['CoffreFortController', 'index', ['GET'], ['citoyen']];
 $routes['admin-beneficiaires'] = ['BeneficiaireController', 'adminListe', ['GET'], 'admin'];
 $routes['admin-demandes-cnam'] = ['DemandeRemboursementController', 'adminListe', ['GET'], 'admin'];
 $routes['cnam-valider-beneficiaire'] = ['BeneficiaireController', 'traiterValidation', ['POST'], 'admin'];

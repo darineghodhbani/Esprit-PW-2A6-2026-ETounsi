@@ -12,7 +12,7 @@ require __DIR__ . '/page-heading.php';
     <div class="tracking-controls">
         <input class="form-control" type="text" dir="ltr" name="numero" id="numero"
             maxlength="32" value="<?= e(substr($numeroSuivi, 0, 32)) ?>" placeholder="ET000001TN"
-            required aria-describedby="tracking-sample" spellcheck="false" autocomplete="off" autocapitalize="characters">
+            required data-validate="required|suivi" aria-describedby="tracking-sample" spellcheck="false" autocomplete="off" autocapitalize="characters">
         <button class="button button-dark" type="submit"><?= e(t('poste.rechercher')) ?></button>
     </div>
     <small class="form-text" id="tracking-sample">

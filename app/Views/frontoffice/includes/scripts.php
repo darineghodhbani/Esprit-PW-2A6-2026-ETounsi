@@ -1,4 +1,5 @@
 <script src="assets/frontoffice/js/main.js"></script>
+<script src="assets/frontoffice/js/validation.js?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/js/validation.js') ?>"></script>
 <script src="assets/frontoffice/lib/lenis/lenis.min.js"></script>
 <script src="assets/frontoffice/js/smooth.js?v=<?= (int) @filemtime(__DIR__ . '/../../../../assets/frontoffice/js/smooth.js') ?>"></script>
 <script src="assets/frontoffice/js/gradient.js" defer></script>

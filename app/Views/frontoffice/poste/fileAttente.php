@@ -54,7 +54,7 @@ require __DIR__ . '/page-heading.php';
                     <div class="poste-champs">
                         <div>
                             <label class="form-label" for="id_bureau"><?= e(t('poste.file.bureau')) ?></label>
-                            <select class="form-select" name="id_bureau" id="id_bureau" required>
+                            <select class="form-select" name="id_bureau" id="id_bureau" required data-validate="required">
                                 <option value=""><?= e(t('poste.file.selection')) ?></option>
                                 <?php foreach ($bureaux as $bureau): ?>
                                     <option value="<?= (int) $bureau['id_bureau'] ?>" <?= $idBureau === (int) $bureau['id_bureau'] ? 'selected' : '' ?>>

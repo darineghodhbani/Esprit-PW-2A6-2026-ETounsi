@@ -14,7 +14,7 @@ require __DIR__ . '/page-heading.php';
         <div class="field-row">
           <div class="field">
             <label for="nom_citoyen"><?php echo e(t('poste.nom_citoyen')); ?></label>
-            <input type="text" id="nom_citoyen" name="nom_citoyen" class="<?php if (isset($erreurs['nom_citoyen'])) echo 'is-invalid'; ?>" value="<?php echo e($old['nom_citoyen']); ?>" data-validate="required|min:2|max:200" required minlength="2" maxlength="200" autocomplete="name"
+            <input type="text" id="nom_citoyen" name="nom_citoyen" class="<?php if (isset($erreurs['nom_citoyen'])) echo 'is-invalid'; ?>" value="<?php echo e($old['nom_citoyen']); ?>" data-validate="required|text|min:2|max:200" required minlength="2" maxlength="200" autocomplete="name"
                    <?php if (isset($erreurs['nom_citoyen'])): ?>aria-invalid="true" aria-describedby="erreur-nom-citoyen"<?php endif; ?>>
             <?php if (isset($erreurs['nom_citoyen'])): ?>
               <p class="field-error server-error" id="erreur-nom-citoyen" role="alert"><?php echo e($erreurs['nom_citoyen']); ?></p>

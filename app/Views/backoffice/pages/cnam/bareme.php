@@ -26,9 +26,9 @@
       <form class="bareme-form" method="post" action="index.php?page=admin-bareme-cnam">
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="id_bareme" value="<?= $id ?>">
         <input type="hidden" name="majoration_plafond" value="<?= e($b['majoration_plafond']) ?>">
-        <label for="taux-<?= $id ?>">Taux (%)<input class="form-control-custom" id="taux-<?= $id ?>" name="taux" type="number" min="0.01" max="100" step="0.01" required value="<?= e($taux($b['taux'])) ?>"></label>
-        <label for="tarif-<?= $id ?>">Tarif (TND)<input class="form-control-custom" id="tarif-<?= $id ?>" name="tarif_conventionnel" type="number" min="0.001" step="0.001" placeholder="aucun" value="<?= e($b['tarif_conventionnel'] ?? '') ?>"></label>
-        <label for="forfait-<?= $id ?>">Forfait (TND)<input class="form-control-custom" id="forfait-<?= $id ?>" name="forfait_max" type="number" min="0.001" step="0.001" placeholder="aucun" value="<?= e($b['forfait_max'] ?? '') ?>"></label>
+        <label for="taux-<?= $id ?>">Taux (%)<input class="form-control-custom" id="taux-<?= $id ?>" name="taux" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" required data-validate="required" value="<?= e($taux($b['taux'])) ?>"></label>
+        <label for="tarif-<?= $id ?>">Tarif (TND)<input class="form-control-custom" id="tarif-<?= $id ?>" name="tarif_conventionnel" type="number" min="0.001" step="0.001" inputmode="decimal" data-validate="montant" placeholder="aucun" value="<?= e($b['tarif_conventionnel'] ?? '') ?>"></label>
+        <label for="forfait-<?= $id ?>">Forfait (TND)<input class="form-control-custom" id="forfait-<?= $id ?>" name="forfait_max" type="number" min="0.001" step="0.001" inputmode="decimal" data-validate="montant" placeholder="aucun" value="<?= e($b['forfait_max'] ?? '') ?>"></label>
         <div class="bareme-checks">
           <label class="bareme-check"><input type="checkbox" name="hors_plafond" value="1" <?= (int) $b['hors_plafond'] === 1 ? 'checked' : '' ?>> Hors plafond</label>
           <label class="bareme-check"><input type="checkbox" name="actif" value="1" <?= (int) $b['actif'] === 1 ? 'checked' : '' ?>> Proposé</label>

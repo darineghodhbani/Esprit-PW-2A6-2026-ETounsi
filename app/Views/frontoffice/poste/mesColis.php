@@ -26,7 +26,7 @@ require __DIR__ . '/page-heading.php';
             </select>
         </div>
         <div class="field"><label for="poste-date-debut"><?php echo e(t('poste.date_debut')); ?></label><input id="poste-date-debut" name="date_debut" type="date" min="1000-01-01" max="9999-12-31" value="<?php echo e($filtres['date_debut'] ?? ''); ?>"></div>
-        <div class="field"><label for="poste-date-fin"><?php echo e(t('poste.date_fin')); ?></label><input id="poste-date-fin" name="date_fin" type="date" min="1000-01-01" max="9999-12-31" value="<?php echo e($filtres['date_fin'] ?? ''); ?>"></div>
+        <div class="field"><label for="poste-date-fin"><?php echo e(t('poste.date_fin')); ?></label><input id="poste-date-fin" name="date_fin" type="date" data-validate="date|apres:poste-date-debut" min="1000-01-01" max="9999-12-31" value="<?php echo e($filtres['date_fin'] ?? ''); ?>"></div>
         <div class="poste-actions poste-filtre-actions"><button class="button button-dark" type="submit"><?php echo e(t('poste.filtrer')); ?></button><a class="button button-light" href="<?php echo e(frontUrl('mes-colis')); ?>"><?php echo e(t('poste.effacer_filtres')); ?></a></div>
     </form>
     <?php if ($erreursFiltres): ?>

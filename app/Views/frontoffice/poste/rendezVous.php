@@ -34,7 +34,7 @@ require __DIR__ . '/page-heading.php';
                     <div>
                         <label for="date_rdv"><?= e(t('poste.rdv.date')) ?></label>
                         <input class="form-control" type="date" name="date_rdv" id="date_rdv"
-                               min="<?= e(substr($maintenant, 0, 10)) ?>" max="9999-12-31" value="<?= e($date) ?>" required>
+                               min="<?= e(substr($maintenant, 0, 10)) ?>" max="9999-12-31" value="<?= e($date) ?>" required data-validate="required|futureDate">
                     </div>
                 </div>
                 <div class="poste-actions">

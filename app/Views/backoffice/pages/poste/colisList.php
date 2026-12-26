@@ -47,7 +47,7 @@
     </div>
     <div class="poste-filtre-champ">
       <label for="date_fin" class="form-label-custom">Au</label>
-      <input type="date" id="date_fin" name="date_fin" class="form-control-custom" value="<?php echo e($filtres['date_fin']); ?>">
+      <input type="date" id="date_fin" name="date_fin" data-validate="date|apres:date_debut" class="form-control-custom" value="<?php echo e($filtres['date_fin']); ?>">
     </div>
     <div class="poste-filtre-actions">
       <button type="submit" class="btn-custom btn-custom-primary">Rechercher</button>

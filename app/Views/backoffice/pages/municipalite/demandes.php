@@ -19,8 +19,8 @@
       <?php endforeach; ?>
     </select>
   </label>
-  <label>Du <input class="form-control" type="date" name="du" value="<?= e($filtres['du']) ?>"></label>
-  <label>Au <input class="form-control" type="date" name="au" value="<?= e($filtres['au']) ?>"></label>
+  <label>Du <input class="form-control" type="date" id="filtre-du" name="du" value="<?= e($filtres['du']) ?>"></label>
+  <label>Au <input class="form-control" type="date" id="filtre-au" name="au" data-validate="date|apres:filtre-du" value="<?= e($filtres['au']) ?>"></label>
   <button class="button button-dark" type="submit">Filtrer</button>
   <a class="button button-light" href="index.php?page=admin-demandes-municipales">Réinitialiser</a>
 </form>

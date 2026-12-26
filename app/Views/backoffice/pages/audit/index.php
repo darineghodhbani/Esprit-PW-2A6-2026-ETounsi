@@ -13,7 +13,7 @@ foreach ($filtres as $nom => $valeur) if ($valeur !== '' && $valeur !== null) $p
             </select></div>
             <div class="poste-filter-field"><label for="audit-action">Action</label><select class="form-control-custom" id="audit-action" name="action"><option value="">Toutes les actions</option><?php foreach ($actions as $cle => $libelle): ?><option value="<?= e($cle) ?>" <?= $filtres['action'] === $cle ? 'selected' : '' ?>><?= e($libelle) ?></option><?php endforeach; ?></select></div>
             <div class="poste-filter-field"><label for="audit-debut">Du</label><input class="form-control-custom" type="date" id="audit-debut" name="debut" value="<?= e($filtres['debut']) ?>"></div>
-            <div class="poste-filter-field"><label for="audit-fin">Au</label><input class="form-control-custom" type="date" id="audit-fin" name="fin" value="<?= e($filtres['fin']) ?>"></div>
+            <div class="poste-filter-field"><label for="audit-fin">Au</label><input class="form-control-custom" type="date" id="audit-fin" name="fin" data-validate="date|apres:audit-debut" value="<?= e($filtres['fin']) ?>"></div>
             <button class="btn-custom btn-custom-primary" type="submit">Filtrer</button><a class="btn-custom btn-custom-light" href="index.php?page=admin-audit">Réinitialiser</a>
         </form>
         <?php if ($lignes === []): ?><p class="poste-empty">Aucune action ne correspond à ces filtres.</p><?php else: ?>

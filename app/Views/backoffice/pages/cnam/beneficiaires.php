@@ -85,7 +85,7 @@ $filtre = $q !== '' || $filtreStatut !== '' || $filtreLien !== '';
           <td>
             <?php if ($pieces): ?>
               <ul class="cnam-docs">
-                <?php foreach ($pieces as $piece): ?><li><a class="cnam-doc" href="index.php?page=document-cnam&amp;id=<?= e($piece['id_document']) ?>"><i class="bi bi-paperclip" aria-hidden="true"></i><span><?= e($piece['nom_original']) ?></span></a></li><?php endforeach; ?>
+                <?php foreach ($pieces as $piece): ?><li class="cnam-doc-ligne"><a class="cnam-doc" href="<?= e(cnam_doc_url($piece, true)) ?>" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet"><i class="bi bi-eye" aria-hidden="true"></i><span><?= e($piece['nom_original']) ?></span></a><a class="cnam-doc cnam-doc-dl" href="<?= e(cnam_doc_url($piece, false)) ?>" download aria-label="Télécharger <?= e($piece['nom_original']) ?>" title="Télécharger"><i class="bi bi-download" aria-hidden="true"></i></a></li><?php endforeach; ?>
               </ul>
             <?php else: ?>—<?php endif; ?>
           </td>
