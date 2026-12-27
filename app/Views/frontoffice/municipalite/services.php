@@ -24,7 +24,10 @@
   <div class="muni-grid">
     <?php foreach ($services as $i => $service): ?>
       <a class="muni-card" href="index.php?page=municipalite-demande&amp;id=<?= (int) $service['id_service'] ?>">
-        <span class="muni-tag"><?= $service['mode_traitement'] === 'rendez_vous' ? 'Rendez-vous' : 'Formulaire' ?></span>
+        <div class="muni-card-top">
+          <span class="muni-card-icon" aria-hidden="true"><?= et_icon($service['mode_traitement'] === 'rendez_vous' ? 'clock' : 'file') ?></span>
+          <span class="muni-tag"><?= $service['mode_traitement'] === 'rendez_vous' ? 'Rendez-vous' : 'Formulaire' ?></span>
+        </div>
         <h3 class="h5"><?= e($service['libelle']) ?></h3>
         <p><?= e($service['description']) ?></p>
         <div class="muni-meta"><strong><?= e(number_format((float) $service['frais'], 3, ',', ' ')) ?> DT</strong></div>
