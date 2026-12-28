@@ -10,7 +10,10 @@ Projet Technologies Web, classe 2A6, Esprit School of Engineering, année univer
 - CNAM : dossier assuré, bénéficiaires avec justificatifs, demandes de remboursement en brouillon ou déposées, suivi des décisions et versements. L’administrateur, dans l’espace agent « Suivi CNAM », valide les rattachements, prend en charge les demandes, décide (à compléter, acceptée, refusée) et enregistre les versements.
 - Poste : annuaire des bureaux, déclaration d’un envoi, référence unique, suivi et historique. Le citoyen saisit le nom et la date, choisit le bureau, puis peut modifier ces informations et supprimer ses propres déclarations en attente ; l’administrateur dispose du CRUD des bureaux et colis et gère leur traitement.
 - Cycle des colis : En attente → Accepté → En transit → Livré ; annulation avant départ selon les règles du module.
-- Finances : déclaration de propriétés, gestion des impôts, demande de paiement simulée, validation administrateur et reçus.
+- Municipalité : services et demandes en ligne, rendez-vous, documents, suivi des demandes, notifications et rappel des rendez-vous confirmés dans les 24 heures, reçu imprimable ou en PDF. Paiement en ligne avec Konnect s’il est configuré, sinon paiement de démonstration. L’administrateur gère les services, filtre et traite les demandes, et consulte les statistiques et l’historique.
+- Finances : le citoyen déclare, modifie et supprime ses propriétés, consulte ses impôts, demande un paiement et retrouve ses reçus. L’administrateur gère les impôts et valide les paiements.
+- Calcul des impôts (Finances) : le montant est calculé à partir de la valeur de la propriété et d’un taux selon son type (maison et appartement 0,1 %, terrain 0,05 %, local commercial 0,2 %, voiture 0,3 %). Une pénalité de 10 % est ajoutée une seule fois aux impôts non payés après la date limite.
+- Back Office Finances : génération des impôts d’une année pour les propriétés qui n’en ont pas encore, filtre par statut, tri par montant et statistiques par type de propriété.
 - Transport : lignes, stations (ordre de passage) et horaires, consultables sans compte, avec le prochain départ à l’heure de Tunis ; CRUD complet des trois entités dans le Back Office.
 - Abonnements Transport payés à la Poste : le citoyen choisit une ligne, une formule (mensuelle, trimestrielle ou annuelle, prix calculé à partir du tarif de la ligne) et le bureau de poste où il paiera. La demande affiche le montant, le bureau et une référence de paiement, à l’état « En attente de paiement ». Après le paiement au guichet, l’administrateur vérifie le règlement et enregistre la référence du reçu : l’abonnement devient « Payé » et actif dès ce jour. Choisir un bureau ne valide pas le paiement.
 - Carte du Transport (Leaflet et OpenStreetMap) : les stations des lignes actives et le tracé de chaque ligne ; « Utiliser ma position » ou un clic sur la carte donne les 3 stations les plus proches (distance calculée par la formule de Haversine) avec leur prochain départ. Dans le Back Office, l’administrateur place une station d’un clic sur la carte (latitude et longitude limitées à la Tunisie). Les tuiles de la carte demandent une connexion Internet.
@@ -35,7 +38,13 @@ Le règlement d’un impôt peut être demandé depuis **Finances** en choisissa
 
 ## Tech Stack
 
-PHP 8.2+, PDO, MySQL 8+, Composer, `google/auth`, HTML5, CSS3 et JavaScript. Le code utilise les classes, les sessions, les requêtes préparées et les formulaires étudiés en cours. Les vues réutilisent les ressources Front Office et Back Office présentes dans la branche d’intégration.
+### Frontend
+
+HTML5, CSS3 et JavaScript. Les vues réutilisent les ressources Front Office et Back Office présentes dans la branche d’intégration.
+
+### Backend
+
+PHP 8.2+, PDO, MySQL 8+, Composer et `google/auth`. Le code utilise les classes, les sessions, les requêtes préparées et les formulaires étudiés en cours.
 
 ## Architecture
 
@@ -87,7 +96,7 @@ E-Tounsi/
 └── uploads/cnam/  (marqueur uniquement ; les pièces sont stockées hors du site)
 ```
 
-Les modèles suivent la classe `Impot` fournie en référence : attributs privés typés, constructeur explicite, getters et setters uniquement. Ils ne contiennent ni SQL, ni connexion PDO, ni méthodes CRUD, ni constantes métier. Les listes de rôles, statuts et actions se trouvent dans les contrôleurs.
+Les modèles suivent la classe `Impot` fournie en référence : attributs privés typés, constructeur explicite, getters et setters uniquement. Ils ne contiennent ni SQL, ni connexion PDO, ni méthodes CRUD, ni constantes métier, sauf quelques classes du module Municipalité (par exemple `MetiersMunicipalite` et `KonnectMunicipalite`) qui contiennent aussi des requêtes préparées. Les listes de rôles, statuts et actions se trouvent dans les contrôleurs.
 
 Les contrôleurs contiennent les requêtes SQL et les traitements : `$sql`, connexion avec `Database::getConnection()`, `try/catch`, `prepare()` et `execute()`. Les objets sont transmis aux méthodes d’ajout et de modification ; leurs getters fournissent les valeurs des paramètres SQL. La connexion PDO est centralisée dans `config.php`. Les méthodes de validation `clean()` et `verifier...()` préparent les valeurs `$old` et les erreurs `$erreurs`.
 
@@ -95,7 +104,7 @@ Comme dans Recette des Finances, les actions `listBack()`, `addBack()`, `updateB
 
 La gestion des utilisateurs est commune : ses vues sont dans `pages/utilisateurs/`, tandis que `pages/poste/` contient les listes et formulaires des bureaux et colis. Les contrôleurs vérifient les rôles et les sessions. Les opérations sur les comptes et leurs traces utilisent une même transaction PDO ; le journal passe par l’objet `AuditLog` et les requêtes de `AuditController`. La langue choisie est conservée lors de la déconnexion.
 
-Les classes Transport et Municipalité reprennent les attributs des tables déjà présentes dans la base commune. Le module CNAM et la connexion Google sont intégrés ; leurs requêtes et traitements se trouvent également dans les contrôleurs. Les classes de `app/Models/` contiennent uniquement les attributs, constructeurs, getters et setters. Les contrôleurs CNAM partagent les requêtes préparées et transactions de `CnamController`, et `InstallationCNAMController` est appelé uniquement par le script de migration. Les instructions de configuration et de migration sont détaillées dans [docs/cnam-google.md](docs/cnam-google.md). Tous les modules partagent les en-têtes, menus, pieds de page et sessions ; les formulaires gardent les contrôles PHP et JavaScript, et les changements de page après traitement utilisent une redirection PHP.
+Les classes Transport et Municipalité reprennent les attributs des tables déjà présentes dans la base commune. Le module CNAM et la connexion Google sont intégrés ; leurs requêtes et traitements se trouvent également dans les contrôleurs. Hormis ces classes de la Municipalité, les classes de `app/Models/` contiennent uniquement les attributs, constructeurs, getters et setters. Les contrôleurs CNAM partagent les requêtes préparées et transactions de `CnamController`, et `InstallationCNAMController` est appelé uniquement par le script de migration. Les instructions de configuration et de migration sont détaillées dans [docs/cnam-google.md](docs/cnam-google.md). Tous les modules partagent les en-têtes, menus, pieds de page et sessions ; les formulaires gardent les contrôles PHP et JavaScript, et les changements de page après traitement utilisent une redirection PHP.
 
 ## Contributors
 
@@ -106,7 +115,7 @@ Chef de groupe : **Mariem Kaabi**. Chaque membre a sa branche à son nom (`marie
 | **Mariem Kaabi** (chef de groupe) | `mariem-kaabi` | Design de la template entière (Front Office et Back Office) et tout le Front Office ; module CNAM complet ; connexion Google ; intégration finale des branches |
 | Maryem Kochbati | `maryem-kochbati` | Poste (bureaux, colis, acceptation et suivi des étapes) et gestion sécurisée des utilisateurs |
 | Ranim Aissa | `ranim` | Transport (lignes, stations, horaires), carte des lignes et abonnements payés dans un bureau de poste |
-| Darine Ghodbani | `darine` | Recette des Finances (propriétés, impôts, reçus), intégration des modules, contrôle d’accès par rôle et validations |
+| Darine Ghodhbani | `darine` | Recette des Finances (propriétés, impôts, reçus), intégration des modules, contrôle d’accès par rôle et validations |
 | Samar Debbichi | `samar` | Municipalité (services, demandes, rendez-vous, documents) |
 
 ### Détail des contributions de Mariem Kaabi
@@ -120,7 +129,7 @@ Chef de groupe : **Mariem Kaabi**. Chaque membre a sa branche à son nom (`marie
 
 ## Academic Context
 
-Développé à Esprit School of Engineering — Tunisia, dans le cadre du Projet Technologies Web de deuxième année. Les emplacements des autres modules ne signifient pas que leurs fonctionnalités sont intégrées ou validées dans cette version.
+Développé à Esprit School of Engineering — Tunisia, dans le cadre du Projet Technologies Web de deuxième année. Les cinq modules sont réunis dans cette version.
 
 ## Getting Started
 
@@ -149,7 +158,7 @@ Sauvegarder d’abord `etounsi_validation` par un export phpMyAdmin, puis sélec
 
 Ces deux migrations sont déjà appliquées sur ce PC. Elles conservent les données existantes ; les nouveaux champs des anciens colis restent à `NULL` et aucun historique fictif n’est ajouté. **Ne jamais réimporter `database/etounsi-complet.sql` sur une base existante : il contient des `DROP TABLE` et remplace les données.** Pour une installation neuve seulement, ce script complet contient déjà les tables et champs Poste ainsi que les paiements postaux : les deux migrations ci-dessus ne sont alors pas nécessaires.
 
-Sur ce PC, le projet final est dans `C:\xampp\htdocs\Esprit-PW-2A6-2026-ETounsi-main (1)\Esprit-PW-2A6-2026-ETounsi-main1` et s’ouvre à `http://localhost/Esprit-PW-2A6-2026-ETounsi-main%20(1)/Esprit-PW-2A6-2026-ETounsi-main1/index.php?page=home`. Il utilise la base `etounsi_validation` avec la connexion PDO commune de `config.php`. Le fichier `config.local.php` est facultatif pour les paramètres locaux et reste ignoré par Git.
+Avec XAMPP, placer le projet dans `C:\xampp\htdocs\Esprit-PW-2A6-2026-ETounsi` et l’ouvrir à `http://localhost/Esprit-PW-2A6-2026-ETounsi/index.php?page=home`. Il utilise la base `etounsi_validation` avec la connexion PDO commune de `config.php`. Le fichier `config.local.php` est facultatif pour les paramètres locaux et reste ignoré par Git.
 
 `database/etounsi.sql` est une archive de l'ancien schéma et ne doit pas être utilisé pour installer ou mettre à jour le projet final. Utiliser le script complet pour une installation neuve et uniquement les migrations nécessaires pour une base existante.
 
