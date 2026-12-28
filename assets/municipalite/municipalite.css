@@ -1,187 +1,329 @@
-/* Présentation des écrans Municipalité uniquement. */
+/* Présentation Municipalité, alignée sur les composants E-Tounsi. */
+.workspace:has(> [data-module="municipalite"]) {
+  --module-accent: var(--color-municipalite, #365f90);
+  --workspace-image: url("../../img/interiors/v2/municipalite-1280.webp");
+  --workspace-focus: 50% 42%;
+}
+
 .muni-ui {
-  --muni-ink: #17334a;
-  --muni-muted: #52697a;
-  --muni-accent: #176a70;
-  --muni-line: #d7e3e5;
-  --muni-paper: #fff;
+  --muni-ink: var(--color-text, #17283d);
+  --muni-muted: var(--color-text-muted, #526071);
+  --muni-accent: #365f90;
+  --muni-line: var(--color-border, #ddd5ca);
   color: var(--muni-ink);
 }
+
+/* Les titres du Front Office suivent les pages CNAM et Transport. */
 .muni-ui .muni-heading {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  padding: clamp(1.5rem, 3.5vw, 2.8rem);
-  margin: 0 0 1.6rem;
-  border: 1px solid #325b69;
-  border-radius: 24px;
-  background: linear-gradient(115deg, #16394e, #17666b);
-  color: #fff;
-  box-shadow: 0 12px 30px #17334a19;
-}
-.muni-ui .muni-heading::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 280px;
-  height: 280px;
-  right: -85px;
-  top: -120px;
-  border: 1px solid #ffffff30;
-  border-radius: 50%;
-  box-shadow: 0 0 0 30px #ffffff0c, 0 0 0 62px #ffffff0a, 0 0 0 98px #ffffff08;
+  margin: 0 0 32px;
+  color: var(--muni-ink);
 }
 .muni-ui .muni-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  margin: 0 0 .85rem;
-  padding: .35rem .75rem;
-  border: 1px solid #ffffff50;
-  border-radius: 100px;
-  background: #ffffff16;
-  color: #fff;
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: .04em;
+  display: block;
+  margin: 0 0 8px;
+  color: var(--muni-muted);
+  font-size: .875rem;
+  font-weight: 650;
 }
 .muni-ui .muni-heading h1 {
-  margin: 0 0 .6rem;
-  color: #fff;
-  font-size: clamp(1.8rem, 3.6vw, 3rem);
-  line-height: 1.12;
-  letter-spacing: -.035em;
+  margin: 0;
+  color: inherit;
+  font-size: clamp(2rem, 3.1vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -.04em;
 }
 .muni-ui .muni-heading p {
-  max-width: 68ch;
-  margin: 0;
-  color: #e0f1f0;
+  max-width: 62ch;
+  margin: 12px 0 0;
+  color: var(--muni-muted);
   line-height: 1.55;
 }
 .muni-ui .muni-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .7rem;
-  margin-top: 1.2rem;
+  gap: 10px;
+  margin-top: 20px;
 }
-.muni-ui .muni-heading .muni-action {
+.muni-ui .muni-action {
   display: inline-flex;
   align-items: center;
-  padding: .65rem 1rem;
-  border: 1px solid #fff;
-  border-radius: 12px;
-  background: #fff;
-  color: #173b4b;
-  font-weight: 700;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--muni-line);
+  border-radius: 999px;
+  background: var(--glass-fill-strong, #fff);
+  color: var(--muni-ink);
+  font-weight: 650;
   text-decoration: none;
 }
-.muni-ui .muni-heading .muni-action:hover { background: #e1f2ef; }
-.muni-ui .muni-section-title {
-  margin: 1.8rem 0 .9rem;
+.muni-ui .muni-action:hover {
+  border-color: var(--muni-accent);
+  color: var(--muni-accent);
+}
+
+/* Le bandeau du Back Office reprend celui des autres administrations. */
+.main-wrapper .muni-ui .muni-heading {
+  position: relative;
+  overflow: hidden;
+  min-height: 218px;
+  padding: 44px 40px 36px;
+  margin-bottom: 24px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 28px;
+  background:
+    linear-gradient(100deg, rgb(20 13 7 / 84%) 0%, rgb(20 13 7 / 56%) 50%, rgb(20 13 7 / 22%) 100%),
+    url("../frontoffice/img/street/v2/street-still-1600.webp") center 62% / cover,
+    #3a2a1c;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 30px 60px -36px rgb(20 13 7 / 60%);
+}
+.main-wrapper .muni-ui .muni-kicker {
+  display: inline-flex;
+  margin-bottom: 10px;
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+.main-wrapper .muni-ui .muni-heading p { color: rgb(255 255 255 / 86%); }
+.main-wrapper .muni-ui .muni-action {
+  border-color: rgb(255 255 255 / 55%);
+  background: rgb(255 255 255 / 90%);
   color: var(--muni-ink);
-  font-size: clamp(1.2rem, 2vw, 1.6rem);
-  font-weight: 750;
+}
+
+.muni-ui .muni-section-title {
+  margin: 32px 0 16px;
+  color: var(--muni-ink);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -.025em;
 }
 .muni-ui .muni-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
-  gap: 1rem;
+  gap: 16px;
 }
 .muni-ui .muni-card,
 .muni-ui .content-panel,
 .muni-ui .poste-form-card {
   min-width: 0;
-  padding: clamp(1rem, 2vw, 1.5rem);
+  padding: clamp(20px, 2.4vw, 32px);
   border: 1px solid var(--muni-line);
-  border-radius: 18px;
-  background: var(--muni-paper);
+  border-radius: 22px;
+  background: var(--color-surface-raised, #fff);
   color: var(--muni-ink);
-  box-shadow: 0 5px 18px #17334a0b;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 80%) inset, 0 18px 40px -36px rgb(43 26 10 / 40%);
 }
 .muni-ui .muni-card h2,
-.muni-ui .muni-card h3 { color: var(--muni-ink); font-weight: 720; }
+.muni-ui .muni-card h3 { color: var(--muni-ink); font-weight: 700; }
 .muni-ui .muni-card p { color: var(--muni-muted); line-height: 1.5; }
 .muni-ui a.muni-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: .55rem;
+  gap: 8px;
   color: var(--muni-ink);
   text-decoration: none;
-  transition: border-color .15s, box-shadow .15s, transform .15s;
+  transition: border-color .16s, box-shadow .16s;
 }
 .muni-ui a.muni-card:hover {
   border-color: var(--muni-accent);
-  box-shadow: 0 9px 22px #176a7022;
-  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -18px rgb(54 95 144 / 45%);
 }
 .muni-ui .muni-tag {
   display: inline-block;
-  padding: .3rem .65rem;
-  border-radius: 100px;
-  background: #e2f3ef;
-  color: #14564e;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e4edf5;
+  color: #294f79;
   font-size: .78rem;
-  font-weight: 700;
+  font-weight: 650;
 }
 .muni-ui .muni-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: .45rem .8rem;
-  margin: .6rem 0;
+  gap: 8px 12px;
+  margin: 8px 0;
   color: var(--muni-muted);
   font-size: .9rem;
 }
 .muni-ui .muni-empty {
-  padding: 1.3rem;
-  border: 1px dashed #a8bfc6;
-  border-radius: 16px;
-  background: #f2f8f8;
+  padding: 20px 24px;
+  border: 1px solid var(--muni-line);
+  border-radius: 20px;
+  background: var(--color-surface-raised, #fff);
   color: var(--muni-muted);
 }
 .muni-ui .search-form {
   border: 1px solid var(--muni-line);
-  border-radius: 14px;
-  background: #fff;
+  border-radius: 999px;
+  background: var(--color-surface-raised, #fff);
 }
-.muni-ui .muni-card details { margin-top: .8rem; }
+.muni-ui .muni-card details { margin-top: 12px; }
 .muni-ui .muni-card summary { cursor: pointer; font-weight: 650; color: var(--muni-accent); }
 .muni-ui .muni-table {
   overflow-x: auto;
-  padding: .5rem;
+  padding: 8px;
   border: 1px solid var(--muni-line);
-  border-radius: 16px;
-  background: #fff;
+  border-radius: 20px;
+  background: var(--color-surface-raised, #fff);
 }
 .muni-ui .muni-table table { margin: 0; }
 .muni-ui .muni-table thead th {
-  background: #e9f2f2;
-  color: #244c56;
+  background: #f5f1eb;
+  color: var(--muni-muted);
   white-space: nowrap;
 }
-.muni-ui :focus-visible { outline: 3px solid #26858e; outline-offset: 3px; }
-.workspace-sidebar.muni-sidebar {
-  border-color: #cddfe0;
-  background: linear-gradient(160deg, #f4fbfa, #e8f2f1);
-}
-.workspace-sidebar.muni-sidebar nav a[aria-current="page"] {
-  background: #17666b;
-  color: #fff;
+.muni-ui :focus-visible { outline: 2px solid var(--muni-accent); outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .main-wrapper .muni-ui .muni-heading {
+    min-height: 0;
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .muni-ui a.muni-card { transition: none; }
 }
 
-@media (max-width: 860px) {
-  .workspace-sidebar.muni-sidebar nav {
-    flex-wrap: wrap;
-    overflow: visible;
-    margin-inline: 0;
-    padding-inline: 0;
-  }
-  .workspace-sidebar.muni-sidebar nav a {
-    flex: 0 1 auto;
-    white-space: normal;
-  }
+/* Cartes et indicateurs propres aux écrans municipaux. */
+.muni-ui .muni-heading {
+  position: relative;
+}
+.workspace-content .muni-ui .muni-heading {
+  padding-block: 4px 20px;
+  border-bottom: 1px solid var(--muni-line);
+}
+.workspace-content .muni-ui .muni-kicker {
+  color: var(--muni-accent);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-size: .72rem;
+  font-weight: 750;
+}
+.main-wrapper .muni-ui .muni-heading {
+  background:
+    linear-gradient(100deg, rgb(20 20 25 / 88%) 0%, rgb(20 20 25 / 57%) 53%, rgb(20 20 25 / 19%) 100%),
+    url("../frontoffice/img/interiors/v2/municipalite-1280.webp") center 45% / cover,
+    #302a28;
+}
+.main-wrapper .muni-ui .muni-heading h1 {
+  font-size: clamp(1.85rem, 3vw, 2.7rem);
+  font-weight: 750;
+  letter-spacing: -.045em;
+}
+.main-wrapper .muni-ui .muni-heading .muni-action {
+  background: rgb(255 255 255 / 17%);
+  border-color: rgb(255 255 255 / 50%);
+  color: #fff;
+}
+.main-wrapper .muni-ui .muni-heading .muni-action:hover {
+  background: rgb(255 255 255 / 30%);
+}
+.muni-ui .muni-grid {
+  gap: 18px;
+}
+.muni-ui .muni-card {
+  position: relative;
+  overflow-wrap: anywhere;
+  border-top: 3px solid #365f90;
+  background: linear-gradient(145deg, #fff 55%, #f5f7fa);
+}
+.muni-ui a.muni-card {
+  gap: 10px;
+}
+.muni-ui .muni-card h3 {
+  margin: 0;
+  letter-spacing: -.025em;
+}
+.muni-ui .muni-card p {
+  margin: 0;
+}
+.muni-ui .muni-card .muni-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 4px;
+}
+.muni-ui .muni-card-icon,
+.muni-ui .muni-metric-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #e5edf6;
+  color: #365f90;
+}
+.muni-ui .muni-card .text-link {
+  margin-top: auto;
+  padding-top: 10px;
+  color: var(--muni-accent);
+  font-weight: 700;
+}
+.muni-ui .muni-meta {
+  font-size: .82rem;
+  font-weight: 600;
+}
+.muni-ui .muni-card details {
+  width: 100%;
+  border-top: 1px solid var(--muni-line);
+  padding-top: 12px;
+}
+.muni-ui .muni-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+  margin: 0 0 28px;
+}
+.muni-ui .muni-metric {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--muni-line);
+  border-radius: 20px;
+  background: var(--color-surface-raised, #fff);
+  box-shadow: var(--shadow-soft, 0 8px 24px rgb(23 40 61 / 6%));
+}
+.muni-ui .muni-metric-icon {
+  color: #fff;
+  background: linear-gradient(145deg, #d53950, #a8172c);
+}
+.muni-ui .muni-metric strong,
+.muni-ui .muni-metric small {
+  display: block;
+}
+.muni-ui .muni-metric strong {
+  color: var(--muni-ink);
+  font-size: 1.65rem;
+  line-height: 1.2;
+}
+.muni-ui .muni-metric small {
+  color: var(--muni-muted);
+  font-size: .8rem;
+}
+.muni-ui .muni-empty {
+  background: linear-gradient(120deg, #fff, #f5f7fa);
+  border-style: dashed;
+}
+.muni-ui .muni-table {
+  box-shadow: var(--shadow-soft, 0 8px 24px rgb(23 40 61 / 6%));
+}
+.muni-ui .muni-table thead th {
+  padding-block: 14px;
+  font-size: .82rem;
+  font-weight: 700;
+}
+.muni-ui .muni-table tbody td {
+  padding-block: 14px;
+  vertical-align: middle;
 }
