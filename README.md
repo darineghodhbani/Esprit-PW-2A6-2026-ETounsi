@@ -1,50 +1,50 @@
-# E-Tounsi — Plateforme de services publics tunisiens
+# E-Tounsi — Tunisian Public Services Platform
 
 ## Overview
 
-Projet Technologies Web, classe 2A6, Esprit School of Engineering, année universitaire 2026–2027. Cette version réunit les modules Municipalité, Poste, Recette des Finances, Transport et CNAM dans la structure MVC et le thème commun de la branche `integration`, avec un compte citoyen partagé et une connexion Google OAuth.
+Web Technologies Project, class 2A6, Esprit School of Engineering, academic year 2026–2027. This version brings together the Municipality, Post Office, Tax Office (Recette des Finances), Transport and CNAM modules in the MVC structure and shared theme of the `integration` branch, with a single citizen account and Google OAuth sign-in.
 
 ## Features
 
-- Compte commun : inscription, connexion par mot de passe ou Google, profil, CRUD utilisateurs, activation/suspension et rôles citoyen/agent/administrateur.
-- CNAM : dossier assuré, bénéficiaires avec justificatifs, demandes de remboursement en brouillon ou déposées, suivi des décisions et versements. L’administrateur, dans l’espace agent « Suivi CNAM », valide les rattachements, prend en charge les demandes, décide (à compléter, acceptée, refusée) et enregistre les versements.
-- Poste : annuaire des bureaux, déclaration d’un envoi, référence unique, suivi et historique. Le citoyen saisit le nom et la date, choisit le bureau, puis peut modifier ces informations et supprimer ses propres déclarations en attente ; l’administrateur dispose du CRUD des bureaux et colis et gère leur traitement.
-- Cycle des colis : En attente → Accepté → En transit → Livré ; annulation avant départ selon les règles du module.
-- Municipalité : services et demandes en ligne, rendez-vous, documents, suivi des demandes, notifications et rappel des rendez-vous confirmés dans les 24 heures, reçu imprimable ou en PDF. Paiement en ligne avec Konnect s’il est configuré, sinon paiement de démonstration. L’administrateur gère les services, filtre et traite les demandes, et consulte les statistiques et l’historique.
-- Finances : le citoyen déclare, modifie et supprime ses propriétés, consulte ses impôts, demande un paiement et retrouve ses reçus. L’administrateur gère les impôts et valide les paiements.
-- Calcul des impôts (Finances) : le montant est calculé à partir de la valeur de la propriété et d’un taux selon son type (maison et appartement 0,1 %, terrain 0,05 %, local commercial 0,2 %, voiture 0,3 %). Une pénalité de 10 % est ajoutée une seule fois aux impôts non payés après la date limite.
-- Back Office Finances : génération des impôts d’une année pour les propriétés qui n’en ont pas encore, filtre par statut, tri par montant et statistiques par type de propriété.
-- Transport : lignes, stations (ordre de passage) et horaires, consultables sans compte, avec le prochain départ à l’heure de Tunis ; CRUD complet des trois entités dans le Back Office.
-- Abonnements Transport payés à la Poste : le citoyen choisit une ligne, une formule (mensuelle, trimestrielle ou annuelle, prix calculé à partir du tarif de la ligne) et le bureau de poste où il paiera. La demande affiche le montant, le bureau et une référence de paiement, à l’état « En attente de paiement ». Après le paiement au guichet, l’administrateur vérifie le règlement et enregistre la référence du reçu : l’abonnement devient « Payé » et actif dès ce jour. Choisir un bureau ne valide pas le paiement.
-- Carte du Transport (Leaflet et OpenStreetMap) : les stations des lignes actives et le tracé de chaque ligne ; « Utiliser ma position » ou un clic sur la carte donne les 3 stations les plus proches (distance calculée par la formule de Haversine) avec leur prochain départ. Dans le Back Office, l’administrateur place une station d’un clic sur la carte (latitude et longitude limitées à la Tunisie). Les tuiles de la carte demandent une connexion Internet.
-- Bureaux de poste sur la carte (lien Transport → Poste) : la table `position_bureau` du module Transport garde la position de chaque bureau, avec une clé étrangère vers `bureau_postal` (ON DELETE CASCADE) ; la table du module Poste n’est pas modifiée. L’administrateur place les bureaux dans Transport → « Bureaux sur la carte ». La carte des lignes affiche les bureaux et le plus proche de la position choisie ; le formulaire d’abonnement conseille le bureau le plus proche des stations de la ligne et permet de le choisir d’un clic.
-- Audit : connexions réussies/refusées, déconnexions, opérations sur les comptes, changements de rôle et accès 403. Consultation administrateur avec filtres et pagination.
+- Shared account: sign-up, sign-in with a password or Google, profile, user CRUD, activation/suspension and citizen/agent/administrator roles.
+- CNAM: insured person's file, beneficiaries with supporting documents, reimbursement requests saved as drafts or submitted, tracking of decisions and payments. In the “Suivi CNAM” agent area, the administrator validates beneficiaries, takes charge of requests, makes decisions (to be completed, accepted, refused) and records payments.
+- Post Office: directory of post offices, shipment declaration, unique reference, tracking and history. The citizen enters the name and date, chooses the post office, and can then edit this information and delete their own pending declarations; the administrator has full CRUD on post offices and parcels and manages their processing.
+- Parcel lifecycle: Pending → Accepted → In transit → Delivered; cancellation before departure according to the module's rules.
+- Municipality: online services and requests, appointments, documents, request tracking, notifications and reminders for confirmed appointments within the next 24 hours, receipt that can be printed or downloaded as a PDF. Online payment with Konnect if it is configured, otherwise a demonstration payment. The administrator manages services, filters and processes requests, and views statistics and history.
+- Tax Office: the citizen declares, edits and deletes their properties, views their taxes, requests a payment and finds their receipts. The administrator manages taxes and validates payments.
+- Tax calculation (Tax Office): the amount is calculated from the property value and a rate that depends on its type (house and apartment 0.1%, land 0.05%, commercial premises 0.2%, car 0.3%). A 10% penalty is added once to taxes left unpaid after the due date.
+- Tax Office Back Office: generation of a year's taxes for properties that do not have one yet, filter by status, sort by amount and statistics by property type.
+- Transport: lines, stations (stop order) and timetables, available without an account, with the next departure in Tunis time; full CRUD on the three entities in the Back Office.
+- Transport subscriptions paid at the Post Office: the citizen chooses a line, a plan (monthly, quarterly or yearly, with a price calculated from the line's fare) and the post office where they will pay. The request shows the amount, the post office and a payment reference, with the status “En attente de paiement” (awaiting payment). After payment at the counter, the administrator checks it and records the receipt reference: the subscription becomes “Payé” (paid) and is active from that day. Choosing a post office does not validate the payment.
+- Transport map (Leaflet and OpenStreetMap): the stations of active lines and the route of each line; “Utiliser ma position” (use my location) or a click on the map gives the 3 nearest stations (distance calculated with the Haversine formula) with their next departure. In the Back Office, the administrator places a station with a click on the map (latitude and longitude limited to Tunisia). Map tiles require an Internet connection.
+- Post offices on the map (Transport → Post Office link): the Transport module's `position_bureau` table stores the position of each post office, with a foreign key to `bureau_postal` (ON DELETE CASCADE); the Post Office module's table is not modified. The administrator places the post offices in Transport → “Bureaux sur la carte”. The line map shows the post offices and the one nearest to the chosen position; the subscription form suggests the post office nearest to the line's stations and lets the citizen select it with one click.
+- Audit: successful/refused sign-ins, sign-outs, account operations, role changes and 403 access errors. Administrator view with filters and pagination.
 
-### Métiers avancés Poste
+### Advanced Post Office features
 
-- Tarif calculé côté serveur selon le poids en grammes, le type Standard/Express et la zone locale/nationale, avec une estimation JavaScript dans le formulaire. Les montants sont stockés en millimes et affichés en TND avec trois décimales. Le barème est pédagogique et ne représente pas les tarifs officiels de la Poste.
-- Récépissé de **déclaration**, consultable par le propriétaire et l’administrateur : impression ou enregistrement en PDF depuis la boîte d’impression du navigateur. Il ne constitue pas une preuve de paiement ni de dépôt physique du colis.
-- Recherche combinée par référence ou nom, bureau, statut et période, avec pagination de dix colis par page ; statistiques administrateur filtrées.
-- Historique des changements de statut avec date réelle et auteur, délai indicatif et signalement des retards après acceptation. Les anciens colis conservent leurs données : aucun prix, délai ou événement passé n’est inventé.
+- Rate calculated on the server from the weight in grams, the Standard/Express type and the local/national zone, with a JavaScript estimate in the form. Amounts are stored in millimes and displayed in TND with three decimals. The rate scale is for teaching purposes and does not represent the Post Office's official rates.
+- **Declaration** receipt, available to the owner and the administrator: print it or save it as a PDF from the browser's print dialog. It is not proof of payment or of physical deposit of the parcel.
+- Combined search by reference or name, post office, status and period, with pagination of ten parcels per page; filtered administrator statistics.
+- History of status changes with the actual date and author, estimated delivery time and late-delivery alerts after acceptance. Older parcels keep their data: no past price, delivery time or event is invented.
 
-Le règlement d’un impôt peut être demandé depuis **Finances** en choisissant un bureau de poste. La table `paiement_postal` relie l’impôt, le bureau et le citoyen et fournit une référence à présenter au bureau. Le choix du bureau laisse le règlement en attente ; l’administrateur confirme ensuite le règlement avec une référence de reçu. Cette confirmation met à jour le paiement postal et le statut de l’impôt dans une même transaction. Le citoyen retrouve alors le reçu dans les Finances et le suivi dans **Poste → Paiements à la Poste**.
+Payment of a tax can be requested from **Finances** by choosing a post office. The `paiement_postal` table links the tax, the post office and the citizen and provides a reference to present at the counter. Choosing the post office leaves the payment pending; the administrator then confirms it with a receipt reference. This confirmation updates the postal payment and the tax status in a single transaction. The citizen can then find the receipt in Finances and the tracking in **Poste → Paiements à la Poste**.
 
-### Au guichet de La Poste
+### At the Post Office counter
 
-- Dans **Bureaux de poste**, le citoyen peut prendre un ticket ou choisir un rendez-vous. Ces deux démarches sont indépendantes.
-- **File d’attente** (`file-poste`). Un ticket actif par citoyen et par jour. L’estimation utilise la durée moyenne des passages terminés au bureau et cinq minutes par personne en l’absence d’historique. La page ouverte actualise la position toutes les dix secondes. L’admin appelle le premier ticket puis termine le passage dans `admin-file-poste`.
-- **Rendez-vous postal** (`rendez-vous-poste`). Les horaires de démonstration suivent l’heure de Tunis, du lundi au vendredi, par demi-heures. Une annulation libère le créneau. L’admin peut annuler ou enregistrer une présence dans `admin-rendez-vous-poste`.
-- **Mes documents** (`portefeuille-poste`). Le citoyen filtre et recherche ses récépissés de colis, impôts payés, abonnements et mandats CNAM. Les liens utilisent les données des services existants. Le récapitulatif du mandat indique son état et ne vaut pas preuve de retrait.
+- In **Bureaux de poste**, the citizen can take a ticket or book an appointment. These two procedures are independent.
+- **Queue** (`file-poste`). One active ticket per citizen per day. The estimate uses the average duration of completed visits at the post office, or five minutes per person when there is no history. The open page refreshes the position every ten seconds. The administrator calls the first ticket and then completes the visit in `admin-file-poste`.
+- **Postal appointment** (`rendez-vous-poste`). The demonstration schedule follows Tunis time, Monday to Friday, in half-hour slots. A cancellation frees the slot. The administrator can cancel or record attendance in `admin-rendez-vous-poste`.
+- **My documents** (`portefeuille-poste`). The citizen filters and searches their receipts for parcels, paid taxes, subscriptions and CNAM money orders. The links use data from the existing services. The money order summary shows its status and is not proof of withdrawal.
 
 ## Tech Stack
 
 ### Frontend
 
-HTML5, CSS3 et JavaScript. Les vues réutilisent les ressources Front Office et Back Office présentes dans la branche d’intégration.
+HTML5, CSS3 and JavaScript. The views reuse the Front Office and Back Office resources from the integration branch.
 
 ### Backend
 
-PHP 8.2+, PDO, MySQL 8+, Composer et `google/auth`. Le code utilise les classes, les sessions, les requêtes préparées et les formulaires étudiés en cours.
+PHP 8.2+, PDO, MySQL 8+, Composer and `google/auth`. The code uses the classes, sessions, prepared statements and forms studied in class.
 
 ## Architecture
 
@@ -62,27 +62,27 @@ E-Tounsi/
 │   │   ├── BureauPostal.php / Colis.php
 │   │   ├── Propriete.php / Impot.php
 │   │   ├── AuditLog.php
-│   │   └── modèles des autres membres
+│   │   └── other members' models
 │   ├── Controllers/
 │   │   ├── Controller.php
 │   │   ├── CitoyenController.php
 │   │   ├── BureauPostalController.php / ColisController.php
 │   │   ├── ProprieteController.php / ImpotController.php
 │   │   ├── AuditController.php / DashboardController.php
-│   │   └── contrôleurs du portail et des autres membres
+│   │   └── portal controllers and other members' controllers
 │   └── Views/
 │       ├── frontoffice/
-│       │   ├── includes/ et layout.php
+│       │   ├── includes/ and layout.php
 │       │   ├── home.php / login.php / signup.php / profile.php
 │       │   ├── poste/
 │       │   ├── finances/
 │       │   └── transport/ / municipalite/ / cnam/
 │       └── backoffice/
-│           ├── partials/ et layout.php
+│           ├── partials/ and layout.php
 │           └── pages/
 │               ├── dashboard.php
 │               ├── utilisateurs/
-│               ├── commun/  messages partagés
+│               ├── commun/  shared messages
 │               ├── poste/
 │               ├── finances/
 │               ├── audit/index.php
@@ -93,148 +93,148 @@ E-Tounsi/
 ├── database/etounsi-complet.sql
 ├── database/cnam-google.sql
 ├── docs/cnam-google.md
-└── uploads/cnam/  (marqueur uniquement ; les pièces sont stockées hors du site)
+└── uploads/cnam/  (placeholder only; files are stored outside the site)
 ```
 
-Les modèles suivent la classe `Impot` fournie en référence : attributs privés typés, constructeur explicite, getters et setters uniquement. Ils ne contiennent ni SQL, ni connexion PDO, ni méthodes CRUD, ni constantes métier, sauf quelques classes du module Municipalité (par exemple `MetiersMunicipalite` et `KonnectMunicipalite`) qui contiennent aussi des requêtes préparées. Les listes de rôles, statuts et actions se trouvent dans les contrôleurs.
+The models follow the `Impot` class provided as a reference: typed private attributes, explicit constructor, getters and setters only. They contain no SQL, PDO connection, CRUD methods or business constants, except for a few classes of the Municipality module (for example `MetiersMunicipalite` and `KonnectMunicipalite`), which also contain prepared statements. The lists of roles, statuses and actions are in the controllers.
 
-Les contrôleurs contiennent les requêtes SQL et les traitements : `$sql`, connexion avec `Database::getConnection()`, `try/catch`, `prepare()` et `execute()`. Les objets sont transmis aux méthodes d’ajout et de modification ; leurs getters fournissent les valeurs des paramètres SQL. La connexion PDO est centralisée dans `config.php`. Les méthodes de validation `clean()` et `verifier...()` préparent les valeurs `$old` et les erreurs `$erreurs`.
+The controllers contain the SQL queries and the processing: `$sql`, connection with `Database::getConnection()`, `try/catch`, `prepare()` and `execute()`. Objects are passed to the add and update methods; their getters provide the values of the SQL parameters. The PDO connection is centralised in `config.php`. The validation methods `clean()` and `verifier...()` prepare the `$old` values and the `$erreurs` errors.
 
-Comme dans Recette des Finances, les actions `listBack()`, `addBack()`, `updateBack()` et `deleteBack()` des contrôleurs Poste et utilisateurs traitent les demandes et préparent les données des vues. Les vues de liste et de formulaire affichent le HTML, les champs, les erreurs et les boucles `foreach`. Les suppressions sont traitées directement dans le contrôleur, en POST avec CSRF ; elles redirigent ensuite avec `header('Location: ...')` et `exit`. Le bureau associé à des colis reste protégé contre la suppression. La déclaration citoyenne utilise `ColisController::declarer()`.
+As in the Tax Office module, the `listBack()`, `addBack()`, `updateBack()` and `deleteBack()` actions of the Post Office and user controllers process the requests and prepare the data for the views. The list and form views display the HTML, fields, errors and `foreach` loops. Deletions are handled directly in the controller, using POST with CSRF; they then redirect with `header('Location: ...')` and `exit`. A post office linked to parcels remains protected against deletion. The citizen's declaration uses `ColisController::declarer()`.
 
-La gestion des utilisateurs est commune : ses vues sont dans `pages/utilisateurs/`, tandis que `pages/poste/` contient les listes et formulaires des bureaux et colis. Les contrôleurs vérifient les rôles et les sessions. Les opérations sur les comptes et leurs traces utilisent une même transaction PDO ; le journal passe par l’objet `AuditLog` et les requêtes de `AuditController`. La langue choisie est conservée lors de la déconnexion.
+User management is shared: its views are in `pages/utilisateurs/`, while `pages/poste/` contains the lists and forms for post offices and parcels. The controllers check roles and sessions. Account operations and their logs use the same PDO transaction; the log goes through the `AuditLog` object and the queries of `AuditController`. The chosen language is kept after signing out.
 
-Les classes Transport et Municipalité reprennent les attributs des tables déjà présentes dans la base commune. Le module CNAM et la connexion Google sont intégrés ; leurs requêtes et traitements se trouvent également dans les contrôleurs. Hormis ces classes de la Municipalité, les classes de `app/Models/` contiennent uniquement les attributs, constructeurs, getters et setters. Les contrôleurs CNAM partagent les requêtes préparées et transactions de `CnamController`, et `InstallationCNAMController` est appelé uniquement par le script de migration. Les instructions de configuration et de migration sont détaillées dans [docs/cnam-google.md](docs/cnam-google.md). Tous les modules partagent les en-têtes, menus, pieds de page et sessions ; les formulaires gardent les contrôles PHP et JavaScript, et les changements de page après traitement utilisent une redirection PHP.
+The Transport and Municipality classes use the attributes of the tables already present in the shared database. The CNAM module and Google sign-in are integrated; their queries and processing are also in the controllers. Apart from these Municipality classes, the classes in `app/Models/` contain only attributes, constructors, getters and setters. The CNAM controllers share the prepared statements and transactions of `CnamController`, and `InstallationCNAMController` is called only by the migration script. Configuration and migration instructions are detailed in [docs/cnam-google.md](docs/cnam-google.md). All modules share the headers, menus, footers and sessions; the forms keep their PHP and JavaScript checks, and page changes after processing use a PHP redirect.
 
 ## Contributors
 
-Chef de groupe : **Mariem Kaabi**. Chaque membre a sa branche à son nom (`mariem-kaabi`, `maryem-kochbati`, `ranim`, `darine`, `samar`) ; `integration` réunit les modules et `main` porte la version de référence.
+Team leader: **Mariem Kaabi**. Each member has a branch in their own name (`mariem-kaabi`, `maryem-kochbati`, `ranim`, `darine`, `samar`); `integration` brings the modules together and `main` holds the reference version.
 
-| Membre | Branche | Contribution |
+| Member | Branch | Contribution |
 |---|---|---|
-| **Mariem Kaabi** (chef de groupe) | `mariem-kaabi` | Design de la template entière (Front Office et Back Office) et tout le Front Office ; module CNAM complet ; connexion Google ; intégration finale des branches |
-| Maryem Kochbati | `maryem-kochbati` | Poste (bureaux, colis, acceptation et suivi des étapes) et gestion sécurisée des utilisateurs |
-| Ranim Aissa | `ranim` | Transport (lignes, stations, horaires), carte des lignes et abonnements payés dans un bureau de poste |
-| Darine Ghodhbani | `darine` | Recette des Finances (propriétés, impôts, reçus), intégration des modules, contrôle d’accès par rôle et validations |
-| Samar Debbichi | `samar` | Municipalité (services, demandes, rendez-vous, documents) |
+| **Mariem Kaabi** (team leader) | `mariem-kaabi` | Design of the entire template (Front Office and Back Office) and the whole Front Office; complete CNAM module; Google sign-in; final integration of the branches |
+| Maryem Kochbati | `maryem-kochbati` | Post Office (post offices, parcels, acceptance and step tracking) and secure user management |
+| Ranim Aissa | `ranim` | Transport (lines, stations, timetables), line map and subscriptions paid at a post office |
+| Darine Ghodhbani | `darine` | Tax Office (properties, taxes, receipts), module integration, role-based access control and validations |
+| Samar Debbichi | `samar` | Municipality (services, requests, appointments, documents) |
 
-### Détail des contributions de Mariem Kaabi
+### Details of Mariem Kaabi's contributions
 
-- **Design de la template** : identité visuelle complète, partagée par tous les modules — typographie, palette de Tunis, Liquid Glass façon Apple (blocs, boutons, connexion), Back Office relié au même design (barre latérale flottante, boutons capsules).
-- **Front Office** : rue animée en 3 calques avec façades et intérieurs, entrée glissée dans chaque administration avec transition de vue, accueil en page unique (administrations et aide), ciel prolongé, hotspots animés, lumière animée WebGL, défilement fluide Lenis et optimisation des performances.
-- **Module CNAM** : dossier assuré, bénéficiaires avec justificatifs, demandes de remboursement (brouillon, dépôt, à compléter), décisions et versements ; espace agent « Suivi CNAM » (chiffres clés, parcours en 5 étapes, statuts) ; filtres des listes ; script de migration CNAM et données de démonstration (`scripts/seed-cnam-demo.php`).
-- **Connexion Google** (SSO OAuth) reliée au compte citoyen commun.
-- **Page Statistiques des colis** du Back Office et pages du Back Office harmonisées.
-- **Intégration** : fusion des branches de l’équipe dans `integration` et `main`, organisation des branches par membre.
+- **Template design**: complete visual identity shared by all modules — typography, Tunis colour palette, Apple-style Liquid Glass (blocks, buttons, sign-in), Back Office linked to the same design (floating sidebar, capsule buttons).
+- **Front Office**: animated street in 3 layers with façades and interiors, sliding entrance into each administration with a view transition, single-page home (administrations and help), extended sky, animated hotspots, animated WebGL light, smooth Lenis scrolling and performance optimisation.
+- **CNAM module**: insured person's file, beneficiaries with supporting documents, reimbursement requests (draft, submission, to be completed), decisions and payments; “Suivi CNAM” agent area (key figures, 5-step process, statuses); list filters; CNAM migration script and demonstration data (`scripts/seed-cnam-demo.php`).
+- **Google sign-in** (OAuth SSO) linked to the shared citizen account.
+- **Parcel statistics page** in the Back Office and harmonised Back Office pages.
+- **Integration**: merging the team's branches into `integration` and `main`, organisation of branches by member.
 
 ## Academic Context
 
-Développé à Esprit School of Engineering — Tunisia, dans le cadre du Projet Technologies Web de deuxième année. Les cinq modules sont réunis dans cette version.
+Developed at Esprit School of Engineering — Tunisia, as part of the second-year Web Technologies Project. The five modules are brought together in this version.
 
 ## Getting Started
 
-1. Pour une **installation neuve**, démarrer Apache et MySQL (XAMPP), puis importer **`database/etounsi-complet.sql`** dans phpMyAdmin (onglet Importer, sans sélectionner de base). Ce fichier installe les tables de `etounsi_validation` avec tous les modules et les comptes de démonstration ([docs/comptes-demo-cnam.md](docs/comptes-demo-cnam.md)). Il supprime et recrée les tables présentes : sur une base contenant votre travail, utiliser les migrations nécessaires plutôt que ce fichier complet.
-2. Les dépendances PHP sont livrées dans `vendor/` : `composer install` n’est pas nécessaire.
-3. Copier `config.local.example.php` vers `config.local.php` (base `etounsi_validation`, utilisateur `root`, mot de passe vide sous XAMPP). `app_env` reste `development`. Le CAPTCHA est toujours affiché : sans clés dans `config.local.php`, il utilise les clés de test de Google.
-4. Pour activer la connexion Google, placer à la racine le fichier `google.local.php` transmis en privé par Mariem Kaabi (il n’est jamais publié sur GitHub). Son adresse de retour est en mode `auto` : il suffit d’ouvrir le site à une adresse autorisée, par exemple `http://localhost/Esprit-PW-2A6-2026-ETounsi/index.php`. La liste des adresses et la marche à suivre sont dans [docs/cnam-google.md](docs/cnam-google.md#connexion-google).
-5. Ouvrir `http://localhost/NOM_DU_DOSSIER/index.php`. Avec le serveur PHP intégré : `php -S localhost:8081 -t .`, puis `http://localhost:8081/index.php`. Lors d'une mise à jour du code, conserver la base existante et appliquer uniquement les migrations requises par les changements.
+1. For a **new installation**, start Apache and MySQL (XAMPP), then import **`database/etounsi-complet.sql`** in phpMyAdmin (Import tab, without selecting a database). This file installs the `etounsi_validation` tables with all the modules and the demonstration accounts ([docs/comptes-demo-cnam.md](docs/comptes-demo-cnam.md)). It drops and recreates the existing tables: on a database that contains your work, use the necessary migrations instead of this complete file.
+2. The PHP dependencies are provided in `vendor/`: `composer install` is not needed.
+3. Copy `config.local.example.php` to `config.local.php` (database `etounsi_validation`, user `root`, empty password with XAMPP). `app_env` stays `development`. The CAPTCHA is always displayed: without keys in `config.local.php`, it uses Google's test keys.
+4. To enable Google sign-in, place the `google.local.php` file, sent privately by Mariem Kaabi, in the root folder (it is never published on GitHub). Its return address is in `auto` mode: just open the site at an authorised address, for example `http://localhost/Esprit-PW-2A6-2026-ETounsi/index.php`. The list of addresses and the procedure are in [docs/cnam-google.md](docs/cnam-google.md#connexion-google).
+5. Open `http://localhost/NOM_DU_DOSSIER/index.php`, replacing `NOM_DU_DOSSIER` with the folder name. With PHP's built-in server: `php -S localhost:8081 -t .`, then `http://localhost:8081/index.php`. When updating the code, keep the existing database and apply only the migrations required by the changes.
 
-Pour une base déjà installée avant l’ajout des champs de saisie des colis, sélectionner cette base dans phpMyAdmin et importer une seule fois `database/mise-a-jour-colis.sql`, uniquement si les colonnes `nom_citoyen` et `date_declaration` sont absentes. Cette mise à jour conserve les colis existants. Sur une installation neuve, `database/etounsi-complet.sql` contient déjà ces colonnes.
+For a database installed before the parcel input fields were added, select that database in phpMyAdmin and import `database/mise-a-jour-colis.sql` once, only if the `nom_citoyen` and `date_declaration` columns are missing. This update keeps the existing parcels. On a new installation, `database/etounsi-complet.sql` already contains these columns.
 
-### Installation des guichets et du portefeuille
+### Installing the counters and the document wallet
 
-Après sauvegarde, sélectionner la base du site dans phpMyAdmin. Sur une installation existante, importer [mise-a-jour-guichets-poste.sql](database/mise-a-jour-guichets-poste.sql) pour ajouter les tables des tickets et rendez-vous. Une installation neuve via `etounsi-complet.sql` les inclut déjà. Si les mandats CNAM sont absents, importer aussi [cnam-poste.sql](database/cnam-poste.sql) sous MariaDB après la création des tables CNAM et Poste. Les autres documents restent consultables si un service est indisponible.
+After making a backup, select the site's database in phpMyAdmin. On an existing installation, import [mise-a-jour-guichets-poste.sql](database/mise-a-jour-guichets-poste.sql) to add the ticket and appointment tables. A new installation with `etounsi-complet.sql` already includes them. If the CNAM money orders are missing, also import [cnam-poste.sql](database/cnam-poste.sql) under MariaDB after the CNAM and Post Office tables have been created. The other documents remain available if a service is unavailable.
 
-### Mise à jour Poste sur une base existante
+### Updating the Post Office module on an existing database
 
-Pour les abonnements Transport, importer aussi `database/mise-a-jour-abonnement-transport.sql` dans la base configurée. Ce script crée la table `abonnement_transport`, reliée à `citoyen`, `ligne_transport` et `bureau_postal`, sans modifier les données existantes. Cette migration est également appliquée sur ce PC.
+For Transport subscriptions, also import `database/mise-a-jour-abonnement-transport.sql` into the configured database. This script creates the `abonnement_transport` table, linked to `citoyen`, `ligne_transport` and `bureau_postal`, without modifying existing data. This migration has also been applied on this PC.
 
-Pour la carte du Transport, importer `database/mise-a-jour-carte-transport.sql` dans la base configurée. Ce script ajoute les colonnes facultatives `latitude` et `longitude` à `station` et place les 3 stations de démonstration ; il peut être relancé sans risque. Importer ensuite `database/mise-a-jour-carte-bureaux.sql`, qui crée `position_bureau` et place les 6 bureaux de démonstration, sans modifier `bureau_postal`. La bibliothèque Leaflet 1.9.4 est fournie dans `assets/frontoffice/lib/leaflet/` (licence BSD-2-Clause).
+For the Transport map, import `database/mise-a-jour-carte-transport.sql` into the configured database. This script adds the optional `latitude` and `longitude` columns to `station` and places the 3 demonstration stations; it can safely be run again. Then import `database/mise-a-jour-carte-bureaux.sql`, which creates `position_bureau` and places the 6 demonstration post offices, without modifying `bureau_postal`. The Leaflet 1.9.4 library is provided in `assets/frontoffice/lib/leaflet/` (BSD-2-Clause licence).
 
-Sauvegarder d’abord `etounsi_validation` par un export phpMyAdmin, puis sélectionner cette base et importer les migrations Poste dans cet ordre :
+First back up `etounsi_validation` with a phpMyAdmin export, then select this database and import the Post Office migrations in this order:
 
-1. [`database/mise-a-jour-poste-avance.sql`](database/mise-a-jour-poste-avance.sql), **une seule fois**, si cette migration n’a pas déjà été appliquée. Ses `ALTER TABLE` ne sont pas idempotents : les réexécuter provoque des erreurs de colonnes déjà présentes.
-2. [`database/mise-a-jour-paiements-postaux.sql`](database/mise-a-jour-paiements-postaux.sql), qui crée `paiement_postal` avec `CREATE TABLE IF NOT EXISTS` et peut être réexécuté sans recréer une table existante.
+1. [`database/mise-a-jour-poste-avance.sql`](database/mise-a-jour-poste-avance.sql), **once only**, if this migration has not already been applied. Its `ALTER TABLE` statements are not idempotent: running them again causes errors about columns that already exist.
+2. [`database/mise-a-jour-paiements-postaux.sql`](database/mise-a-jour-paiements-postaux.sql), which creates `paiement_postal` with `CREATE TABLE IF NOT EXISTS` and can be run again without recreating an existing table.
 
-Ces deux migrations sont déjà appliquées sur ce PC. Elles conservent les données existantes ; les nouveaux champs des anciens colis restent à `NULL` et aucun historique fictif n’est ajouté. **Ne jamais réimporter `database/etounsi-complet.sql` sur une base existante : il contient des `DROP TABLE` et remplace les données.** Pour une installation neuve seulement, ce script complet contient déjà les tables et champs Poste ainsi que les paiements postaux : les deux migrations ci-dessus ne sont alors pas nécessaires.
+These two migrations have already been applied on this PC. They keep the existing data; the new fields of older parcels stay `NULL` and no fictitious history is added. **Never re-import `database/etounsi-complet.sql` into an existing database: it contains `DROP TABLE` statements and replaces the data.** For a new installation only, this complete script already contains the Post Office tables and fields as well as the postal payments: the two migrations above are then not needed.
 
-Avec XAMPP, placer le projet dans `C:\xampp\htdocs\Esprit-PW-2A6-2026-ETounsi` et l’ouvrir à `http://localhost/Esprit-PW-2A6-2026-ETounsi/index.php?page=home`. Il utilise la base `etounsi_validation` avec la connexion PDO commune de `config.php`. Le fichier `config.local.php` est facultatif pour les paramètres locaux et reste ignoré par Git.
+With XAMPP, place the project in `C:\xampp\htdocs\Esprit-PW-2A6-2026-ETounsi` and open it at `http://localhost/Esprit-PW-2A6-2026-ETounsi/index.php?page=home`. It uses the `etounsi_validation` database with the shared PDO connection in `config.php`. The `config.local.php` file is optional for local settings and remains ignored by Git.
 
-`database/etounsi.sql` est une archive de l'ancien schéma et ne doit pas être utilisé pour installer ou mettre à jour le projet final. Utiliser le script complet pour une installation neuve et uniquement les migrations nécessaires pour une base existante.
+`database/etounsi.sql` is an archive of the old schema and must not be used to install or update the final project. Use the complete script for a new installation and only the necessary migrations for an existing database.
 
-La migration CNAM (`scripts/migrate-cnam.php`) crée les tables CNAM et Google et ajoute le rôle Agent. Elle conserve les anciennes tables CNAM en les renommant si elles sont vides ; si des données du schéma historique sont détectées, elle s’arrête pour éviter de les remplacer. Les détails du parcours, des pièces jointes et de l’OAuth sont dans [docs/cnam-google.md](docs/cnam-google.md).
+The CNAM migration (`scripts/migrate-cnam.php`) creates the CNAM and Google tables and adds the Agent role. It keeps the old CNAM tables by renaming them if they are empty; if data from the old schema is detected, it stops to avoid replacing it. Details of the process, attachments and OAuth are in [docs/cnam-google.md](docs/cnam-google.md).
 
-Les agents sont créés avec le rôle Agent dans **Utilisateurs**, puis activés par l’administrateur dans **Habilitations CNAM**. Sans clés configurées, le CAPTCHA utilise les clés de test de Google ; en production, configurez les vraies clés reCAPTCHA dans `config.local.php`.
+Agents are created with the Agent role in **Utilisateurs**, then activated by the administrator in **Habilitations CNAM**. Without configured keys, the CAPTCHA uses Google's test keys; in production, configure the real reCAPTCHA keys in `config.local.php`.
 
-Routes principales :
+Main routes:
 
-| Espace | Adresse |
+| Area | Address |
 |---|---|
-| Accueil | `index.php?page=home` |
-| Connexion | `index.php?page=login` |
-| Poste | `index.php?page=module&id=poste` |
-| Bureaux / suivi | `index.php?page=bureaux-poste` / `index.php?page=suivi-colis` |
-| Déclaration / mes colis | `index.php?page=declarer-envoi` / `index.php?page=mes-colis` |
-| Modifier / supprimer mon colis | `index.php?page=modifier-colis&id=ID` / `index.php?page=supprimer-colis&id=ID` |
+| Home | `index.php?page=home` |
+| Sign-in | `index.php?page=login` |
+| Post Office | `index.php?page=module&id=poste` |
+| Post offices / tracking | `index.php?page=bureaux-poste` / `index.php?page=suivi-colis` |
+| Declaration / my parcels | `index.php?page=declarer-envoi` / `index.php?page=mes-colis` |
+| Edit / delete my parcel | `index.php?page=modifier-colis&id=ID` / `index.php?page=supprimer-colis&id=ID` |
 | Transport | `index.php?page=lignes-transport` / `index.php?page=stations-transport` / `index.php?page=carte-transport` |
-| Mes abonnements Transport | `index.php?page=abonnements-transport` / `index.php?page=abonnement-transport-nouveau` |
+| My Transport subscriptions | `index.php?page=abonnements-transport` / `index.php?page=abonnement-transport-nouveau` |
 | Transport back office | `index.php?page=admin-lignes` / `index.php?page=admin-stations` / `index.php?page=admin-horaires` / `index.php?page=admin-abonnements` / `index.php?page=admin-bureaux-carte` |
-| Finances | `index.php?page=module&id=finances` |
-| CNAM citoyen | `index.php?page=module&id=cnam` |
-| Dossier / bénéficiaires / remboursements | `index.php?page=mon-dossier` / `index.php?page=mes-beneficiaires` / `index.php?page=mes-remboursements` |
+| Tax Office | `index.php?page=module&id=finances` |
+| CNAM for citizens | `index.php?page=module&id=cnam` |
+| File / beneficiaries / reimbursements | `index.php?page=mon-dossier` / `index.php?page=mes-beneficiaires` / `index.php?page=mes-remboursements` |
 | CNAM back office | `index.php?page=admin-demandes-cnam` |
 | Administration | `index.php?page=dashboard` |
-| Utilisateurs | `index.php?page=admin-utilisateurs` |
-| Journal d’audit | `index.php?page=admin-audit` |
+| Users | `index.php?page=admin-utilisateurs` |
+| Audit log | `index.php?page=admin-audit` |
 
-Sur une installation neuve, le script complet fournit `admin@etounsi.tn` (administrateur) et `citoyen@etounsi.tn` (citoyen), avec le mot de passe de démonstration `password`. Réimporter ce script remplace les tables et les comptes par les données du fichier. Pour conserver les comptes et mots de passe existants, utiliser uniquement les migrations adaptées.
+On a new installation, the complete script provides `admin@etounsi.tn` (administrator) and `citoyen@etounsi.tn` (citizen), with the demonstration password `password`. Re-importing this script replaces the tables and accounts with the data in the file. To keep existing accounts and passwords, use only the appropriate migrations.
 
-Le flux OAuth utilise `state`, `nonce`, PKCE et la vérification serveur de l’identité Google. Un compte déjà existant se lie depuis son profil après confirmation du mot de passe ; Google ne peut pas attribuer les rôles Agent ou Administrateur.
+The OAuth flow uses `state`, `nonce`, PKCE and server-side verification of the Google identity. An existing account is linked from its profile after password confirmation; Google cannot assign the Agent or Administrator roles.
 
-## Sécurité et journal d’audit
+## Security and audit log
 
-Les formulaires utilisent des jetons CSRF, des validations PHP et des sorties échappées. Les mots de passe sont hachés. L’identifiant de session est renouvelé après connexion ; le compte, le rôle et la version de session sont vérifiés côté serveur. La session expire après trente minutes d’inactivité, avec une limite de huit heures.
+The forms use CSRF tokens, PHP validation and escaped output. Passwords are hashed. The session identifier is renewed after sign-in; the account, role and session version are checked on the server. The session expires after thirty minutes of inactivity, with a limit of eight hours.
 
-Dans « Mes colis », la modification et la suppression sont réservées au propriétaire tant que le statut est « En attente ». Le citoyen ne choisit ni le propriétaire, ni la référence, ni le statut. La suppression demande une confirmation et une requête POST avec un jeton CSRF. Les conditions de propriétaire et de statut sont également appliquées dans les requêtes SQL pour éviter une modification pendant l’acceptation par l’administrateur. Une référence supprimée n’apparaît plus dans le suivi.
+In “Mes colis” (my parcels), editing and deleting are reserved for the owner while the status is “En attente” (pending). The citizen does not choose the owner, the reference or the status. Deletion requires confirmation and a POST request with a CSRF token. The owner and status conditions are also applied in the SQL queries to prevent a change while the administrator is accepting the parcel. A deleted reference no longer appears in the tracking.
 
-Le citoyen saisit le nom et la date de déclaration et choisit un bureau existant. Ces informations sont enregistrées dans `colis.nom_citoyen`, `colis.date_declaration` et `colis.id_bureau_depart`. Le compte propriétaire reste déterminé par la session (`id_citoyen`) ; saisir un nom ne modifie pas le compte utilisateur. `created_at` conserve la date et l’heure réelles de l’enregistrement. Seul le code de suivi est automatique et en lecture seule : il est généré à l’enregistrement, protégé par une contrainte UNIQUE, puis affiché dans la confirmation et dans « Mes colis ». La modification permet de corriger le nom, la date et le bureau tant que le colis est en attente.
+The citizen enters the name and declaration date and chooses an existing post office. This information is stored in `colis.nom_citoyen`, `colis.date_declaration` and `colis.id_bureau_depart`. The owner account is still determined by the session (`id_citoyen`); entering a name does not change the user account. `created_at` keeps the actual date and time of the record. Only the tracking code is automatic and read-only: it is generated when the parcel is saved, protected by a UNIQUE constraint, then displayed in the confirmation and in “Mes colis”. The name, date and post office can be corrected while the parcel is pending.
 
-`audit_logs` contient `id`, `user_id`, `action`, `target_id`, `details`, `ip_address` et `created_at`. `actor_name` conserve le nom de l’auteur lorsqu’un compte est supprimé. L’adresse provient de `REMOTE_ADDR` ; les en-têtes transmis par le client ne sont pas utilisés comme preuve d’adresse. Le journal ne contient aucun mot de passe, hash, cookie ou jeton. Les changements d’un compte et leurs traces sont enregistrés dans une même transaction. L’administration du journal est en lecture seule.
+`audit_logs` contains `id`, `user_id`, `action`, `target_id`, `details`, `ip_address` and `created_at`. `actor_name` keeps the author's name when an account is deleted. The address comes from `REMOTE_ADDR`; headers sent by the client are not used as proof of address. The log contains no passwords, hashes, cookies or tokens. Changes to an account and their logs are saved in the same transaction. The log administration is read-only.
 
-Pour la démonstration : ouvrir Utilisateurs, modifier le rôle d’un compte de test, puis ouvrir Journal d’audit et filtrer sur ce compte et « Changement de rôle ». L’ancien rôle, le nouveau, l’auteur, la date et l’IP sont visibles.
+For the demonstration: open Utilisateurs, change the role of a test account, then open Journal d’audit and filter by this account and “Changement de rôle” (role change). The old role, new role, author, date and IP are visible.
 
-## Vérifications
+## Checks
 
-Les vérifications locales couvrent les CRUD Poste et utilisateurs, le parcours Finances avec un compte commun, les accès, les sessions, les redirections, la protection CSRF, les filtres et la pagination de l’audit. Le contrôle d’une panne du journal utilise des tables temporaires pour vérifier l’annulation de la modification du compte. Les essais sur la copie sont nettoyés après exécution. Le script SQL est aussi vérifié sur une base vide.
+Local checks cover the Post Office and user CRUD, the Tax Office process with a shared account, access, sessions, redirects, CSRF protection, and the audit filters and pagination. The log failure check uses temporary tables to verify that the account change is rolled back. Tests on the copy are cleaned up after execution. The SQL script is also checked on an empty database.
 
-Le CRUD citoyen des colis a été vérifié avec deux comptes distincts : saisie et modification du nom, de la date et du bureau, suppression réelle après confirmation, validation des formulaires, refus d’accès aux colis d’un autre citoyen et refus après acceptation par l’administrateur. Les dates impossibles et les noms invalides sont refusés ; le code, le compte propriétaire et l’horodatage réel ne peuvent pas être remplacés par un formulaire falsifié. Les écrans de déclaration, liste, modification et suppression ont été contrôlés sur ordinateur et mobile, en français et en arabe. Les données de test ont été retirées sans modifier les données existantes.
+The citizen's parcel CRUD was checked with two separate accounts: entering and editing the name, date and post office, actual deletion after confirmation, form validation, refused access to another citizen's parcels and refusal after acceptance by the administrator. Impossible dates and invalid names are refused; the code, the owner account and the actual timestamp cannot be replaced by a forged form. The declaration, list, edit and delete screens were checked on desktop and mobile, in French and Arabic. The test data was removed without modifying existing data.
 
 ## Acknowledgments
 
-Esprit School of Engineering et l’équipe pédagogique pour les supports et ateliers. Le thème, les photographies et l’identité visuelle de la branche d’intégration sont conservés. Les notices des polices Manrope, Lora et Noto Sans Arabic restent dans `assets/frontoffice/fonts/`. Le Back Office conserve les attributions de son template et de ses ressources.
+Esprit School of Engineering and the teaching team for the course materials and workshops. The theme, photographs and visual identity of the integration branch are preserved. The licence notices for the Manrope, Lora and Noto Sans Arabic fonts remain in `assets/frontoffice/fonts/`. The Back Office keeps the attributions of its template and resources.
 
-Contrôle de revue du 22 novembre 2026 : installation sur base vide vérifiée ; parcours Poste/Finances avec un compte commun et journal d’audit testés ; neuf états d’interface contrôlés sans anomalie automatisée WCAG A/AA et 2.1 AA. Ces contrôles complètent les essais fonctionnels et visuels. Les fichiers et les données du projet Poste d’origine ont été comparés à la sauvegarde et sont inchangés.
+Review check of 22 November 2026: installation on an empty database verified; Post Office/Tax Office process with a shared account and audit log tested; nine interface states checked with no automated WCAG A/AA and 2.1 AA issues. These checks complement the functional and visual tests. The files and data of the original Post Office project were compared with the backup and are unchanged.
 
-## Municipalité et contrôle d’accès
+## Municipality and access control
 
-Pour installer le Back Office Municipalité sur un autre ordinateur, configurer la base et les comptes selon le guide [docs/installation-validation-municipalite.md](docs/installation-validation-municipalite.md). Le code est partagé par Git ; les bases MySQL et les comptes restent propres à chaque installation.
+To install the Municipality Back Office on another computer, configure the database and accounts by following the guide [docs/installation-validation-municipalite.md](docs/installation-validation-municipalite.md). The code is shared through Git; MySQL databases and accounts are specific to each installation.
 
-Le module Municipalité est activé dans le portail : formulaires d’état civil, demandes avec rendez-vous, suivi, récépissé imprimable, notifications, paiement de démonstration et gestion des services. Les anciens modèles et tables `ServiceMunicipal` / `DemandeMunicipale` restent en place ; le nouveau flux utilise ses tables `municipalite_*` dédiées.
+The Municipality module is enabled in the portal: civil status forms, requests with appointments, tracking, printable receipt, notifications, demonstration payment and service management. The old `ServiceMunicipal` / `DemandeMunicipale` models and tables remain in place; the new flow uses its dedicated `municipalite_*` tables.
 
-Pour une installation neuve, importez `database/etounsi-complet.sql` pour créer la base complète `etounsi_validation`, Municipalité incluse. Sur une base existante, importez `database/municipalite-integration.sql` dans la base configurée par `config.local.php`, puis les migrations relationnelles décrites dans [docs/relations-municipalite-cnam-finances.md](docs/relations-municipalite-cnam-finances.md).
+For a new installation, import `database/etounsi-complet.sql` to create the complete `etounsi_validation` database, including the Municipality module. On an existing database, import `database/municipalite-integration.sql` into the database configured by `config.local.php`, then the relational migrations described in [docs/relations-municipalite-cnam-finances.md](docs/relations-municipalite-cnam-finances.md).
 
-Le Back Office Municipalité (services, tarifs, demandes et mise à jour des statuts) est accessible à tout compte actif dont le rôle global est `admin`. Aucun rôle Agent ni autorisation municipale séparée n’est nécessaire. Chaque membre doit avoir un compte `admin` dans la base MySQL utilisée sur la machine de validation ; Git ne synchronise pas les comptes entre bases locales.
+The Municipality Back Office (services, fees, requests and status updates) is available to any active account whose global role is `admin`. No Agent role or separate municipal authorisation is needed. Each member must have an `admin` account in the MySQL database used on the validation machine; Git does not synchronise accounts between local databases.
 
-Le paiement par carte reste en mode de démonstration locale tant qu’un fournisseur de paiement n’est pas configuré. Aucune donnée de carte bancaire réelle n’est enregistrée par cette démonstration.
+Card payment stays in local demonstration mode until a payment provider is configured. No real bank card data is stored by this demonstration.
 
-Les relations Municipalité ↔ CNAM et Municipalité ↔ Finances, leurs clés étrangères et les étapes de migration sont décrites dans [docs/relations-municipalite-cnam-finances.md](docs/relations-municipalite-cnam-finances.md).
+The Municipality ↔ CNAM and Municipality ↔ Tax Office relations, their foreign keys and the migration steps are described in [docs/relations-municipalite-cnam-finances.md](docs/relations-municipalite-cnam-finances.md).
 
-Les sélecteurs Gouvernorat / Délégation reposent sur `app/Data/municipalite-delegations.php` (découpage INS) et `assets/frontoffice/js/municipalite.js`. Pour réappliquer le schéma et réinstaller le contenu UTF-8 des services, lancez `php scripts/migrate-municipalite.php` depuis le dossier du projet.
+The Governorate / Delegation selectors rely on `app/Data/municipalite-delegations.php` (INS administrative divisions) and `assets/frontoffice/js/municipalite.js`. To reapply the schema and reinstall the UTF-8 content of the services, run `php scripts/migrate-municipalite.php` from the project folder.
 
-Les quatre entités métier principales demandées pour la Municipalité sont `MunicipaliteService`, `DemandeMunicipale`, `RendezVous` et `DocumentMunicipal`. Paiement et notification restent aussi pris en charge comme fonctions transversales du module. La migration crée notamment les tables dédiées `municipalite_rendez_vous` et `municipalite_document`, sans supprimer les données déjà enregistrées. Les attributs et cardinalités sont décrits dans [docs/entites-municipalite.md](docs/entites-municipalite.md).
+The four main business entities required for the Municipality are `MunicipaliteService`, `DemandeMunicipale`, `RendezVous` and `DocumentMunicipal`. Payment and notification are also supported as cross-cutting functions of the module. The migration creates, among others, the dedicated `municipalite_rendez_vous` and `municipalite_document` tables, without deleting data already saved. The attributes and cardinalities are described in [docs/entites-municipalite.md](docs/entites-municipalite.md).
 
-Le contrôle d’accès est appliqué côté serveur par `index.php` selon les règles de `app/routes.php`. Les règles du module Municipalité sont décrites dans [docs/controle-acces-municipalite.md](docs/controle-acces-municipalite.md) : toute route Back Office du module exige le rôle `admin`.
+Access control is applied on the server by `index.php` according to the rules in `app/routes.php`. The Municipality module's rules are described in [docs/controle-acces-municipalite.md](docs/controle-acces-municipalite.md): every Back Office route of the module requires the `admin` role.
 
-## Exemples Poste facultatifs
+## Optional Post Office examples
 
-Après installation ou migrations, importer `database/exemples-poste.sql` pour ajouter cinq colis fictifs « DEMO Poste » avec tarifs/historiques et un règlement d’impôt fictif de 100 TND en attente. Ils appartiennent au compte `citoyen@etounsi.tn` déjà présent. Le script peut être réimporté sans doublons ; il ne modifie aucun mot de passe et ne remplace aucune donnée existante. Les étapes de démonstration sont datées à l’import et ne représentent pas des opérations réelles.
+After installation or migrations, import `database/exemples-poste.sql` to add five fictitious “DEMO Poste” parcels with rates/histories and a fictitious pending tax payment of 100 TND. They belong to the existing `citoyen@etounsi.tn` account. The script can be re-imported without duplicates; it does not change any password or replace any existing data. The demonstration steps are dated at import and do not represent real operations.
